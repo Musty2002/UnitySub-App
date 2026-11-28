@@ -14,6 +14,8 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminSectionRouteImport } from './routes/admin.$section'
 import { Route as ApiFirebaseAuthProxyRouteImport } from './routes/api.firebase-auth-proxy'
+import { Route as ApiStrowalletAccountRouteImport } from './routes/api.strowallet-account'
+import { Route as ApiPublicStrowalletWebhookRouteImport } from './routes/api.public.strowallet-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,19 +42,34 @@ const ApiFirebaseAuthProxyRoute = ApiFirebaseAuthProxyRouteImport.update({
   path: '/api/firebase-auth-proxy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiStrowalletAccountRoute = ApiStrowalletAccountRouteImport.update({
+  id: '/api/strowallet-account',
+  path: '/api/strowallet-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStrowalletWebhookRoute =
+  ApiPublicStrowalletWebhookRouteImport.update({
+    id: '/api/public/strowallet-webhook',
+    path: '/api/public/strowallet-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin/$section': typeof AdminSectionRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
+  '/api/strowallet-account': typeof ApiStrowalletAccountRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/public/strowallet-webhook': typeof ApiPublicStrowalletWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/$section': typeof AdminSectionRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
+  '/api/strowallet-account': typeof ApiStrowalletAccountRoute
   '/admin': typeof AdminIndexRoute
+  '/api/public/strowallet-webhook': typeof ApiPublicStrowalletWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -60,27 +77,45 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/admin/$section': typeof AdminSectionRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
+  '/api/strowallet-account': typeof ApiStrowalletAccountRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/public/strowallet-webhook': typeof ApiPublicStrowalletWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/admin' | '/admin/$section' | '/api/firebase-auth-proxy' | '/admin/'
+    | '/'
+    | '/admin'
+    | '/admin/$section'
+    | '/api/firebase-auth-proxy'
+    | '/api/strowallet-account'
+    | '/admin/'
+    | '/api/public/strowallet-webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin/$section' | '/api/firebase-auth-proxy' | '/admin'
+  to:
+    | '/'
+    | '/admin/$section'
+    | '/api/firebase-auth-proxy'
+    | '/api/strowallet-account'
+    | '/admin'
+    | '/api/public/strowallet-webhook'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/admin/$section'
     | '/api/firebase-auth-proxy'
+    | '/api/strowallet-account'
     | '/admin/'
+    | '/api/public/strowallet-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   ApiFirebaseAuthProxyRoute: typeof ApiFirebaseAuthProxyRoute
+  ApiStrowalletAccountRoute: typeof ApiStrowalletAccountRoute
+  ApiPublicStrowalletWebhookRoute: typeof ApiPublicStrowalletWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -120,6 +155,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFirebaseAuthProxyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/strowallet-account': {
+      id: '/api/strowallet-account'
+      path: '/api/strowallet-account'
+      fullPath: '/api/strowallet-account'
+      preLoaderRoute: typeof ApiStrowalletAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/strowallet-webhook': {
+      id: '/api/public/strowallet-webhook'
+      path: '/api/public/strowallet-webhook'
+      fullPath: '/api/public/strowallet-webhook'
+      preLoaderRoute: typeof ApiPublicStrowalletWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -139,6 +188,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   ApiFirebaseAuthProxyRoute: ApiFirebaseAuthProxyRoute,
+  ApiStrowalletAccountRoute: ApiStrowalletAccountRoute,
+  ApiPublicStrowalletWebhookRoute: ApiPublicStrowalletWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
