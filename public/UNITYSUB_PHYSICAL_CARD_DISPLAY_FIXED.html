@@ -1874,12 +1874,13 @@ body.dark-mode .app.send-active .bottomnav .qr-navitem .navicon{border-color:#0d
  window.selectStrowalletBank=function(bank){activeBank=bank==='palmpay'?'palmpay':'paga';renderBank();};
  window.generateStrowalletAccount=async function(){
   var btn=document.getElementById('usPaGenerateBtn'),noteEl=document.getElementById('usPaNote');
-  var name=(localStorage.getItem('unitysub-profile-full-name')||'').trim()||'UNITYSUB User';
-  var email=(localStorage.getItem('unitysub-profile-email')||localStorage.getItem('unitysub-auth-email')||'').trim();
-  var rawPhone=(localStorage.getItem('unitysub-profile-identity')||'').replace(/\D/g,'');
+  var u=window.unitySubUser||{};
+  var name=(u.displayName||localStorage.getItem('unitysub-profile-full-name')||'').trim()||'UNITYSUB User';
+  var email=(u.email||localStorage.getItem('unitysub-profile-identity')||localStorage.getItem('unitysub-profile-email')||'').trim();
+  var rawPhone=String(u.phoneNumber||localStorage.getItem('unitysub-profile-phone')||'').replace(/\D/g,'');
   var phone=rawPhone.length===10?'0'+rawPhone:rawPhone.length===13&&rawPhone.startsWith('234')?'0'+rawPhone.slice(3):rawPhone;
   if(!email||!/^0[789][01]\d{8}$/.test(phone)){
-   if(noteEl)noteEl.textContent='Add your email and 11-digit Nigerian phone number in Profile first, then tap Generate account.';
+   if(noteEl)noteEl.textContent='Add your 11-digit Nigerian phone number in My Profile first, then tap Generate account.';
    return;
   }
   if(btn){btn.disabled=true;btn.textContent='Generating...';}
@@ -2619,6 +2620,7 @@ function renderSettingsSubpage(name){
     const hasPhoto=Boolean(saved('unitysub-profile-photo-v1',''));
     body=`<div class="subpage-card"><div class="profile-hero"><label class="up-subpage-avatar-trigger" for="unitysubGlobalPhotoInput" title="Upload profile photo"><div class="profile-avatar" id="profilePageAvatar">${hasPhoto?'<img alt="Profile picture" src="'+saved('unitysub-profile-photo-v1','')+'">':'<span class="up-avatar-initials">'+esc(initials)+'</span>'}</div><span class="up-subpage-cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></span></label><div class="profile-photo-actions"><label class="up-photo-primary-btn" for="unitysubGlobalPhotoInput" id="profileSubpagePhotoLabel">${hasPhoto?'Change Photo':'Add Photo'}</label><button type="button" class="remove-photo" id="profileSubpageRemoveBtn" onclick="removeUnitySubProfilePhoto()" style="${hasPhoto?'':'display:none'}">Remove</button></div><div class="profile-name" id="profileDisplayName">${esc(displayName)}</div></div>
     <div class="subpage-section-title">Profile Nickname</div><div class="subpage-card" style="padding:16px"><label for="unitysubNicknameInput" style="display:block;font-size:13px;font-weight:750;margin-bottom:8px">Choose the name people see on your dashboard</label><div style="display:flex;gap:9px;align-items:center"><input id="unitysubNicknameInput" maxlength="24" value="${esc(saved('unitysub-profile-nickname',currentUser.name||saved('unitysub-profile-full-name','')))}" placeholder="Enter your nickname" style="flex:1;min-width:0;box-sizing:border-box;padding:13px;border:1px solid #dce5e1;border-radius:13px;background:var(--input-bg,#fff);color:var(--text);font:inherit"><button type="button" onclick="saveUnitySubNickname()" style="border:0;border-radius:13px;padding:13px 16px;background:#174943;color:#fff;font-weight:800">Save</button></div><small style="display:block;color:#87938f;margin-top:8px">Your nickname will appear beside “Hi,” on your dashboard.</small></div>
+    <div class="subpage-section-title">Phone Number</div><div class="subpage-card" style="padding:16px"><label for="unitysubPhoneInput" style="display:block;font-size:13px;font-weight:750;margin-bottom:8px">Nigerian phone number (used for virtual account funding)</label><div style="display:flex;gap:9px;align-items:center"><input id="unitysubPhoneInput" inputmode="tel" maxlength="20" value="${esc(currentUser.phone||saved('unitysub-profile-phone',''))}" placeholder="e.g. 08143405279" style="flex:1;min-width:0;box-sizing:border-box;padding:13px;border:1px solid #dce5e1;border-radius:13px;background:var(--input-bg,#fff);color:var(--text);font:inherit"><button type="button" onclick="(function(){var el=document.getElementById('unitysubPhoneInput');var v=(el&&el.value||'').trim();if(!v)return;try{localStorage.setItem('unitysub-profile-phone',v);}catch(e){}if(window.unitySubUser)window.unitySubUser.phoneNumber=v;settingAction('My Profile');})()" style="border:0;border-radius:13px;padding:13px 16px;background:#174943;color:#fff;font-weight:800">Save</button></div></div>
     <div class="profile-account-row"><span>Account Tier</span><span class="value"><span class="tier-pill">${tierLabel}</span></span></div>
     <div class="profile-account-row"><span>Verification Status</span><span class="value">${esc(saved('unitysub-tier-'+tier+'-status','Pending verification'))}</span></div></div>
     <div class="subpage-section-title">Personal Information</div><div class="subpage-card">

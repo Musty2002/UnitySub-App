@@ -41,6 +41,7 @@ export function createProfileRecord(input) {
 export const PROFILE_STORAGE_ENTRIES = Object.freeze([
   ["unitysub-profile-full-name", "displayName"],
   ["unitysub-profile-identity", "email"],
+  ["unitysub-profile-phone", "phoneNumber"],
   ["unitysub-profile-address", "address"],
   ["unitysub-profile-state", "state"],
   ["unitysub-profile-dob", "dateOfBirth"],
