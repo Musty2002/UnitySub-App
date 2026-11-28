@@ -1876,11 +1876,22 @@ body.dark-mode .app.send-active .bottomnav .qr-navitem .navicon{border-color:#0d
   var btn=document.getElementById('usPaGenerateBtn'),noteEl=document.getElementById('usPaNote');
   var u=window.unitySubUser||{};
   var name=(u.displayName||localStorage.getItem('unitysub-profile-full-name')||'').trim()||'UNITYSUB User';
-  var email=(u.email||localStorage.getItem('unitysub-profile-identity')||localStorage.getItem('unitysub-profile-email')||'').trim();
+  var heroEmailEl=document.getElementById('profileHeroEmail');
+  var heroEmail=heroEmailEl&&heroEmailEl.textContent&&heroEmailEl.textContent.indexOf('@')>0?heroEmailEl.textContent.trim():'';
+  var email=(u.email||localStorage.getItem('unitysub-profile-identity')||localStorage.getItem('unitysub-profile-email')||heroEmail||'').trim();
   var rawPhone=String(u.phoneNumber||localStorage.getItem('unitysub-profile-phone')||'').replace(/\D/g,'');
   var phone=rawPhone.length===10?'0'+rawPhone:rawPhone.length===13&&rawPhone.startsWith('234')?'0'+rawPhone.slice(3):rawPhone;
-  if(!email||!/^0[789][01]\d{8}$/.test(phone)){
-   if(noteEl)noteEl.textContent='Add your 11-digit Nigerian phone number in My Profile first, then tap Generate account.';
+  if(!/^0[789][01]\d{8}$/.test(phone)){
+   var entered=window.prompt('Enter your 11-digit Nigerian phone number (e.g. 08143405279):',phone||'');
+   if(!entered){if(noteEl)noteEl.textContent='A valid 11-digit Nigerian phone number is required to generate your virtual account.';return;}
+   var d=String(entered).replace(/\D/g,'');
+   phone=d.length===10?'0'+d:d.length===13&&d.startsWith('234')?'0'+d.slice(3):d;
+   if(!/^0[789][01]\d{8}$/.test(phone)){if(noteEl)noteEl.textContent='Please enter a valid 11-digit Nigerian phone number (e.g. 08143405279).';return;}
+   try{localStorage.setItem('unitysub-profile-phone',phone);}catch(e){}
+   if(window.unitySubUser)window.unitySubUser.phoneNumber=phone;
+  }
+  if(!email){
+   if(noteEl)noteEl.textContent='Sign in with your email first, then tap Generate account.';
    return;
   }
   if(btn){btn.disabled=true;btn.textContent='Generating...';}
