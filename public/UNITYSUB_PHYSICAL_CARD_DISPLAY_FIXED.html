@@ -1834,12 +1834,70 @@ body.dark-mode .app.send-active .bottomnav .qr-navitem .navicon{border-color:#0d
 <div class="feature-card" style="background:linear-gradient(135deg,#174943,#267366);color:white;border:0;margin-bottom:14px"><span class="badge" style="background:#ffffff22;color:#fff">WALLET FUNDING</span><h3 style="color:white;margin-top:12px">Top up your wallet</h3><p style="color:#e0efea">Choose a funding method and enter the amount you want to add.</p><div style="font-size:11px;color:#c7ded6;margin-top:10px">Deposits require an approved payment provider.</div></div>
 <div class="us-personal-account" id="usPersonalAccountCard">
 <div class="us-pa-head"><div><span class="us-pa-eyebrow">YOUR UNITYSUB DETAILS</span><strong>Personal wallet details</strong></div><span class="us-pa-mark">U</span></div>
-<div class="us-pa-bank">UNITYSUB <span>WALLET</span></div>
+<div style="display:flex;gap:8px;margin-top:12px;position:relative;z-index:1" role="tablist" aria-label="Select virtual bank">
+<button id="usBankTabPaga" type="button" onclick="selectStrowalletBank('paga')" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #c9b34e;background:#c9b34e;color:#173c34;font-size:11px;font-weight:800;cursor:pointer">Paga</button>
+<button id="usBankTabPalmpay" type="button" onclick="selectStrowalletBank('palmpay')" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #ffffff45;background:#ffffff14;color:#fff;font-size:11px;font-weight:800;cursor:pointer">PalmPay</button>
+</div>
+<div class="us-pa-bank" id="usPaBankName">PAGA <span>VIRTUAL ACCOUNT</span></div>
 <div class="us-pa-row"><div><small>ACCOUNT NAME</small><strong id="usPaName">Your registered name</strong></div><button aria-label="Copy account name" onclick="copyUnitySubDetail('name')" type="button">Copy</button></div>
 <div class="us-pa-row"><div><small>ACCOUNT NUMBER</small><strong class="us-pa-number" id="usPaNumber">Add phone number to profile</strong></div><button id="usPaCopyNumber" onclick="copyUnitySubDetail('number')" type="button">Copy</button></div>
-<div class="us-pa-footer"><span>UNITYSUB wallet identity</span><button id="usPaCopyAll" onclick="copyUnitySubDetail('all')" type="button">▣ Copy all details</button></div>
-<p class="us-pa-note" id="usPaNote">Wallet details preview. Bank transfers will be enabled after an approved payment partner assigns and activates your personal virtual account.</p>
+<div class="us-pa-footer"><button id="usPaGenerateBtn" onclick="generateStrowalletAccount()" type="button" style="background:#ffffff20;border-color:#ffffff55;color:#fff">Generate account</button><button id="usPaCopyAll" onclick="copyUnitySubDetail('all')" type="button">▣ Copy all details</button></div>
+<p class="us-pa-note" id="usPaNote">Select Paga or PalmPay and tap Generate account to get your permanent virtual bank account for instant wallet funding.</p>
 </div>
+<script>
+(function(){
+ var activeBank='paga';
+ function keyFor(bank){return 'unitysub-strowallet-va-'+bank;}
+ function readSaved(bank){try{var v=localStorage.getItem(keyFor(bank));return v?JSON.parse(v):null;}catch(e){return null;}}
+ function saveAccount(bank,acc){try{localStorage.setItem(keyFor(bank),JSON.stringify(acc));}catch(e){}}
+ function renderBank(){
+  var pagaBtn=document.getElementById('usBankTabPaga'),palmBtn=document.getElementById('usBankTabPalmpay');
+  if(pagaBtn&&palmBtn){
+   var isPaga=activeBank==='paga';
+   pagaBtn.style.background=isPaga?'#c9b34e':'#ffffff14';pagaBtn.style.color=isPaga?'#173c34':'#fff';pagaBtn.style.borderColor=isPaga?'#c9b34e':'#ffffff45';
+   palmBtn.style.background=!isPaga?'#c9b34e':'#ffffff14';palmBtn.style.color=!isPaga?'#173c34':'#fff';palmBtn.style.borderColor=!isPaga?'#c9b34e':'#ffffff45';
+  }
+  var saved=readSaved(activeBank);
+  var bankEl=document.getElementById('usPaBankName'),nameEl=document.getElementById('usPaName'),numEl=document.getElementById('usPaNumber'),noteEl=document.getElementById('usPaNote'),copyNum=document.getElementById('usPaCopyNumber'),copyAll=document.getElementById('usPaCopyAll');
+  if(saved&&saved.accountNumber){
+   if(bankEl)bankEl.innerHTML=(saved.bankName||(activeBank==='palmpay'?'PALMPAY':'PAGA')).toUpperCase()+' <span>VIRTUAL ACCOUNT</span>';
+   if(nameEl)nameEl.textContent=saved.accountName||'UNITYSUB User';
+   if(numEl)numEl.textContent=saved.accountNumber;
+   if(copyNum)copyNum.disabled=false;if(copyAll)copyAll.disabled=false;
+   if(noteEl)noteEl.textContent='Transfer NGN from any Nigerian bank app to this permanent '+(saved.bankName||activeBank)+' account to fund your UNITYSUB wallet automatically.';
+  }else{
+   if(bankEl)bankEl.innerHTML=(activeBank==='palmpay'?'PALMPAY':'PAGA')+' <span>VIRTUAL ACCOUNT</span>';
+   if(numEl)numEl.textContent='Not generated yet';
+   if(noteEl)noteEl.textContent='Tap Generate account to create your permanent '+(activeBank==='palmpay'?'PalmPay':'Paga')+' virtual bank account.';
+  }
+ }
+ window.selectStrowalletBank=function(bank){activeBank=bank==='palmpay'?'palmpay':'paga';renderBank();};
+ window.generateStrowalletAccount=async function(){
+  var btn=document.getElementById('usPaGenerateBtn'),noteEl=document.getElementById('usPaNote');
+  var name=(localStorage.getItem('unitysub-profile-full-name')||'').trim()||'UNITYSUB User';
+  var email=(localStorage.getItem('unitysub-profile-email')||localStorage.getItem('unitysub-auth-email')||'').trim();
+  var rawPhone=(localStorage.getItem('unitysub-profile-identity')||'').replace(/\D/g,'');
+  var phone=rawPhone.length===10?'0'+rawPhone:rawPhone.length===13&&rawPhone.startsWith('234')?'0'+rawPhone.slice(3):rawPhone;
+  if(!email||!/^0[789][01]\d{8}$/.test(phone)){
+   if(noteEl)noteEl.textContent='Add your email and 11-digit Nigerian phone number in Profile first, then tap Generate account.';
+   return;
+  }
+  if(btn){btn.disabled=true;btn.textContent='Generating...';}
+  try{
+   var res=await fetch('/api/strowallet-account',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bank:activeBank,accountName:name,email:email,phone:phone})});
+   var data=await res.json();
+   if(!res.ok||!data.account){throw new Error(data.error||'Unable to generate virtual account');}
+   saveAccount(activeBank,data.account);
+   renderBank();
+  }catch(err){
+   if(noteEl)noteEl.textContent=err&&err.message?err.message:'Could not generate virtual account right now.';
+  }finally{
+   if(btn){btn.disabled=false;btn.textContent='Generate account';}
+  }
+ };
+ setTimeout(renderBank,400);
+})();
+</script>
 <style>
 /* UNITYSUB premium funding method selector */
 .funding-methods{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
