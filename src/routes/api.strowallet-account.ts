@@ -44,7 +44,7 @@ export const Route = createFileRoute("/api/strowallet-account")({
             err instanceof Error
               ? err.message
               : "Unable to create virtual account";
-          return Response.json({ error: message }, { status: 502 });
+          return Response.json({ error: message }, { status: 422 });
         }
       },
     },
