@@ -5,58 +5,58 @@
     {
       "capability": "code",
       "source": "Unitysubapp-main_1-2.zip; identical to Unitysubapp-main_1.zip",
-      "outcome": "Import the standalone UnitySub customer experience at /, the TanStack admin routes, Firebase client modules, and supporting tests while retaining the current project’s pinned TanStack versions.",
-      "status": "pending",
-      "next_action": "Complete the import and verify the customer and admin pages."
+      "outcome": "Imported the standalone customer app at /, admin routes, Firebase client modules, and tests; retained this project's TanStack versions and verified the preview screens.",
+      "status": "verified",
+      "next_action": ""
     },
     {
       "capability": "schema",
       "source": "firestore.rules and firebase-blueprint.json; Firebase project gen-lang-client-0044102200",
-      "outcome": "Retain the Firebase Firestore profile, preferences, and admin allowlist schema and restrictive owner/admin rules, as requested.",
+      "outcome": "Preserved the Firebase Firestore profile, preferences, and admin allowlist schema and restrictive owner/admin rules; all 11 local rule checks pass.",
       "status": "pending",
-      "next_action": "Verify the imported rules and app paths; live deployment remains with the Firebase project owner."
+      "next_action": "Firebase project owner must publish the rules before live enforcement can be verified."
     },
     {
       "capability": "records",
       "source": "Firebase Firestore user profiles and app preferences; no record export was attached.",
-      "outcome": "No existing Firestore records are copied into the preview.",
+      "outcome": "The archive contains no user or Firestore-record export; existing Firebase data was not copied or inspected.",
       "status": "pending",
-      "next_action": "After preview, request sanitized CSV or JSON exports of Firestore profiles/preferences and Firebase Auth users, or accept Skip for now."
+      "next_action": "After preview, provide sanitized CSV or JSON exports of Firestore profiles/preferences and Firebase Auth users, or reply Skip for now."
     },
     {
       "capability": "auth identities",
       "source": "Firebase Authentication web client; no user identity export was attached.",
-      "outcome": "Keep the selected Firebase project configuration; existing identities cannot be imported or live-tested without an export and test account.",
+      "outcome": "Kept Firebase Authentication on the selected project; no authorized test account or user export was supplied, so live sign-in remains unverified.",
       "status": "pending",
-      "next_action": "Verify with an authorized Firebase test account and request the user export after preview if identities must be migrated."
+      "next_action": "Verify using an authorized test account; do not send passwords in chat."
     },
     {
       "capability": "authorization",
       "source": "firestore.rules, Firebase auth gates, and verified-admin checks in the admin routes.",
-      "outcome": "Preserve owner-only profile access, verified-admin checks, and server-managed admin records.",
+      "outcome": "Preserved owner-only profile access, verified-admin checks, and server-managed admin records; static security tests pass, but deployed Firebase rules were not verified.",
       "status": "pending",
-      "next_action": "Run local rule and code tests; live enforcement requires the rules to be deployed in Firebase."
+      "next_action": "Firebase project owner must deploy the rules and verify owner/admin access."
     },
     {
       "capability": "uploaded file bytes",
       "source": "Customer HTML, Firebase SDK bundle, and UNITYSUB logo image in the uploaded archive.",
-      "outcome": "Serve the supplied customer app and SDK from project paths and register the logo through the project asset flow.",
-      "status": "pending",
-      "next_action": "Complete asset registration and confirm the logo renders in the preview."
+      "outcome": "Served the customer app and SDK locally, registered the logo asset, and confirmed the favicon and QR libraries load in the preview.",
+      "status": "verified",
+      "next_action": ""
     },
     {
       "capability": "external providers",
       "source": "Firebase Auth/Firestore, Firebase phone-password callable function, Nigerian state lookup, and WhatsApp support link; no payment provider configured.",
       "outcome": "Preserve Firebase and existing public references; do not invent payment or identity-verification integrations.",
       "status": "pending",
-      "next_action": "Verify safe public reads in the preview; callable function deployment and live auth require Firebase project-owner access."
+      "next_action": "Live Auth/Firestore and callable-function deployment require Firebase project-owner access; the supplied customer UI currently uses email/password and does not call the phone-password function."
     },
     {
       "capability": "public endpoints",
       "source": "The Firebase Auth proxy at /api/firebase-auth-proxy and callable signInWithPhoneAndPassword function.",
-      "outcome": "Retain the narrow Firebase-host allowlist and callable function source.",
+      "outcome": "Retained and tested the narrow Firebase-host allowlist and preserved the callable function source; the callable is not deployed or connected to the supplied email-only sign-in screen.",
       "status": "pending",
-      "next_action": "Verify the proxy’s URL, method, and key restrictions; deploy the callable function separately in Firebase when owner access is available."
+      "next_action": "Deploy the phone-password callable in Firebase only if needed; a Firebase project owner must authorize and verify it."
     },
     {
       "capability": "callbacks",
@@ -82,9 +82,9 @@
     {
       "capability": "secrets",
       "source": "The archive contains .env.example placeholders and public Firebase web configuration only; no .env, private key, or service-account file was attached.",
-      "outcome": "Do not copy or request private credentials; the callable function uses the managed Firebase service account.",
-      "status": "pending",
-      "next_action": "Request no secret unless a provider deployment later proves it is required; use the secure secret form if so."
+      "outcome": "No private credentials were copied or requested; the callable uses Firebase's managed service account and the web API key is public configuration.",
+      "status": "not_applicable",
+      "next_action": ""
     },
     {
       "capability": "cutover",
@@ -96,9 +96,9 @@
     {
       "capability": "verification",
       "source": "The uploaded source includes customer UI, admin UI, Firebase security tests, and phone/password unit tests.",
-      "outcome": "Verify build, route matching, UI rendering, Firebase configuration consistency, and safe auth-proxy behavior; live account access is not supplied.",
+      "outcome": "Build, typecheck, 30 tests, mobile/desktop customer flows, admin routes, Firebase initialization, local assets, project consistency, and auth-proxy restrictions passed; live sign-in and Firestore access were not verified.",
       "status": "pending",
-      "next_action": "Run the included tests and browser checks; mark live Firebase flows pending until an authorized test account is available."
+      "next_action": "Live sign-in, Firestore read/write, admin access, and any callable deployment require an authorized test account and Firebase project-owner access."
     }
   ]
 }
