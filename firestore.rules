@@ -1,0 +1,190 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable hardened primitives
+    function isValidId(id) {
+      return id is string
+        && id.size() > 0
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function ownsUser(userId) {
+      return isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // Pure token-only verified admin check (safe for allow list — zero get()/exists() cost)
+    function isVerifiedBootstrapAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'mustaphashehuyana@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // Full admin check for single-document operations
+    function isAdmin() {
+      return isVerifiedBootstrapAdmin()
+        || (
+          isSignedIn()
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isPhoneAliasEmail(tokenEmail) {
+      return tokenEmail is string
+        && tokenEmail.matches('^phone\\.[1-9][0-9]{7,14}@unitysub\\.app$');
+    }
+
+    function hasValidAuthEmail(email) {
+      return email is string
+        && email.size() <= 254
+        && (
+          // Standard email/password account: profile email must match token email
+          (
+            'email' in request.auth.token
+            && request.auth.token.email is string
+            && !isPhoneAliasEmail(request.auth.token.email)
+            && email == request.auth.token.email
+          )
+          // Legacy phone-alias or phone-only account compatibility
+          || (
+            (
+              !('email' in request.auth.token)
+              || request.auth.token.email == null
+              || isPhoneAliasEmail(request.auth.token.email)
+            )
+            && (email == '' || email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'))
+          )
+        );
+    }
+
+    function hasValidPhone(data) {
+      return data.phoneNumber is string
+        && data.phoneNumber.size() <= 20
+        && (data.phoneNumber == '' || data.phoneNumber.matches('^\\+[1-9][0-9]{7,14}$'))
+        && data.phoneVerified is bool
+        && (
+          data.phoneVerified == false
+          || (
+            data.phoneNumber != ''
+            && 'phone_number' in request.auth.token
+            && request.auth.token.phone_number is string
+            && data.phoneNumber == request.auth.token.phone_number
+          )
+        );
+    }
+
+    // Pillar 2: Standalone validation blueprints matching firebase-blueprint.json
+    function isValidUserProfile(data) {
+      return data.keys().hasOnly([
+          'displayName', 'email', 'address', 'state', 'dateOfBirth', 'gender',
+          'phoneNumber', 'phoneVerified', 'loginMethod', 'nickname',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'displayName', 'email', 'address', 'state', 'dateOfBirth', 'gender',
+          'phoneNumber', 'phoneVerified', 'loginMethod', 'nickname',
+          'createdAt', 'updatedAt'
+        ])
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 100
+        && hasValidAuthEmail(data.email)
+        && data.address is string
+        && data.address.size() <= 300
+        && data.state is string
+        && data.state.size() <= 100
+        && data.dateOfBirth is string
+        && data.dateOfBirth.size() <= 32
+        && data.gender in ['', 'Male', 'Female']
+        && hasValidPhone(data)
+        && data.loginMethod in ['email', 'phone', 'sms']
+        && data.nickname is string
+        && data.nickname.size() <= 24
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserPreferences(data) {
+      return data.keys().hasOnly([
+          'darkMode', 'autoLogout', 'loginFingerprint', 'loginAlerts',
+          'transactionAlerts', 'updatedAt'
+        ])
+        && data.keys().hasAll(['updatedAt'])
+        && data.updatedAt == request.time
+        && (!('darkMode' in data) || data.darkMode in ['on', 'off'])
+        && (!('autoLogout' in data) || (data.autoLogout is string && data.autoLogout.size() <= 32))
+        && (!('loginFingerprint' in data) || data.loginFingerprint in ['on', 'off'])
+        && (!('loginAlerts' in data) || data.loginAlerts in ['on', 'off'])
+        && (!('transactionAlerts' in data) || data.transactionAlerts in ['on', 'off']);
+    }
+
+    // Server-managed admin allowlist (never client-writable)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // Pillar 6 & 8: Owner-isolated PII profiles with verified-admin read/list access
+    match /users/{userId} {
+      allow get: if ownsUser(userId) || isAdmin();
+      allow list: if isVerifiedBootstrapAdmin();
+      allow create: if ownsUser(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if ownsUser(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin()
+          // Action 1: Update display nickname
+          || incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'updatedAt'])
+          // Action 2: Complete or sync initial profile details
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'email', 'address', 'state', 'dateOfBirth', 'gender',
+            'phoneNumber', 'phoneVerified', 'loginMethod', 'nickname', 'updatedAt'
+          ])
+        );
+      allow delete: if false;
+
+      // Pillar 1: Master Gate subcollection tied to parent user existence
+      match /preferences/{preferenceId} {
+        allow get: if (ownsUser(userId) || isAdmin()) && isValidId(preferenceId) && preferenceId == 'app';
+        allow list: if false;
+        allow create: if ownsUser(userId)
+          && isValidId(preferenceId)
+          && preferenceId == 'app'
+          && isValidUserPreferences(incoming())
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if ownsUser(userId)
+          && isValidId(preferenceId)
+          && preferenceId == 'app'
+          && isValidUserPreferences(incoming())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'darkMode', 'autoLogout', 'loginFingerprint', 'loginAlerts',
+            'transactionAlerts', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+    }
+  }
+}

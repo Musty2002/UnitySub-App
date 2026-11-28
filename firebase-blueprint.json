@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private customer profile owned strictly by the authenticated Firebase user.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Customer full display name."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "Customer email address (may be empty for phone-only accounts)."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional legacy profile address field."
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "State of residence."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Date of birth string (YYYY-MM-DD)."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["", "Male", "Female"],
+          "description": "Customer gender selection."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(\\+[1-9][0-9]{7,14})?$",
+          "description": "Normalized E.164 phone number."
+        },
+        "phoneVerified": {
+          "type": "boolean",
+          "description": "True only when phoneNumber matches request.auth.token.phone_number."
+        },
+        "loginMethod": {
+          "type": "string",
+          "enum": ["email", "phone", "sms"],
+          "description": "Primary login credential type used to register."
+        },
+        "nickname": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Short greeting nickname shown on the dashboard."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation and immutable thereafter."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write."
+        }
+      },
+      "required": [
+        "displayName",
+        "email",
+        "address",
+        "state",
+        "dateOfBirth",
+        "gender",
+        "phoneNumber",
+        "phoneVerified",
+        "loginMethod",
+        "nickname",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "User App Preferences",
+      "description": "Owner-scoped UI and security toggle preferences stored at /users/{userId}/preferences/app.",
+      "type": "object",
+      "properties": {
+        "darkMode": {
+          "type": "string",
+          "enum": ["on", "off"],
+          "description": "Theme preference."
+        },
+        "autoLogout": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Auto-logout inactivity timeout option."
+        },
+        "loginFingerprint": {
+          "type": "string",
+          "enum": ["on", "off"],
+          "description": "Biometric quick-unlock preference."
+        },
+        "loginAlerts": {
+          "type": "string",
+          "enum": ["on", "off"],
+          "description": "Login alert notification preference."
+        },
+        "transactionAlerts": {
+          "type": "string",
+          "enum": ["on", "off"],
+          "description": "Transaction alert notification preference."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every preference write."
+        }
+      },
+      "required": ["updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "Admin Allowlist Record",
+      "description": "Server-managed administrator role marker keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role label."
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile document readable by its owner UID and verified administrators."
+    },
+    "/users/{userId}/preferences/{preferenceId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Customer app preferences document restricted to preferenceId == 'app'."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-provisioned administrator allowlist."
+    }
+  }
+}
