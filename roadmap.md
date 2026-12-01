@@ -6,10 +6,11 @@
 - [x] Add app-specific page metadata and keep TanStack versions pinned to this project.
 - [x] Run focused tests and verify the customer app, admin pages, and Firebase proxy in the preview.
 - [x] Record all remaining Firebase deployment, test-account, and data-export blockers in the migration ledger and handoff.
-- [ ] Automatically provision and securely save a Paga account after signup; create PalmPay on request, and credit deposits through a verified StroWallet webhook.
-- [ ] Reconnect SMEPlug in the new workspace so live data plans and purchases work again.
-- [ ] Replace demo data plans with current SMEPlug plans and add authenticated wallet-funded purchases with safe pending/refund handling.
-- [ ] Replace the Add Money fallback timer with event-driven account details and show the actual Firebase wallet balance.
-- [ ] Deploy the Firebase Functions and rules updates and verify account creation, deposit crediting, and data purchase against the selected project.
+- [x] Implement automatic Paga signup account provisioning and requested PalmPay creation with server-owned account records (requires Firebase deployment and StroWallet approval to run live).
+- [x] Reconnect SMEPlug in the new workspace; verify the app can load 166 live wallet-delivery data plans.
+- [x] Replace demo data plans and implement authenticated wallet-funded purchase, PIN verification, durable order accounting, and pending/refund handling (paid delivery awaits Firebase activation).
+- [x] Replace the Add Money fallback timer with event-driven account details and connect the balance and history screens to Firebase wallet records; verify phone/desktop presentation without making paid requests.
+- [ ] Deploy Firebase Functions/rules and verify signed-in signup and data delivery (blocked by missing Firebase deployment authorization and an authorized customer session).
+- [ ] Enable automatic deposit credits (blocked until StroWallet supplies independently verifiable session, destination account, and settled amount details; session-only acknowledgements deliberately do not credit wallets).
 - [ ] Import existing Firestore profiles/preferences and Firebase users (no export attached; awaiting sanitized CSV/JSON or “Skip for now”).
 - [ ] Verify live sign-in, Firestore access, admin access, and the optional phone-password function (requires an authorized Firebase test account and project-owner deployment).

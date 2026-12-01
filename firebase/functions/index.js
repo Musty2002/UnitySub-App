@@ -1,5 +1,5 @@
 import { getAuth } from "firebase-admin/auth";
-import { initializeApp } from "firebase-admin/app";
+import { getApps, initializeApp } from "firebase-admin/app";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { firebaseWebApiKey } from "./firebase-config.js";
 import {
@@ -9,7 +9,9 @@ import {
   PHONE_LOGIN_SERVICE_UNAVAILABLE,
 } from "./auth-flow.js";
 
-initializeApp();
+if (!getApps().length) initializeApp();
+
+export { ensureVirtualAccount, provisionSignupAccount, setupUnitySubPaymentPin, purchaseUnitySubData, refreshUnitySubDataOrder, strowalletDeposit } from './payments.js';
 
 const adminAuth = getAuth();
 

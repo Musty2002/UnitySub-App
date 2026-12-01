@@ -121,10 +121,11 @@ export async function createStrowalletVirtualAccount(
 
 export async function verifyStrowalletSession(
   sessionId: string,
+  amount: number,
   upstreamFetch: typeof fetch = fetch,
 ): Promise<boolean> {
   const publicKey = getStrowalletPublicKey();
-  const url = `https://strowallet.com/api/virtual-bank/verify-sessionid?public_key=${encodeURIComponent(publicKey)}&sessionId=${encodeURIComponent(sessionId)}`;
+  const url = `https://strowallet.com/api/verifysessionid/?public_key=${encodeURIComponent(publicKey)}&amount=${encodeURIComponent(amount)}&sessionID=${encodeURIComponent(sessionId)}`;
   const response = await upstreamFetch(url, {
     method: "GET",
     headers: { accept: "application/json" },
@@ -135,5 +136,5 @@ export async function verifyStrowalletSession(
     string,
     unknown
   > | null;
-  return Boolean(data && (data["success"] === true || data["status"] === true));
+  return Boolean(data && (data["success"] === true || data["status"] === true || data['status'] === 200));
 }

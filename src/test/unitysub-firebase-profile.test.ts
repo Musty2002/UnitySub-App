@@ -81,7 +81,7 @@ describe("Firebase profile records", () => {
     expect(normalizePhoneNumber("12345")).toBe("");
   });
 
-  it("uses email-only auth with optional phone number and no email verification", () => {
+  it("uses email-only auth without requiring email verification", () => {
     const firebaseSource = readFileSync(
       resolve(process.cwd(), "public/unitysub-firebase.js"),
       "utf8",
@@ -97,7 +97,6 @@ describe("Firebase profile records", () => {
     expect(firebaseSource).not.toContain("PhoneAuthProvider");
     expect(firebaseSource).not.toContain("signInWithPhoneNumber");
     expect(firebaseSource).not.toContain("signInWithCustomToken");
-    expect(html).toContain("Phone number (optional)");
     expect(html).not.toContain("Email or phone number");
     expect(html).not.toContain('id="unitysubSmsLoginSection"');
     expect(html).not.toContain('id="unitysubSignupModePhone"');

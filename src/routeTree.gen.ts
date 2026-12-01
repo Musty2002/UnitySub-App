@@ -14,7 +14,12 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminSectionRouteImport } from './routes/admin.$section'
 import { Route as ApiFirebaseAuthProxyRouteImport } from './routes/api.firebase-auth-proxy'
+import { Route as ApiSmeplugOrderRouteImport } from './routes/api.smeplug-order'
+import { Route as ApiSmeplugPlansRouteImport } from './routes/api.smeplug-plans'
+import { Route as ApiSmeplugPurchaseRouteImport } from './routes/api.smeplug-purchase'
 import { Route as ApiStrowalletAccountRouteImport } from './routes/api.strowallet-account'
+import { Route as ApiUnitysubPaymentPinRouteImport } from './routes/api.unitysub-payment-pin'
+import { Route as ApiPublicSmeplugServiceRouteImport } from './routes/api.public.smeplug-service'
 import { Route as ApiPublicStrowalletWebhookRouteImport } from './routes/api.public.strowallet-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -42,9 +47,34 @@ const ApiFirebaseAuthProxyRoute = ApiFirebaseAuthProxyRouteImport.update({
   path: '/api/firebase-auth-proxy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSmeplugOrderRoute = ApiSmeplugOrderRouteImport.update({
+  id: '/api/smeplug-order',
+  path: '/api/smeplug-order',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSmeplugPlansRoute = ApiSmeplugPlansRouteImport.update({
+  id: '/api/smeplug-plans',
+  path: '/api/smeplug-plans',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSmeplugPurchaseRoute = ApiSmeplugPurchaseRouteImport.update({
+  id: '/api/smeplug-purchase',
+  path: '/api/smeplug-purchase',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiStrowalletAccountRoute = ApiStrowalletAccountRouteImport.update({
   id: '/api/strowallet-account',
   path: '/api/strowallet-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUnitysubPaymentPinRoute = ApiUnitysubPaymentPinRouteImport.update({
+  id: '/api/unitysub-payment-pin',
+  path: '/api/unitysub-payment-pin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSmeplugServiceRoute = ApiPublicSmeplugServiceRouteImport.update({
+  id: '/api/public/smeplug-service',
+  path: '/api/public/smeplug-service',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicStrowalletWebhookRoute =
@@ -59,16 +89,26 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/admin/$section': typeof AdminSectionRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
+  '/api/smeplug-order': typeof ApiSmeplugOrderRoute
+  '/api/smeplug-plans': typeof ApiSmeplugPlansRoute
+  '/api/smeplug-purchase': typeof ApiSmeplugPurchaseRoute
   '/api/strowallet-account': typeof ApiStrowalletAccountRoute
+  '/api/unitysub-payment-pin': typeof ApiUnitysubPaymentPinRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/public/smeplug-service': typeof ApiPublicSmeplugServiceRoute
   '/api/public/strowallet-webhook': typeof ApiPublicStrowalletWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/$section': typeof AdminSectionRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
+  '/api/smeplug-order': typeof ApiSmeplugOrderRoute
+  '/api/smeplug-plans': typeof ApiSmeplugPlansRoute
+  '/api/smeplug-purchase': typeof ApiSmeplugPurchaseRoute
   '/api/strowallet-account': typeof ApiStrowalletAccountRoute
+  '/api/unitysub-payment-pin': typeof ApiUnitysubPaymentPinRoute
   '/admin': typeof AdminIndexRoute
+  '/api/public/smeplug-service': typeof ApiPublicSmeplugServiceRoute
   '/api/public/strowallet-webhook': typeof ApiPublicStrowalletWebhookRoute
 }
 export interface FileRoutesById {
@@ -77,8 +117,13 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/admin/$section': typeof AdminSectionRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
+  '/api/smeplug-order': typeof ApiSmeplugOrderRoute
+  '/api/smeplug-plans': typeof ApiSmeplugPlansRoute
+  '/api/smeplug-purchase': typeof ApiSmeplugPurchaseRoute
   '/api/strowallet-account': typeof ApiStrowalletAccountRoute
+  '/api/unitysub-payment-pin': typeof ApiUnitysubPaymentPinRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/public/smeplug-service': typeof ApiPublicSmeplugServiceRoute
   '/api/public/strowallet-webhook': typeof ApiPublicStrowalletWebhookRoute
 }
 export interface FileRouteTypes {
@@ -88,16 +133,26 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/$section'
     | '/api/firebase-auth-proxy'
+    | '/api/smeplug-order'
+    | '/api/smeplug-plans'
+    | '/api/smeplug-purchase'
     | '/api/strowallet-account'
+    | '/api/unitysub-payment-pin'
     | '/admin/'
+    | '/api/public/smeplug-service'
     | '/api/public/strowallet-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin/$section'
     | '/api/firebase-auth-proxy'
+    | '/api/smeplug-order'
+    | '/api/smeplug-plans'
+    | '/api/smeplug-purchase'
     | '/api/strowallet-account'
+    | '/api/unitysub-payment-pin'
     | '/admin'
+    | '/api/public/smeplug-service'
     | '/api/public/strowallet-webhook'
   id:
     | '__root__'
@@ -105,8 +160,13 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/$section'
     | '/api/firebase-auth-proxy'
+    | '/api/smeplug-order'
+    | '/api/smeplug-plans'
+    | '/api/smeplug-purchase'
     | '/api/strowallet-account'
+    | '/api/unitysub-payment-pin'
     | '/admin/'
+    | '/api/public/smeplug-service'
     | '/api/public/strowallet-webhook'
   fileRoutesById: FileRoutesById
 }
@@ -114,7 +174,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   ApiFirebaseAuthProxyRoute: typeof ApiFirebaseAuthProxyRoute
+  ApiSmeplugOrderRoute: typeof ApiSmeplugOrderRoute
+  ApiSmeplugPlansRoute: typeof ApiSmeplugPlansRoute
+  ApiSmeplugPurchaseRoute: typeof ApiSmeplugPurchaseRoute
   ApiStrowalletAccountRoute: typeof ApiStrowalletAccountRoute
+  ApiUnitysubPaymentPinRoute: typeof ApiUnitysubPaymentPinRoute
+  ApiPublicSmeplugServiceRoute: typeof ApiPublicSmeplugServiceRoute
   ApiPublicStrowalletWebhookRoute: typeof ApiPublicStrowalletWebhookRoute
 }
 
@@ -155,11 +220,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFirebaseAuthProxyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/smeplug-order': {
+      id: '/api/smeplug-order'
+      path: '/api/smeplug-order'
+      fullPath: '/api/smeplug-order'
+      preLoaderRoute: typeof ApiSmeplugOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/smeplug-plans': {
+      id: '/api/smeplug-plans'
+      path: '/api/smeplug-plans'
+      fullPath: '/api/smeplug-plans'
+      preLoaderRoute: typeof ApiSmeplugPlansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/smeplug-purchase': {
+      id: '/api/smeplug-purchase'
+      path: '/api/smeplug-purchase'
+      fullPath: '/api/smeplug-purchase'
+      preLoaderRoute: typeof ApiSmeplugPurchaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/strowallet-account': {
       id: '/api/strowallet-account'
       path: '/api/strowallet-account'
       fullPath: '/api/strowallet-account'
       preLoaderRoute: typeof ApiStrowalletAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/unitysub-payment-pin': {
+      id: '/api/unitysub-payment-pin'
+      path: '/api/unitysub-payment-pin'
+      fullPath: '/api/unitysub-payment-pin'
+      preLoaderRoute: typeof ApiUnitysubPaymentPinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/smeplug-service': {
+      id: '/api/public/smeplug-service'
+      path: '/api/public/smeplug-service'
+      fullPath: '/api/public/smeplug-service'
+      preLoaderRoute: typeof ApiPublicSmeplugServiceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/strowallet-webhook': {
@@ -188,7 +288,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   ApiFirebaseAuthProxyRoute: ApiFirebaseAuthProxyRoute,
+  ApiSmeplugOrderRoute: ApiSmeplugOrderRoute,
+  ApiSmeplugPlansRoute: ApiSmeplugPlansRoute,
+  ApiSmeplugPurchaseRoute: ApiSmeplugPurchaseRoute,
   ApiStrowalletAccountRoute: ApiStrowalletAccountRoute,
+  ApiUnitysubPaymentPinRoute: ApiUnitysubPaymentPinRoute,
+  ApiPublicSmeplugServiceRoute: ApiPublicSmeplugServiceRoute,
   ApiPublicStrowalletWebhookRoute: ApiPublicStrowalletWebhookRoute,
 }
 export const routeTree = rootRouteImport

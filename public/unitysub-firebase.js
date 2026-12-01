@@ -26,7 +26,7 @@ import {
   normalizePhoneNumber,
   PREFERENCE_STORAGE_FIELDS,
   PROFILE_STORAGE_ENTRIES,
-} from "/unitysub-firebase-profile.js?v=auth-refresh-12";
+} from "/unitysub-firebase-profile.js?v=wallet-flow-3";
 
 // Synchronized with /firebase-applet-config.json (project: gen-lang-client-0044102200)
 const firebaseConfig = {
@@ -387,6 +387,7 @@ async function saveProfileDocument(user, profile, options = {}) {
 }
 
 function setLocalProfile(profile) {
+  window.unitySubProfile = profile;
   suppressPreferenceSync = true;
   for (const [storageKey, field] of PROFILE_STORAGE_ENTRIES) {
     const val = typeof profile[field] === "string" ? profile[field] : "";
@@ -413,7 +414,57 @@ function setLocalProfile(profile) {
     heroInitials.textContent = initials.toUpperCase();
   }
   suppressPreferenceSync = false;
+  document.dispatchEvent(new Event('unitysub-profile-ready'));
 }
+
+window.unitySubApi = async function (path, body) {
+  const user = auth.currentUser;
+  if (!user) throw new Error('Sign in to your UNITYSUB account first.');
+  const token = await user.getIdToken();
+  const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result) {
+    const error = new Error(result?.error || 'We could not confirm the request. Check your transaction history before trying again.');
+    error.safeToRetry = result?.safeToRetry === true;
+    throw error;
+  }
+  return result;
+};
+window.unitySubReadDocument = async function (collection, id) {
+  const user = auth.currentUser;
+  if (!user || !['virtualAccounts', 'wallets'].includes(collection)) throw new Error('Sign in first.');
+  const snap = await getDocFromServer(doc(db, 'users', user.uid, collection, id));
+  return snap.exists() ? snap.data() : null;
+};
+window.unitySubListTransactions = async function () {
+  const user = auth.currentUser;
+  if (!user) return [];
+  const token = await user.getIdToken();
+  const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents/users/${encodeURIComponent(user.uid)}/transactions?pageSize=20&orderBy=createdAt%20desc`;
+  const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  const payload = await response.json();
+  if (!response.ok) throw new Error('Wallet history is unavailable.');
+  return (payload.documents || []).map(document => Object.fromEntries(Object.entries(document.fields || {}).map(([key, field]) => [key, field.stringValue ?? (field.integerValue !== undefined ? Number(field.integerValue) : field.doubleValue ?? field.timestampValue ?? null)])));
+};
+window.saveUnitySubPhone = async function () {
+  const phone = normalizePhoneNumber(element('unitysubPhoneInput')?.value || '');
+  if (!/^\+234[789][01]\d{8}$/.test(phone)) { toast('Enter a valid Nigerian phone number.'); return; }
+  const user = auth.currentUser;
+  if (!user) { toast('Sign in first.'); return; }
+  try {
+    await setDoc(firestoreProfileRef(user.uid), { phoneNumber: phone, phoneVerified: false, updatedAt: serverTimestamp() }, { merge: true });
+    setLocalProfile({ ...window.unitySubProfile, phoneNumber: phone });
+    toast('Phone number saved.');
+    await window.generateStrowalletAccount?.();
+  } catch { toast('Your phone number could not be saved. Please try again.'); }
+};
+window.activateUnitySubPaymentPin = async function () {
+  const pin = element('unitysubPaymentPinInput')?.value || '';
+  if (!/^\d{4}$/.test(pin)) { toast('Enter your four-digit UNITYSUB PIN.'); return; }
+  try { await window.unitySubApi('/api/unitysub-payment-pin', { pin }); toast('Payment PIN activated.'); }
+  catch (error) { toast(error.message); }
+  finally { if (element('unitysubPaymentPinInput')) element('unitysubPaymentPinInput').value = ''; }
+};
 
 function parsePendingProfile(user) {
   try {
@@ -675,10 +726,10 @@ function validateSignupStepOne() {
   }
   if (element("createIdentity")) element("createIdentity").value = email;
 
-  if (rawPhone && !phoneNumber) {
+  if (!/^\+234[789][01]\d{8}$/.test(phoneNumber)) {
     setMessage(
       "createStepOneError",
-      "Enter a valid phone number (e.g. 08012345678 or +2348012345678), or leave it blank.",
+      "Enter a valid Nigerian phone number (e.g. 08012345678 or +2348012345678).",
     );
     return false;
   }
@@ -742,8 +793,8 @@ window.finishLocalDemoSignup = async function (event) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return setMessage("createError", "Enter a valid email address in Step 1.");
   }
-  if (rawPhone && !phoneNumber) {
-    return setMessage("createError", "Enter a valid phone number in Step 1 or leave it blank.");
+  if (!/^\+234[789][01]\d{8}$/.test(phoneNumber)) {
+    return setMessage("createError", "Enter a valid Nigerian phone number in Step 1.");
   }
   if (password.length < 8 || password !== confirm) {
     return setMessage(
@@ -801,6 +852,9 @@ window.finishLocalDemoSignup = async function (event) {
       // Cloud preferences are optional until first preference change.
     }
     showApp(user, profile);
+    // Never save plaintext PINs for a deferred retry. Activation can be retried in Profile.
+    void window.unitySubApi('/api/unitysub-payment-pin', { pin }).catch(() => toast('Activate your payment PIN in Profile when Firebase services are ready.'));
+    void window.generateStrowalletAccount?.();
     toast(
       profileSyncError
         ? "Account created. Profile sync will retry once Firestore is reachable."
@@ -899,6 +953,8 @@ onAuthStateChanged(auth, async (user) => {
   initialAuthState = false;
   if (!user) {
     window.unitySubUser = null;
+    window.unitySubProfile = null;
+    document.dispatchEvent(new Event('unitysub-signed-out'));
     setActiveUser(null);
     showLogin();
     return;

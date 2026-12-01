@@ -52,7 +52,7 @@ describe("StroWallet virtual account integration", () => {
     ).rejects.toThrow(/phone/i);
   });
 
-  it("rejects unverified webhooks and accepts verified ones once", async () => {
+  it("does not acknowledge deposits until Firebase confirms durable wallet processing", async () => {
     const payload = {
       sessionId: "SESS-TEST-001",
       accountNumber: "6621219401",
@@ -65,16 +65,16 @@ describe("StroWallet virtual account integration", () => {
         method: "POST",
         body: JSON.stringify(payload),
       }),
-      async () => false,
+      vi.fn().mockResolvedValue(Response.json({ error: 'Unverified transfer.' }, { status: 422 })),
     );
-    expect(rejected.status).toBe(401);
+    expect(rejected.status).toBe(422);
 
     const accepted = await handleStrowalletWebhook(
       new Request("https://example.com/api/public/strowallet-webhook", {
         method: "POST",
         body: JSON.stringify(payload),
       }),
-      async () => true,
+      vi.fn().mockResolvedValue(Response.json({ ok: true, duplicate: false })),
     );
     expect(accepted.status).toBe(200);
 
@@ -83,7 +83,7 @@ describe("StroWallet virtual account integration", () => {
         method: "POST",
         body: JSON.stringify(payload),
       }),
-      async () => true,
+      vi.fn().mockResolvedValue(Response.json({ ok: true, duplicate: true })),
     );
     const dupJson = (await duplicate.json()) as { duplicate?: boolean };
     expect(dupJson.duplicate).toBe(true);

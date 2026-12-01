@@ -8,6 +8,9 @@
 5. **No Secrets / Shadow Fields**: Passwords, PINs, NINs, balances, roles, and arbitrary ghost fields are rejected via `hasOnly` / `affectedKeys().hasOnly(...)`.
 6. **Temporal & Creation Immutability**: `createdAt == request.time` on create; `createdAt == existing().createdAt` on update; `updatedAt == request.time` on every write.
 7. **Admin Protection**: `/admins/{adminId}` is never client-writable; bootstrapped admin email checks strictly enforce `request.auth.token.email_verified == true`.
+8. **Trusted payment records**: `/users/{uid}/virtualAccounts`, `/wallets`, and `/transactions` are owner/admin-readable and never client-writable; `/private/paymentSecurity` is not readable or writable by any browser. Payment PINs are stored only as salted scrypt hashes by authenticated callables.
+9. **Purchase accounting**: A durable reference reserves the server-quoted price atomically in integer kobo. Confirmed failure refunds once; uncertain requests retain a pending debit until provider requery confirms the outcome. Google-signed service identity protects the connector purchase bridge.
+10. **Deposit binding**: Crediting requires independent provider confirmation of the session, destination account, NGN currency, and amount, followed by a durable deposit-session transaction. A session-only acknowledgement does not authorise crediting.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads
 1. **Unauthenticated Profile Read**: `GET /users/uid_alice` with `auth == null` → `PERMISSION_DENIED`.

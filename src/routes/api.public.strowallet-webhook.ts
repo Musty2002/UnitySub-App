@@ -1,14 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  strowalletWebhookSchema,
-  verifyStrowalletSession,
-} from "@/lib/strowallet.server";
+import { z } from 'zod';
 
-const processedSessions = new Set<string>();
+const schema = z.object({ sessionId: z.string().regex(/^[a-zA-Z0-9_-]{6,128}$/), accountNumber: z.string().regex(/^\d{8,16}$/),
+  transactionAmount: z.union([z.number().positive(), z.string().regex(/^\d+(\.\d{1,2})?$/)]), currency: z.literal('NGN') }).passthrough();
 
 export async function handleStrowalletWebhook(
   request: Request,
-  verifyFn: (sessionId: string) => Promise<boolean> = verifyStrowalletSession,
+  upstreamFetch: typeof fetch = fetch,
 ): Promise<Response> {
   let payload: unknown;
   try {
@@ -17,32 +15,20 @@ export async function handleStrowalletWebhook(
     return Response.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const parsed = strowalletWebhookSchema.safeParse(payload);
+  const parsed = schema.safeParse(payload);
   if (!parsed.success) {
     return Response.json({ error: "Invalid webhook payload" }, { status: 400 });
   }
 
-  const { sessionId, accountNumber, transactionAmount } = parsed.data;
-
-  if (processedSessions.has(sessionId)) {
-    return Response.json({ ok: true, duplicate: true });
-  }
-
-  const verified = await verifyFn(sessionId);
-  if (!verified) {
-    return Response.json(
-      { error: "Unverified StroWallet session" },
-      { status: 401 },
-    );
-  }
-
-  processedSessions.add(sessionId);
-  return Response.json({
-    ok: true,
-    sessionId,
-    accountNumber,
-    amount: Number(transactionAmount),
-  });
+  try {
+    const response = await upstreamFetch('https://us-central1-gen-lang-client-0044102200.cloudfunctions.net/strowalletDeposit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(parsed.data), redirect: 'manual', signal: AbortSignal.timeout(30000),
+    });
+    const result = await response.json().catch(() => null) as { ok?: boolean; duplicate?: boolean; error?: string } | null;
+    if (response.status === 404 || !result) return Response.json({ error: 'Firebase deposit processing is awaiting activation. No wallet was credited.' }, { status: 503 });
+    if (!response.ok || result.ok !== true) return Response.json({ error: result.error || 'Transfer verification failed. No wallet was credited.' }, { status: 422 });
+    return Response.json({ ok: true, duplicate: result.duplicate === true });
+  } catch { return Response.json({ error: 'Deposit confirmation is pending. Retry this notification later.' }, { status: 503 }); }
 }
 
 export const Route = createFileRoute("/api/public/strowallet-webhook")({

@@ -1337,7 +1337,7 @@ body.dark-mode .app.send-active .bottomnav .qr-navitem .navicon{border-color:#0d
 <h1 class="auth-title">Create account</h1><p class="auth-sub" id="createStepOneSubtitle">Create your UNITYSUB account with your email address and password. Identity verification and wallet activation are separate steps.</p>
 <label class="auth-field"><span>Full name</span><input autocomplete="name" id="createName" placeholder="Enter your full name" required=""/></label>
 <label class="auth-field"><span id="createIdentityLabel">Email address</span><input autocomplete="email" id="createIdentity" placeholder="Enter your email address" required="" type="email"/></label>
-<label class="auth-field"><span id="createPhoneLabel">Phone number (optional)</span><input autocomplete="tel" id="createPhone" inputmode="tel" placeholder="Optional phone number" type="tel"/></label>
+<label class="auth-field"><span id="createPhoneLabel">Phone number</span><input autocomplete="tel" id="createPhone" inputmode="tel" placeholder="e.g. 08012345678" required="" type="tel"/></label>
 <label class="auth-field"><span>Create password</span><div class="auth-secret-wrap"><input autocomplete="new-password" id="createPassword" minlength="8" placeholder="At least 8 characters" required="" type="password"/><button aria-label="Show password" class="auth-reveal" onclick="toggleAuthSecret('createPassword',this)" type="button">Show</button></div></label>
 <label class="auth-field"><span>Confirm password</span><div class="auth-secret-wrap"><input autocomplete="new-password" id="createConfirm" minlength="8" placeholder="Re-enter password" required="" type="password"/><button aria-label="Show confirm password" class="auth-reveal" onclick="toggleAuthSecret('createConfirm',this)" type="button">Show</button></div></label>
 <div class="auth-error" id="createStepOneError" role="status"></div>
@@ -1834,82 +1834,17 @@ body.dark-mode .app.send-active .bottomnav .qr-navitem .navicon{border-color:#0d
 <div class="feature-card" style="background:linear-gradient(135deg,#174943,#267366);color:white;border:0;margin-bottom:14px"><span class="badge" style="background:#ffffff22;color:#fff">WALLET FUNDING</span><h3 style="color:white;margin-top:12px">Top up your wallet</h3><p style="color:#e0efea">Choose a funding method and enter the amount you want to add.</p><div style="font-size:11px;color:#c7ded6;margin-top:10px">Deposits require an approved payment provider.</div></div>
 <div class="us-personal-account" id="usPersonalAccountCard">
 <div class="us-pa-head"><div><span class="us-pa-eyebrow">YOUR UNITYSUB DETAILS</span><strong>Personal wallet details</strong></div><span class="us-pa-mark">U</span></div>
-<div style="display:flex;gap:8px;margin-top:12px;position:relative;z-index:1" role="tablist" aria-label="Select virtual bank">
-<button id="usBankTabPaga" type="button" onclick="selectStrowalletBank('paga')" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #c9b34e;background:#c9b34e;color:#173c34;font-size:11px;font-weight:800;cursor:pointer">Paga</button>
-<button id="usBankTabPalmpay" type="button" onclick="selectStrowalletBank('palmpay')" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #ffffff45;background:#ffffff14;color:#fff;font-size:11px;font-weight:800;cursor:pointer">PalmPay</button>
+<div class="us-pa-bank-tabs" role="tablist" aria-label="Select virtual bank">
+<button id="usBankTabPaga" role="tab" aria-selected="true" class="selected" type="button" onclick="selectStrowalletBank('paga')">Paga</button>
+<button id="usBankTabPalmpay" role="tab" aria-selected="false" type="button" onclick="selectStrowalletBank('palmpay')">PalmPay</button>
 </div>
 <div class="us-pa-bank" id="usPaBankName">PAGA <span>VIRTUAL ACCOUNT</span></div>
 <div class="us-pa-row"><div><small>ACCOUNT NAME</small><strong id="usPaName">Your registered name</strong></div><button aria-label="Copy account name" onclick="copyUnitySubDetail('name')" type="button">Copy</button></div>
-<div class="us-pa-row"><div><small>ACCOUNT NUMBER</small><strong class="us-pa-number" id="usPaNumber">Add phone number to profile</strong></div><button id="usPaCopyNumber" onclick="copyUnitySubDetail('number')" type="button">Copy</button></div>
+<div class="us-pa-row"><div><small>ACCOUNT NUMBER</small><strong class="us-pa-number" id="usPaNumber">Account not issued yet</strong></div><button id="usPaCopyNumber" onclick="copyUnitySubDetail('number')" type="button">Copy</button></div>
 <div class="us-pa-footer"><button id="usPaGenerateBtn" onclick="generateStrowalletAccount()" type="button" style="background:#ffffff20;border-color:#ffffff55;color:#fff">Generate account</button><button id="usPaCopyAll" onclick="copyUnitySubDetail('all')" type="button">▣ Copy all details</button></div>
-<p class="us-pa-note" id="usPaNote">Select Paga or PalmPay and tap Generate account to get your permanent virtual bank account for instant wallet funding.</p>
+<p class="us-pa-note" id="usPaNote">Your Paga account is requested automatically after signup, subject to StroWallet approval.</p>
 </div>
-<script>
-(function(){
- var activeBank='paga';
- function keyFor(bank){return 'unitysub-strowallet-va-'+bank;}
- function readSaved(bank){try{var v=localStorage.getItem(keyFor(bank));return v?JSON.parse(v):null;}catch(e){return null;}}
- function saveAccount(bank,acc){try{localStorage.setItem(keyFor(bank),JSON.stringify(acc));}catch(e){}}
- function renderBank(){
-  var pagaBtn=document.getElementById('usBankTabPaga'),palmBtn=document.getElementById('usBankTabPalmpay');
-  if(pagaBtn&&palmBtn){
-   var isPaga=activeBank==='paga';
-   pagaBtn.style.background=isPaga?'#c9b34e':'#ffffff14';pagaBtn.style.color=isPaga?'#173c34':'#fff';pagaBtn.style.borderColor=isPaga?'#c9b34e':'#ffffff45';
-   palmBtn.style.background=!isPaga?'#c9b34e':'#ffffff14';palmBtn.style.color=!isPaga?'#173c34':'#fff';palmBtn.style.borderColor=!isPaga?'#c9b34e':'#ffffff45';
-  }
-  var saved=readSaved(activeBank);
-  var bankEl=document.getElementById('usPaBankName'),nameEl=document.getElementById('usPaName'),numEl=document.getElementById('usPaNumber'),noteEl=document.getElementById('usPaNote'),copyNum=document.getElementById('usPaCopyNumber'),copyAll=document.getElementById('usPaCopyAll');
-  if(saved&&saved.accountNumber){
-   if(bankEl)bankEl.innerHTML=(saved.bankName||(activeBank==='palmpay'?'PALMPAY':'PAGA')).toUpperCase()+' <span>VIRTUAL ACCOUNT</span>';
-   if(nameEl)nameEl.textContent=saved.accountName||'UNITYSUB User';
-   if(numEl)numEl.textContent=saved.accountNumber;
-   if(copyNum)copyNum.disabled=false;if(copyAll)copyAll.disabled=false;
-   if(noteEl)noteEl.textContent='Transfer NGN from any Nigerian bank app to this permanent '+(saved.bankName||activeBank)+' account to fund your UNITYSUB wallet automatically.';
-  }else{
-   if(bankEl)bankEl.innerHTML=(activeBank==='palmpay'?'PALMPAY':'PAGA')+' <span>VIRTUAL ACCOUNT</span>';
-   if(numEl)numEl.textContent='Not generated yet';
-   if(noteEl)noteEl.textContent='Tap Generate account to create your permanent '+(activeBank==='palmpay'?'PalmPay':'Paga')+' virtual bank account.';
-  }
- }
- window.selectStrowalletBank=function(bank){activeBank=bank==='palmpay'?'palmpay':'paga';renderBank();};
- window.generateStrowalletAccount=async function(){
-  var btn=document.getElementById('usPaGenerateBtn'),noteEl=document.getElementById('usPaNote');
-  var u=window.unitySubUser||{};
-  var name=(u.displayName||localStorage.getItem('unitysub-profile-full-name')||'').trim()||'UNITYSUB User';
-  var heroEmailEl=document.getElementById('profileHeroEmail');
-  var heroEmail=heroEmailEl&&heroEmailEl.textContent&&heroEmailEl.textContent.indexOf('@')>0?heroEmailEl.textContent.trim():'';
-  var email=(u.email||localStorage.getItem('unitysub-profile-identity')||localStorage.getItem('unitysub-profile-email')||heroEmail||'').trim();
-  var rawPhone=String(u.phoneNumber||localStorage.getItem('unitysub-profile-phone')||'').replace(/\D/g,'');
-  var phone=rawPhone.length===10?'0'+rawPhone:rawPhone.length===13&&rawPhone.startsWith('234')?'0'+rawPhone.slice(3):rawPhone;
-  if(!/^0[789][01]\d{8}$/.test(phone)){
-   var entered=window.prompt('Enter your 11-digit Nigerian phone number (e.g. 08143405279):',phone||'');
-   if(!entered){if(noteEl)noteEl.textContent='A valid 11-digit Nigerian phone number is required to generate your virtual account.';return;}
-   var d=String(entered).replace(/\D/g,'');
-   phone=d.length===10?'0'+d:d.length===13&&d.startsWith('234')?'0'+d.slice(3):d;
-   if(!/^0[789][01]\d{8}$/.test(phone)){if(noteEl)noteEl.textContent='Please enter a valid 11-digit Nigerian phone number (e.g. 08143405279).';return;}
-   try{localStorage.setItem('unitysub-profile-phone',phone);}catch(e){}
-   if(window.unitySubUser)window.unitySubUser.phoneNumber=phone;
-  }
-  if(!email){
-   if(noteEl)noteEl.textContent='Sign in with your email first, then tap Generate account.';
-   return;
-  }
-  if(btn){btn.disabled=true;btn.textContent='Generating...';}
-  try{
-   var res=await fetch('/api/strowallet-account',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bank:activeBank,accountName:name,email:email,phone:phone})});
-   var data=await res.json();
-   if(!res.ok||!data.account){throw new Error(data.error||'Unable to generate virtual account');}
-   saveAccount(activeBank,data.account);
-   renderBank();
-  }catch(err){
-   if(noteEl)noteEl.textContent=err&&err.message?err.message:'Could not generate virtual account right now.';
-  }finally{
-   if(btn){btn.disabled=false;btn.textContent='Generate account';}
-  }
- };
- setTimeout(renderBank,400);
-})();
-</script>
+
 <style>
 /* UNITYSUB premium funding method selector */
 .funding-methods{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
@@ -2045,7 +1980,7 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 <section class="page" id="dataPage">
 
 <div class="greeting"><div><div class="hello">Buy Data</div><div class="sub">Choose your network and data plan</div></div></div>
-<form class="service-form-card" onsubmit="previewBill(event,'Data')">
+<form class="service-form-card" onsubmit="reviewUnitySubData(event)">
 <div class="service-section-title">Select Operator</div>
 <div aria-label="Select mobile network" class="provider-grid" role="group">
 <button class="provider-option selected" data-provider="MTN" data-provider-group="dataNetwork" onclick="chooseProvider(this,'dataNetwork');updateBundles()" type="button"><span class="brand-mark"><img alt="MTN logo" loading="lazy" onerror="this.parentElement.classList.add('logo-fallback')" src="https://www.google.com/s2/favicons?domain=mtn.ng&amp;sz=128"/><span class="logo-fallback-text">MTN</span></span><span class="brand-name">MTN</span></button>
@@ -2064,11 +1999,11 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 <button aria-selected="false" class="data-period-tab" onclick="setDataPeriod('monthly',this)" role="tab" type="button">Monthly</button>
 <button aria-selected="false" class="data-period-tab" onclick="setDataPeriod('yearly',this)" role="tab" type="button">Yearly</button>
 </div>
-<p class="service-note">Choose a validity period. Plans and prices shown are demo examples; live bundles must come from an approved provider integration.</p>
+<p class="service-note" id="dataCatalogStatus" role="status">Loading available data plans…</p><button class="secondary" type="button" onclick="refreshUnitySubDataPlans()" aria-label="Refresh data plans">↻ Refresh plans</button>
 <div aria-live="polite" class="bundle-grid" id="dataBundleCards"></div>
-<input id="dataBundle" required="" type="hidden" value="499|1GB">
-<input id="dataAmount" type="hidden" value="499">
-<p class="service-note">Preview only: no data bundle will be purchased.</p>
+<input id="dataBundle" required="" type="hidden" value="">
+<input id="dataAmount" type="hidden" value="">
+
 <button class="primary" type="submit">Review Data Order</button>
 </input></input></input></input></form>
 </section>
@@ -2208,8 +2143,8 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 
 <div class="greeting"><div><div class="hello">Transaction History</div><div class="sub">Track your payments and transfers</div></div></div>
 <div style="font-size:11px;color:#a17b31;margin:-4px 0 12px;font-weight:700">TRANSACTION ACTIVITY</div>
-<div class="transaction-list" id="fullTransactionHistory"><div class="empty">No transactions yet. Confirmed demo activity will appear here on this device.</div></div>
-<div class="settings-note" style="margin-top:12px">Demo history is saved on this device only. It does not represent real or processed payments.</div>
+<div class="transaction-list" id="fullTransactionHistory"><div class="empty">No wallet transactions yet.</div></div>
+<div class="settings-note" style="margin-top:12px">Wallet deposits and data orders appear here after confirmation.</div>
 </section>
 <section class="page" id="profilePage">
 <div class="up-header">
@@ -2631,7 +2566,8 @@ function renderSettingsSubpage(name){
     const hasPhoto=Boolean(saved('unitysub-profile-photo-v1',''));
     body=`<div class="subpage-card"><div class="profile-hero"><label class="up-subpage-avatar-trigger" for="unitysubGlobalPhotoInput" title="Upload profile photo"><div class="profile-avatar" id="profilePageAvatar">${hasPhoto?'<img alt="Profile picture" src="'+saved('unitysub-profile-photo-v1','')+'">':'<span class="up-avatar-initials">'+esc(initials)+'</span>'}</div><span class="up-subpage-cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></span></label><div class="profile-photo-actions"><label class="up-photo-primary-btn" for="unitysubGlobalPhotoInput" id="profileSubpagePhotoLabel">${hasPhoto?'Change Photo':'Add Photo'}</label><button type="button" class="remove-photo" id="profileSubpageRemoveBtn" onclick="removeUnitySubProfilePhoto()" style="${hasPhoto?'':'display:none'}">Remove</button></div><div class="profile-name" id="profileDisplayName">${esc(displayName)}</div></div>
     <div class="subpage-section-title">Profile Nickname</div><div class="subpage-card" style="padding:16px"><label for="unitysubNicknameInput" style="display:block;font-size:13px;font-weight:750;margin-bottom:8px">Choose the name people see on your dashboard</label><div style="display:flex;gap:9px;align-items:center"><input id="unitysubNicknameInput" maxlength="24" value="${esc(saved('unitysub-profile-nickname',currentUser.name||saved('unitysub-profile-full-name','')))}" placeholder="Enter your nickname" style="flex:1;min-width:0;box-sizing:border-box;padding:13px;border:1px solid #dce5e1;border-radius:13px;background:var(--input-bg,#fff);color:var(--text);font:inherit"><button type="button" onclick="saveUnitySubNickname()" style="border:0;border-radius:13px;padding:13px 16px;background:#174943;color:#fff;font-weight:800">Save</button></div><small style="display:block;color:#87938f;margin-top:8px">Your nickname will appear beside “Hi,” on your dashboard.</small></div>
-    <div class="subpage-section-title">Phone Number</div><div class="subpage-card" style="padding:16px"><label for="unitysubPhoneInput" style="display:block;font-size:13px;font-weight:750;margin-bottom:8px">Nigerian phone number (used for virtual account funding)</label><div style="display:flex;gap:9px;align-items:center"><input id="unitysubPhoneInput" inputmode="tel" maxlength="20" value="${esc(currentUser.phone||saved('unitysub-profile-phone',''))}" placeholder="e.g. 08143405279" style="flex:1;min-width:0;box-sizing:border-box;padding:13px;border:1px solid #dce5e1;border-radius:13px;background:var(--input-bg,#fff);color:var(--text);font:inherit"><button type="button" onclick="(function(){var el=document.getElementById('unitysubPhoneInput');var v=(el&&el.value||'').trim();if(!v)return;try{localStorage.setItem('unitysub-profile-phone',v);}catch(e){}if(window.unitySubUser)window.unitySubUser.phoneNumber=v;settingAction('My Profile');})()" style="border:0;border-radius:13px;padding:13px 16px;background:#174943;color:#fff;font-weight:800">Save</button></div></div>
+    <div class="subpage-section-title">Phone Number</div><div class="subpage-card" style="padding:16px"><label for="unitysubPhoneInput" style="display:block;font-size:13px;font-weight:750;margin-bottom:8px">Nigerian phone number (used for virtual account funding)</label><div style="display:flex;gap:9px;align-items:center"><input id="unitysubPhoneInput" inputmode="tel" maxlength="20" value="${esc(currentUser.phone||saved('unitysub-profile-phone',''))}" placeholder="e.g. 08143405279" style="flex:1;min-width:0;box-sizing:border-box;padding:13px;border:1px solid #dce5e1;border-radius:13px;background:var(--input-bg,#fff);color:var(--text);font:inherit"><button type="button" onclick="saveUnitySubPhone()" style="border:0;border-radius:13px;padding:13px 16px;background:#174943;color:#fff;font-weight:800">Save</button></div></div>
+    <div class="subpage-section-title">Payment PIN</div><div class="subpage-card unitysub-payment-pin-activation"><label for="unitysubPaymentPinInput">Activate your UNITYSUB payment PIN</label><input id="unitysubPaymentPinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="4-digit UNITYSUB PIN"><button class="primary" type="button" onclick="activateUnitySubPaymentPin()">Activate payment PIN</button></div>
     <div class="profile-account-row"><span>Account Tier</span><span class="value"><span class="tier-pill">${tierLabel}</span></span></div>
     <div class="profile-account-row"><span>Verification Status</span><span class="value">${esc(saved('unitysub-tier-'+tier+'-status','Pending verification'))}</span></div></div>
     <div class="subpage-section-title">Personal Information</div><div class="subpage-card">
@@ -3032,41 +2968,8 @@ function setAirtimeAmount(amount){
   const input=document.getElementById('airAmount');
   if(input) input.value=amount;
 }
-const dataBundleCatalog={
-  hot:[['500|1GB','1GB','Hot deal · 30 days','₦499'],['1000|2GB','2GB','Popular · 30 days','₦1,000'],['1750|5GB','5GB','Best value · 30 days','₦1,750']],
-  daily:[['100|100MB','100MB','Valid for 1 day','₦100'],['200|250MB','250MB','Valid for 1 day','₦200'],['300|500MB','500MB','Valid for 1 day','₦300'],['500|1GB','1GB','Valid for 1 day','₦500']],
-  weekly:[['500|750MB','750MB','Valid for 7 days','₦500'],['700|1GB','1GB','Valid for 7 days','₦700'],['1200|2GB','2GB','Valid for 7 days','₦1,200'],['2000|5GB','5GB','Valid for 7 days','₦2,000']],
-  monthly:[['500|500MB','500MB','Valid for 30 days','₦500'],['499|1GB','1GB','Valid for 30 days','₦499'],['1000|2GB','2GB','Valid for 30 days','₦1,000'],['1500|3GB','3GB','Valid for 30 days','₦1,500'],['1750|5GB','5GB','Valid for 30 days','₦1,750'],['3500|10GB','10GB','Valid for 30 days','₦3,500']],
-  yearly:[['25000|100GB','100GB','Yearly plan · 365 days','₦25,000'],['45000|200GB','200GB','Yearly plan · 365 days','₦45,000'],['80000|500GB','500GB','Yearly plan · 365 days','₦80,000']]
-};
-let activeDataPeriod='hot';
-function setDataPeriod(period,button){
-  activeDataPeriod=period;
-  document.querySelectorAll('.data-period-tab').forEach(tab=>{tab.classList.remove('active');tab.setAttribute('aria-selected','false')});
-  if(button){button.classList.add('active');button.setAttribute('aria-selected','true')}
-  renderDataBundles();
-}
-function chooseBundle(button,bundle){
-  document.querySelectorAll('#dataBundleCards .bundle-option').forEach(el=>el.classList.remove('selected'));
-  button.classList.add('selected');
-  const parts=bundle.split('|');
-  document.getElementById('dataBundle').value=bundle;
-  document.getElementById('dataAmount').value=parts[0];
-}
-function renderDataBundles(){
-  const holder=document.getElementById('dataBundleCards'); if(!holder)return;
-  const bundles=dataBundleCatalog[activeDataPeriod]||dataBundleCatalog.hot;
-  holder.innerHTML=bundles.map((item,index)=>`<button class="bundle-option ${index===0?'selected':''}" onclick="chooseBundle(this,'${item[0]}')" type="button"><strong>${item[1]}</strong><small>${item[2]}</small><b>${item[3]}</b></button>`).join('');
-  const selected=bundles[0];
-  document.getElementById('dataBundle').value=selected[0];
-  document.getElementById('dataAmount').value=selected[0].split('|')[0];
-}
-function updateBundles(){
-  const network=document.getElementById('dataNetwork')?.value || 'MTN';
-  const cards=document.querySelectorAll('#dataBundleCards .bundle-option');
-  cards.forEach(card=>{ card.dataset.network=network; });
-}
-renderDataBundles();
+function renderDataBundles() { const holder=document.getElementById('dataBundleCards'); if(holder)holder.replaceChildren(); }
+function updateBundles() { window.refreshUnitySubDataPlans?.(); }
 function setBundleAmount(){
   const v=document.getElementById('dataBundle').value;
   if(v)document.getElementById('dataAmount').value=v.split('|')[0];
@@ -4785,7 +4688,7 @@ body.dark-mode .idservice-card,body.dark-mode .idservice-form-wrap{background:#1
     const el = elements();
     if(!el.balance) return;
     visible = true;
-    el.balance.textContent = '₦0.00';
+    el.balance.textContent = window.unitySubFormatWalletBalance?.() || 'Balance unavailable';
     el.balance.dataset.visible = 'true';
     if(el.button){
       el.button.innerHTML = EYE_OFF_SVG + '<span>Hide</span>';
@@ -4819,18 +4722,7 @@ body.dark-mode .idservice-card,body.dark-mode .idservice-form-wrap{background:#1
 <script>
 /* UNITYSUB wallet details copy — Android/WebView-safe fallback */
 (function(){
- function read(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
- function details(){
-  const name=read('unitysub-profile-full-name')||'Your registered name';
-  const identity=String(read('unitysub-profile-identity')||'').trim();
-  const digits=identity.replace(/\D/g,'');
-  const phone=(digits.length===10?'0'+digits:digits.length===13&&digits.startsWith('234')?'0'+digits.slice(3):digits);
-  const valid=/^0[789][01]\d{8}$/.test(phone);
-  const nameEl=document.getElementById('usPaName'),numEl=document.getElementById('usPaNumber'),note=document.getElementById('usPaNote'),copyNum=document.getElementById('usPaCopyNumber'),copyAll=document.getElementById('usPaCopyAll');
-  if(!nameEl||!numEl)return;nameEl.textContent=name;numEl.textContent=valid?phone:'Add phone number to profile';
-  if(copyNum)copyNum.disabled=!valid;if(copyAll)copyAll.disabled=!valid;
-  if(note)note.textContent=valid?'Your personal virtual account details will appear after an approved payment partner activates the service.':'Add and verify your phone number in your profile. Your phone number can be displayed here as your UnitySub wallet identifier; a real bank account number must be issued by an approved payment partner.';
- }
+ function details(){ window.renderStrowalletAccount?.(); }
  function showManualCopy(text){
   let box=document.getElementById('usCopyFallbackBox');if(box)box.remove();
   box=document.createElement('div');box.id='usCopyFallbackBox';box.style.cssText='position:fixed;z-index:2147483647;inset:0;background:rgba(5,18,35,.78);display:flex;align-items:center;justify-content:center;padding:18px;';
@@ -4855,15 +4747,15 @@ body.dark-mode .idservice-card,body.dark-mode .idservice-form-wrap{background:#1
   // can lose Android's transient user activation and make every fallback fail.
   const name=document.getElementById('usPaName')?.textContent?.trim()||'';
   const number=document.getElementById('usPaNumber')?.textContent?.trim()||'';
-  if(!number||number==='Add phone number to profile'){if(typeof showToast==='function')showToast('Add your phone number to your profile first.');else alert('Add your phone number to your profile first.');return;}
-  const text=which==='name'?name:which==='number'?number:`Bank/Wallet: UNITYSUB\nAccount Name: ${name}\nAccount Number: ${number}`;
+  if(!/^\d{8,16}$/.test(number)){if(typeof showToast==='function')showToast('Your bank account has not been issued yet.');return;}
+  const text=which==='name'?name:which==='number'?number:`Bank: ${document.getElementById('usPaBankName')?.textContent||''}\nAccount Name: ${name}\nAccount Number: ${number}`;
   if(legacyCopyNow(text)){if(typeof showToast==='function')showToast('Copied successfully ✓ — you can now paste it anywhere.');else alert('Copied successfully.');return;}
   // Clipboard API is only available in secure contexts (HTTPS/localhost).
   if(navigator.clipboard&&window.isSecureContext){
    navigator.clipboard.writeText(text).then(()=>{if(typeof showToast==='function')showToast('Copied successfully ✓ — you can now paste it anywhere.');}).catch(()=>showManualCopy(text));
   }else showManualCopy(text);
  };
- document.addEventListener('DOMContentLoaded',details);document.addEventListener('visibilitychange',()=>{if(!document.hidden)details()});setInterval(details,1500);
+ document.addEventListener('DOMContentLoaded',details);
 })();
 </script>
 <style id="unitysub-pin-screen-stability-v34">
@@ -5972,11 +5864,14 @@ body.dark-mode .unity-new-service-card{background:#102b25!important;border-color
   error.textContent='';paint();
  });
  input.addEventListener('input',function(){pin=input.value.replace(/\D/g,'').slice(0,4);paint();});
- document.getElementById('unityPinCancel').addEventListener('click',closePin);
+ document.getElementById('unityPinCancel').addEventListener('click',function(){window.unitySubPaymentConfirmation=null;closePin();});
  confirm.addEventListener('click',function(){
   if(pin.length!==4){error.textContent='Please enter all 4 digits.';return;}
-  // Demo-only confirmation: the PIN is not saved or sent anywhere.
-  closePin();closeModal();showDemoReceipt();
+    const callback=window.unitySubPaymentConfirmation;
+  window.unitySubPaymentConfirmation=null;
+  const confirmedPin=pin;
+  closePin();closeModal();
+  if(typeof callback==='function')void callback(confirmedPin);else showDemoReceipt();
  });
  overlay.addEventListener('click',function(e){if(e.target===overlay)closePin();});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&overlay.classList.contains('visible'))closePin();});
@@ -7627,4 +7522,18 @@ body.dark-mode #profilePage .up-status-text{color:#f0d277!important;}
 body.dark-mode .up-subpage-cam{border-color:#142c26;}
 body.dark-mode .profile-photo-actions .remove-photo{background:#1d3b32;color:#e6f2ed;}
 </style>
-<script type="module" src="/unitysub-firebase.js?v=auth-refresh-16" onerror="window.__unitySubFirebaseLoadError='Firebase script failed to load from this server. Refresh the page and try again.'"></script>
+<style id="unitysub-live-payment-styles">
+.us-pa-bank-tabs{display:flex;gap:8px;margin-top:12px;position:relative;z-index:1}
+.us-pa-bank-tabs button{flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--white);font-size:12px;font-weight:800;cursor:pointer}
+.us-pa-bank-tabs button.selected{background:var(--gold);color:var(--green);border-color:var(--gold)}
+#dataBundleCards .bundle-option{min-width:0;border-radius:8px;height:auto;min-height:130px}
+#dataBundleCards .bundle-option small{overflow-wrap:anywhere;line-height:1.5}
+#dataBundleCards .bundle-option strong{font-size:20px}
+.unitysub-payment-pin-activation{display:grid;gap:10px;padding:16px}
+.unitysub-payment-pin-activation input{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+#fullTransactionHistory .transaction{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+#fullTransactionHistory .transaction>div{flex:1;min-width:0}
+#fullTransactionHistory .transaction p{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}
+</style>
+<script type="module" src="/unitysub-payments.js?v=wallet-flow-3"></script>
+<script type="module" src="/unitysub-firebase.js?v=wallet-flow-3" onerror="window.__unitySubFirebaseLoadError='Firebase script failed to load from this server. Refresh the page and try again.'"></script>

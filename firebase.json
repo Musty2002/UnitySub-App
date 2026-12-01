@@ -1,5 +1,6 @@
 {
   "firestore": {
+    "database": "ai-studio-unitysub-c568ff52-8f9c-471f-b919-6b50d674db4b",
     "rules": "firestore.rules"
   },
   "functions": {

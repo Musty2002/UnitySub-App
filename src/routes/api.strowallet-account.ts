@@ -1,8 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  createStrowalletVirtualAccount,
-  createVirtualAccountSchema,
-} from "@/lib/strowallet.server";
+import { z } from 'zod';
 
 export const Route = createFileRoute("/api/strowallet-account")({
   server: {
@@ -18,7 +15,7 @@ export const Route = createFileRoute("/api/strowallet-account")({
           );
         }
 
-        const parsed = createVirtualAccountSchema.safeParse(payload);
+        const parsed = z.object({ bank: z.enum(['paga', 'palmpay']).default('paga') }).safeParse(payload);
         if (!parsed.success) {
           return Response.json(
             {
@@ -29,23 +26,8 @@ export const Route = createFileRoute("/api/strowallet-account")({
           );
         }
 
-        try {
-          const origin = new URL(request.url).origin;
-          const webhookUrl =
-            parsed.data.webhookUrl ??
-            `${origin}/api/public/strowallet-webhook`;
-          const account = await createStrowalletVirtualAccount({
-            ...parsed.data,
-            webhookUrl,
-          });
-          return Response.json({ success: true, account });
-        } catch (err) {
-          const message =
-            err instanceof Error
-              ? err.message
-              : "Unable to create virtual account";
-          return Response.json({ error: message }, { status: 422 });
-        }
+        const { forwardFirebaseCallable } = await import('@/lib/firebase-callable.server');
+        return forwardFirebaseCallable(request, 'ensureVirtualAccount', parsed.data);
       },
     },
   },
