@@ -32,3 +32,4 @@ use the editor.
 ## Project-specific decisions
 
 - Keep the supplied customer app as standalone public HTML at `/` and administration in separate TanStack routes so the imported customer interface stays intact.
+- Use Firebase Cloud Functions with Admin SDK for trusted virtual-account provisioning, deposit credits, and wallet purchase accounting so clients cannot forge bank details or wallet balances.
