@@ -24,7 +24,7 @@ function renderAccount() {
   for (const id of ['usPaCopyName', 'usPaCopyNumber', 'usPaCopyAll']) if (el(id)) el(id).disabled = !ready;
   const button = el('usPaGenerateBtn');
   if (button) { button.hidden = ready; button.disabled = submitting; button.textContent = submitting ? 'Please wait…' : account?.status === 'pending' ? 'Check account status' : 'Retry account setup'; }
-  if (el('usPaNote')) el('usPaNote').textContent = accountMessage || account?.message || (ready ? 'Your permanent bank account is ready. Transfer only to the account shown above; wallet crediting requires confirmed payment-provider settlement.' : 'Your Paga account is requested automatically after signup. Account issuance depends on StroWallet approval.');
+  if (el('usPaNote')) el('usPaNote').textContent = accountMessage || account?.message || (ready ? 'Your permanent bank account is ready. Money you send here is added to your wallet once StroWallet confirms it, minus StroWallet\'s small transfer fee.' : 'Your Paga account is requested automatically after signup. Account issuance depends on StroWallet approval.');
   for (const [id, bank] of [['usBankTabPaga', 'paga'], ['usBankTabSterling', 'sterling']]) {
     const button = el(id);
     if (button) { button.classList.toggle('selected', activeBank === bank); button.setAttribute('aria-selected', String(activeBank === bank)); }
