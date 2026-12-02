@@ -18,11 +18,12 @@ function renderAccount() {
   const ready = account?.status === 'ready' && /^\d{8,16}$/.test(account.accountNumber || '');
   const bankName = account?.bankName || (activeBank === 'paga' ? 'Paga' : 'PalmPay');
   if (el('usPaBankName')) el('usPaBankName').textContent = `${bankName.toUpperCase()} · VIRTUAL ACCOUNT`;
-  if (el('usPaName')) el('usPaName').textContent = ready ? account.accountName : (window.unitySubProfile?.displayName || 'Your registered name');
-  if (el('usPaNumber')) el('usPaNumber').textContent = ready ? account.accountNumber : account?.status === 'pending' ? 'Awaiting confirmation' : 'Account not issued yet';
-  for (const id of ['usPaCopyNumber', 'usPaCopyAll']) if (el(id)) el(id).disabled = !ready;
+  // The account name always comes from StroWallet, never from the profile.
+  if (el('usPaName')) el('usPaName').textContent = ready ? (account.accountName || '—') : 'Shown once StroWallet issues the account';
+  if (el('usPaNumber')) el('usPaNumber').textContent = ready ? account.accountNumber : account?.status === 'pending' ? 'Being confirmed by StroWallet' : 'Account not issued yet';
+  for (const id of ['usPaCopyName', 'usPaCopyNumber', 'usPaCopyAll']) if (el(id)) el(id).disabled = !ready;
   const button = el('usPaGenerateBtn');
-  if (button) { button.hidden = ready; button.disabled = account?.status === 'pending' || submitting; button.textContent = account?.status === 'pending' ? 'Confirming account…' : 'Retry account setup'; }
+  if (button) { button.hidden = ready; button.disabled = submitting; button.textContent = submitting ? 'Please wait…' : account?.status === 'pending' ? 'Check account status' : 'Retry account setup'; }
   if (el('usPaNote')) el('usPaNote').textContent = accountMessage || account?.message || (ready ? 'Your permanent bank account is ready. Transfer only to the account shown above; wallet crediting requires confirmed payment-provider settlement.' : 'Your Paga account is requested automatically after signup. Account issuance depends on StroWallet approval.');
   for (const [id, bank] of [['usBankTabPaga', 'paga'], ['usBankTabPalmpay', 'palmpay']]) {
     const button = el(id);
@@ -62,7 +63,7 @@ window.generateStrowalletAccount = async () => {
   try {
     const result = await window.unitySubApi('/api/strowallet-account', { bank });
     if (result.account) accounts[bank] = result.account;
-    else if (result.pending) accounts[bank] = { bank, status: 'pending' };
+    else if (result.pending) accounts[bank] = { bank, status: 'pending', message: result.message || '' };
     accountMessage = result.message || '';
   } catch (error) { accountMessage = error.message; }
   finally { submitting = false; renderAccount(); }

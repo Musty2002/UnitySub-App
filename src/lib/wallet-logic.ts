@@ -1,5 +1,7 @@
 // Pure, client-safe wallet and pricing rules (unit tested).
-import { moneyMinor } from "../../firebase/functions/payment-logic.js";
+import { cleanPlanName, moneyMinor } from "../../firebase/functions/payment-logic.js";
+
+export { cleanPlanName };
 
 export type Direction = "credit" | "debit";
 
@@ -20,7 +22,27 @@ export const planKey = (networkId: number, planId: number) => `${networkId}_${pl
 
 export interface ApiPlan { id: number; networkId: number; name: string; priceMinor: number }
 export interface SavedPlan { networkId: number; planId: number; name: string; networkName: string; apiPriceMinor: number; appPriceMinor: number; active: boolean }
-export interface AdminPlanRow extends SavedPlan { key: string; saved: boolean; availableAtProvider: boolean; marginMinor: number }
+export interface AdminPlanRow extends SavedPlan { key: string; category: string; saved: boolean; availableAtProvider: boolean; marginMinor: number }
+
+/** Display order of plan categories in the admin dashboard. */
+export const PLAN_CATEGORIES = ["SME Share", "Gifting", "Corporate Gifting", "Awoof", "Social", "Special", "Night", "Weekend", "Campus", "TV", "Broadband", "Digital", "Regular"] as const;
+
+const TAG_CATEGORIES: [RegExp, string][] = [[/^soc(ial|lai)$/, "Social"], [/^awoof$/, "Awoof"], [/^special$/, "Special"], [/^corporate/, "Corporate Gifting"], [/^gifting$/, "Gifting"]];
+const NAME_CATEGORIES: [RegExp, string][] = [
+  [/broadband/, "Broadband"], [/\bshare\b|\bsme\b/, "SME Share"], [/awoof/, "Awoof"], [/corporate/, "Corporate Gifting"],
+  [/social|my-g|facebook|whatsapp|instagram|tiktok|youtube/, "Social"], [/special/, "Special"], [/campus/, "Campus"],
+  [/glo ?tv|\btv\b|showmax/, "TV"], [/weekend/, "Weekend"], [/digital bundle/, "Digital"], [/gifting/, "Gifting"],
+];
+
+/** Groups a SMEPlug plan by the category named in its [Tag] or its wording. */
+export function planCategory(name: string): string {
+  const lower = name.toLowerCase();
+  const tags = [...lower.matchAll(/\[([^\]]+)\]/g)].map((match) => (match[1] ?? "").trim());
+  for (const [pattern, category] of TAG_CATEGORIES) if (tags.some((tag) => pattern.test(tag))) return category;
+  for (const [pattern, category] of NAME_CATEGORIES) if (pattern.test(lower)) return category;
+  if (/\bnight\b/.test(lower) && !/\bincl/.test(lower)) return "Night";
+  return "Regular";
+}
 
 /** Joins the live SMEPlug catalogue with the admin's saved selling prices and activation. */
 export function mergeAdminPlans(apiPlans: ApiPlan[], saved: SavedPlan[], networks: Record<string, string>): AdminPlanRow[] {
@@ -30,14 +52,15 @@ export function mergeAdminPlans(apiPlans: ApiPlan[], saved: SavedPlan[], network
     const existing = savedByKey.get(key);
     savedByKey.delete(key);
     const appPriceMinor = existing?.appPriceMinor ?? plan.priceMinor;
+    const name = cleanPlanName(plan.name) || plan.name;
     return {
-      key, networkId: plan.networkId, planId: plan.id, name: plan.name,
+      key, networkId: plan.networkId, planId: plan.id, name, category: planCategory(name),
       networkName: networks[String(plan.networkId)] ?? existing?.networkName ?? "",
       apiPriceMinor: plan.priceMinor, appPriceMinor, active: existing?.active ?? false,
       saved: Boolean(existing), availableAtProvider: true, marginMinor: appPriceMinor - plan.priceMinor,
     };
   });
-  for (const [key, plan] of savedByKey) rows.push({ ...plan, key, saved: true, availableAtProvider: false, marginMinor: plan.appPriceMinor - plan.apiPriceMinor });
+  for (const [key, plan] of savedByKey) rows.push({ ...plan, name: cleanPlanName(plan.name) || plan.name, category: planCategory(plan.name), key, saved: true, availableAtProvider: false, marginMinor: plan.appPriceMinor - plan.apiPriceMinor });
   return rows.sort((a, b) => a.networkId - b.networkId || a.apiPriceMinor - b.apiPriceMinor);
 }
 
@@ -45,7 +68,7 @@ export function mergeAdminPlans(apiPlans: ApiPlan[], saved: SavedPlan[], network
 export function customerPlans(saved: SavedPlan[]) {
   return saved
     .filter((plan) => plan.active && Number.isSafeInteger(plan.appPriceMinor) && plan.appPriceMinor > 0)
-    .map((plan) => ({ id: plan.planId, networkId: plan.networkId, name: plan.name, priceMinor: plan.appPriceMinor }))
+    .map((plan) => ({ id: plan.planId, networkId: plan.networkId, name: cleanPlanName(plan.name) || plan.name, priceMinor: plan.appPriceMinor }))
     .sort((a, b) => a.networkId - b.networkId || a.priceMinor - b.priceMinor);
 }
 

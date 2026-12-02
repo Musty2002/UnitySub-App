@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Download, Loader2, Save, Search } from "lucide-react";
@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { AdminEmpty } from "@/components/admin-empty";
 import { adminKeys, useAdminPlans } from "@/hooks/use-admin-data";
 import { saveAdminPlans } from "@/lib/admin.functions";
-import type { AdminPlanRow } from "@/lib/wallet-logic";
+import { PLAN_CATEGORIES, type AdminPlanRow } from "@/lib/wallet-logic";
 import { errorText, naira, networkLabel } from "./format";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +18,11 @@ const NETWORKS = [
   { id: 3, label: "9mobile" },
 ];
 
+const categoryRank = (category: string) => {
+  const index = (PLAN_CATEGORIES as readonly string[]).indexOf(category);
+  return index === -1 ? PLAN_CATEGORIES.length : index;
+};
+
 type Edit = { appPrice?: string; active?: boolean };
 
 export function DataPricingSection() {
@@ -27,6 +32,7 @@ export function DataPricingSection() {
   const [network, setNetwork] = useState(1);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
+  const [category, setCategory] = useState("all");
   const [markup, setMarkup] = useState("");
   const [edits, setEdits] = useState<Record<string, Edit>>({});
   const [notice, setNotice] = useState("");
@@ -41,12 +47,18 @@ export function DataPricingSection() {
     const query = search.trim().toLowerCase();
     return rows.filter((row) => {
       if (row.networkId !== network) return false;
+      if (category !== "all" && row.category !== category) return false;
       const active = edits[row.key]?.active ?? row.active;
       if (filter === "active" && !active) return false;
       if (filter === "inactive" && active) return false;
       return !query || row.name.toLowerCase().includes(query) || String(row.planId).includes(query);
-    });
-  }, [rows, network, search, filter, edits]);
+    }).sort((a, b) => categoryRank(a.category) - categoryRank(b.category) || a.apiPriceMinor - b.apiPriceMinor);
+  }, [rows, network, category, search, filter, edits]);
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of rows) if (row.networkId === network) counts.set(row.category, (counts.get(row.category) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => categoryRank(a[0]) - categoryRank(b[0]));
+  }, [rows, network]);
 
   const editedKeys = Object.keys(edits);
   const mutation = useMutation({
@@ -103,12 +115,23 @@ export function DataPricingSection() {
 
       <div role="tablist" aria-label="Network" className="flex flex-wrap gap-2">
         {NETWORKS.map((item) => (
-          <button key={item.id} role="tab" type="button" aria-selected={network === item.id} onClick={() => setNetwork(item.id)}
+          <button key={item.id} role="tab" type="button" aria-selected={network === item.id} onClick={() => { setNetwork(item.id); setCategory("all"); }}
             className={cn("rounded-full border px-4 py-2 text-sm font-medium", network === item.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground")}>
             {item.label}
           </button>
         ))}
       </div>
+
+      {categories.length > 0 && (
+        <div role="group" aria-label="Plan category" className="flex flex-wrap gap-2">
+          {[["all", categories.reduce((sum, [, count]) => sum + count, 0)] as const, ...categories].map(([id, count]) => (
+            <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}
+              className={cn("rounded-md border px-3 py-1.5 text-xs font-medium", category === id ? "border-foreground bg-foreground text-background" : "border-border bg-card text-muted-foreground")}>
+              {id === "all" ? "All categories" : id} <span className="tabular-nums opacity-70">{count}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-0 grow sm:max-w-xs">
@@ -154,11 +177,20 @@ export function DataPricingSection() {
           <tbody className="divide-y divide-border bg-card">
             {shown.length === 0 ? (
               <tr><td colSpan={5}><AdminEmpty title={plans.isLoading ? "Fetching plans from SMEPlug…" : "No plans match"} description="Plans come live from SMEPlug. Set a selling price and activate the ones customers should see." /></td></tr>
-            ) : shown.map((row) => {
+            ) : shown.map((row, index) => {
               const { appMinor, active } = current(row);
               const margin = appMinor - row.apiPriceMinor;
+              const startsGroup = index === 0 || shown[index - 1]?.category !== row.category;
               return (
-                <tr key={row.key} className={edits[row.key] ? "bg-accent/40" : undefined}>
+                <Fragment key={row.key}>
+                {startsGroup && (
+                  <tr className="bg-muted/60">
+                    <th colSpan={5} scope="colgroup" className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-foreground">
+                      {row.category} <span className="font-normal normal-case text-muted-foreground">· {shown.filter((r) => r.category === row.category).length} plans</span>
+                    </th>
+                  </tr>
+                )}
+                <tr className={edits[row.key] ? "bg-accent/40" : undefined}>
                   <td className="px-4 py-3">
                     <div className="font-medium">{row.name}</div>
                     <div className="text-xs text-muted-foreground">
@@ -178,6 +210,7 @@ export function DataPricingSection() {
                     <Switch aria-label={`Activate ${row.name}`} checked={active} onCheckedChange={(value) => edit(row.key, { active: value })} />
                   </td>
                 </tr>
+                </Fragment>
               );
             })}
           </tbody>

@@ -1,9 +1,9 @@
 // Server-owned wallet, bank account, PIN and data purchase operations on Firestore.
-import { localNigerianPhone, purchaseOutcome, reserveBalance, verifiedDeposit, moneyMinor } from "../../firebase/functions/payment-logic.js";
+import { cleanPlanName, localNigerianPhone, purchaseOutcome, reserveBalance, verifiedDeposit, moneyMinor } from "../../firebase/functions/payment-logic.js";
 import { batchGet, getDoc, listDocs, runTransaction, type DocData } from "./firestore-admin.server";
 import { HttpError, type FirebaseCaller } from "./firebase-auth.server";
 import { smeplugRequest } from "./smeplug.server";
-import { getStrowalletPublicKey } from "./strowallet.server";
+import { findIssuedAccount, getStrowalletPublicKey, strowalletMessage, type IssuedAccount } from "./strowallet.server";
 import { adjustBalance, customerPlans, planKey, selectActivePlan, type Direction, type SavedPlan } from "./wallet-logic";
 
 const walletPath = (uid: string) => `users/${uid}/wallets/NGN`;
@@ -12,7 +12,7 @@ const num = (value: unknown) => (typeof value === "number" && Number.isFinite(va
 const str = (value: unknown) => (typeof value === "string" ? value : "");
 
 export function toSavedPlan(data: DocData): SavedPlan {
-  return { networkId: num(data["networkId"]), planId: num(data["planId"]), name: str(data["name"]), networkName: str(data["networkName"]),
+  return { networkId: num(data["networkId"]), planId: num(data["planId"]), name: cleanPlanName(str(data["name"])) || str(data["name"]), networkName: str(data["networkName"]),
     apiPriceMinor: num(data["apiPriceMinor"]), appPriceMinor: num(data["appPriceMinor"]), active: data["active"] === true };
 }
 
@@ -89,6 +89,29 @@ async function verifyPin(uid: string, pin: string) {
 }
 
 // ---------- virtual bank accounts (StroWallet) ----------
+// A request StroWallet never answered stays locked this long before the app re-checks it.
+const STALE_PENDING_MS = 2 * 60 * 1000;
+const PENDING_MESSAGE = "StroWallet has not confirmed this account yet. Tap “Check account status” in two minutes.";
+
+async function saveIssuedAccount(uid: string, bank: "paga" | "palmpay", issued: IssuedAccount, fallbackName: string) {
+  const account = { bank, status: "ready", accountNumber: issued.accountNumber,
+    bankName: issued.bankName || (bank === "paga" ? "Paga" : "PalmPay"),
+    // Always show the name StroWallet registered on the account.
+    accountName: issued.accountName || fallbackName };
+  await runTransaction(async (tx) => {
+    const owner = await tx.get(`virtualAccountOwners/${issued.accountNumber}`);
+    if (owner && owner.data["uid"] !== uid) throw new HttpError(409, "This bank account needs manual ownership review.");
+    tx.set(`users/${uid}/virtualAccounts/${bank}`, { ...account, createdAt: new Date(), updatedAt: new Date() });
+    tx.set(`virtualAccountOwners/${issued.accountNumber}`, { uid, bank });
+  });
+  return { success: true, account };
+}
+
+async function keepPending(path: string, bank: string, message: string) {
+  await runTransaction(async (tx) => { tx.set(path, { bank, status: "pending", message, updatedAt: new Date() }); });
+  return { success: false, pending: true, message };
+}
+
 export async function provisionAccount(caller: FirebaseCaller, bank: "paga" | "palmpay", origin: string) {
   await assertNotBlocked(caller.uid);
   const path = `users/${caller.uid}/virtualAccounts/${bank}`;
@@ -99,45 +122,54 @@ export async function provisionAccount(caller: FirebaseCaller, bank: "paga" | "p
   const claimed = await runTransaction(async (tx) => {
     const existing = await tx.get(path);
     if (existing?.data["status"] === "ready") return { account: existing.data };
-    if (existing?.data["status"] === "pending") return { pending: true };
-    tx.set(path, { bank, status: "pending", updatedAt: new Date() });
-    return { claimed: true };
+    if (existing?.data["status"] === "pending") {
+      const since = Date.parse(str(existing.data["updatedAt"]));
+      if (Number.isFinite(since) && Date.now() - since < STALE_PENDING_MS) return { pending: true, message: str(existing.data["message"]) };
+    }
+    tx.set(path, { bank, status: "pending", message: "Requesting your account from StroWallet…", updatedAt: new Date() });
+    return { claimed: true, wasPending: existing?.data["status"] === "pending" };
   });
   if (claimed.account) return { success: true, account: claimed.account };
-  if (claimed.pending) return { success: false, pending: true, message: "Your permanent bank account is being confirmed. Do not create another account." };
+  if (claimed.pending) return { success: false, pending: true, message: claimed.message || PENDING_MESSAGE };
+
+  // Reuse an account StroWallet already issued, e.g. when an earlier request timed out.
+  const lookup = await findIssuedAccount(bank, caller.email, phone, caller.emailVerified);
+  if (lookup.found) return saveIssuedAccount(caller.uid, bank, lookup.found, name);
+  // Never risk a second account while an earlier, unanswered request cannot be checked.
+  if (claimed.wasPending && !lookup.checked) return keepPending(path, bank, PENDING_MESSAGE);
 
   let response: Response;
   try {
     response = await fetch(`https://strowallet.com/api/virtual-bank/${bank}`, {
       method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ public_key: getStrowalletPublicKey(), account_name: name, email: caller.email, phone, webhook_url: `${origin}/api/public/strowallet-webhook` }),
-      signal: AbortSignal.timeout(25000),
+      signal: AbortSignal.timeout(45000),
     });
-  } catch {
-    // Keep the pending lock: an uncertain response must not create a second account.
-    throw new HttpError(503, "Account creation is awaiting confirmation. Please contact UNITYSUB before retrying.");
+  } catch (error) {
+    console.error("StroWallet account request got no answer", bank, error instanceof Error ? error.message : error);
+    return keepPending(path, bank, PENDING_MESSAGE);
   }
   const raw = (await response.json().catch(() => null)) as Record<string, unknown> | null;
   const source = (raw?.["data"] && typeof raw["data"] === "object" ? raw["data"] : raw) as Record<string, unknown> | null;
   const accountNumber = String(source?.["account_number"] ?? source?.["accountNumber"] ?? "");
   const rejected = !response.ok || !raw || raw["success"] === false || raw["status"] === false || raw["status"] === "error";
   if (rejected || !/^\d{8,16}$/.test(accountNumber)) {
-    const message = str(raw?.["message"]).slice(0, 300) || "StroWallet could not create your account.";
-    if (!raw) throw new HttpError(503, "Account creation is awaiting confirmation.");
-    if (!rejected) throw new HttpError(503, "StroWallet has not confirmed account creation. Do not create another account until this is reviewed.");
+    const message = strowalletMessage(raw) || "StroWallet could not create your account.";
+    console.error("StroWallet account request not completed", bank, response.status, message);
+    if (!raw || !rejected) {
+      // Unclear answer: check StroWallet's list once more before asking the customer to wait.
+      const again = await findIssuedAccount(bank, caller.email, phone, caller.emailVerified);
+      if (again.found) return saveIssuedAccount(caller.uid, bank, again.found, name);
+      return keepPending(path, bank, raw ? `${message} ${PENDING_MESSAGE}`.trim() : PENDING_MESSAGE);
+    }
     await runTransaction(async (tx) => { tx.set(path, { bank, status: "failed", message, updatedAt: new Date() }); });
     throw new HttpError(422, message, true);
   }
-  const account = { bank, status: "ready", accountNumber,
-    bankName: String(source?.["bank_name"] ?? source?.["bankName"] ?? (bank === "paga" ? "Paga" : "PalmPay")).slice(0, 100),
-    accountName: String(source?.["account_name"] ?? source?.["accountName"] ?? name).slice(0, 160) };
-  await runTransaction(async (tx) => {
-    const owner = await tx.get(`virtualAccountOwners/${accountNumber}`);
-    if (owner && owner.data["uid"] !== caller.uid) throw new HttpError(409, "This bank account needs manual ownership review.");
-    tx.set(path, { ...account, createdAt: new Date(), updatedAt: new Date() });
-    tx.set(`virtualAccountOwners/${accountNumber}`, { uid: caller.uid, bank });
-  });
-  return { success: true, account };
+  return saveIssuedAccount(caller.uid, bank, {
+    accountNumber,
+    bankName: String(source?.["bank_name"] ?? source?.["bankName"] ?? "").slice(0, 100),
+    accountName: String(source?.["account_name"] ?? source?.["accountName"] ?? "").trim().slice(0, 160),
+  }, name);
 }
 
 // ---------- data purchase ----------

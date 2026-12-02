@@ -138,3 +138,48 @@ export async function verifyStrowalletSession(
   > | null;
   return Boolean(data && (data["success"] === true || data["status"] === true || data['status'] === 200));
 }
+export interface IssuedAccount { accountNumber: string; accountName: string; bankName: string }
+
+/** Turns StroWallet's message (a string or a field → errors map) into one readable sentence. */
+export function strowalletMessage(raw: unknown): string {
+  const message = raw && typeof raw === "object" ? (raw as Record<string, unknown>)["message"] : undefined;
+  if (typeof message === "string") return message.slice(0, 300);
+  if (message && typeof message === "object") {
+    return Object.values(message as Record<string, unknown>).flat().filter((item): item is string => typeof item === "string").join(" ").slice(0, 300);
+  }
+  return "";
+}
+
+const digits = (value: unknown) => String(value ?? "").replace(/\D/g, "");
+const samePhone = (a: unknown, b: unknown) => { const x = digits(a).slice(-10); return x.length === 10 && x === digits(b).slice(-10); };
+
+/**
+ * Picks the account StroWallet already issued to this customer. Email alone is
+ * trusted only when Firebase verified it; otherwise the phone must match too.
+ */
+export function matchIssuedAccount(list: unknown, email: string, phone: string, emailVerified: boolean): IssuedAccount | null {
+  const rows = list && typeof list === "object" ? (list as Record<string, unknown>)["data"] : undefined;
+  if (!Array.isArray(rows) || !email) return null;
+  for (const row of rows as Record<string, unknown>[]) {
+    if (String(row["email"] ?? "").trim().toLowerCase() !== email.trim().toLowerCase()) continue;
+    if (!emailVerified && !samePhone(row["phone"], phone)) continue;
+    const accountNumber = digits(row["account_number"]);
+    if (!/^\d{8,16}$/.test(accountNumber)) continue;
+    return { accountNumber, accountName: String(row["account_name"] ?? "").trim().slice(0, 160), bankName: String(row["bank_name"] ?? "").trim().slice(0, 100) };
+  }
+  return null;
+}
+
+/** Looks up an existing StroWallet account for this customer; null when none or when the lookup fails. */
+export async function findIssuedAccount(bank: StrowalletBank, email: string, phone: string, emailVerified: boolean, upstreamFetch: typeof fetch = fetch) {
+  try {
+    const url = `https://strowallet.com/api/virtual-bank/get-vaccounts?public_key=${encodeURIComponent(getStrowalletPublicKey())}&bank=${bank}`;
+    const response = await upstreamFetch(url, { headers: { accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(20000) });
+    if (!response.ok) return { found: null, checked: false };
+    const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!body || body["success"] !== true) return { found: null, checked: false };
+    return { found: matchIssuedAccount(body, email, phone, emailVerified), checked: true };
+  } catch {
+    return { found: null, checked: false };
+  }
+}

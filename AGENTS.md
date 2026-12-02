@@ -37,3 +37,6 @@ use the editor.
 - Customers only see SMEPlug plans an admin saved as active in `dataPlans`, priced at `appPriceMinor`; orders store `costMinor` so profit reports stay correct after price changes.
 - Money is stored as integer kobo (`*Minor`) to avoid rounding errors.
 - Keep SMEPlug credentials in the workspace connector (gateway) so they never reach the browser or Firebase.
+- Strip SMEPlug's price text from plan names (`cleanPlanName`) and derive admin categories from name tags (`planCategory`) because SMEPlug sends no category field and the price in names leaks API cost.
+- A StroWallet account request left "pending" for over 2 minutes is re-checked against StroWallet's account list (`get-vaccounts`, matched by verified email or email+phone) before creating again, so a timed-out request never locks a customer out or creates duplicates.
+- Show the account name StroWallet returns, never the profile name, on the Add Money card.

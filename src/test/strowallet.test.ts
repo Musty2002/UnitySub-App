@@ -68,3 +68,24 @@ describe("StroWallet virtual account integration", () => {
     } finally { vi.unstubAllGlobals(); }
   });
 });
+describe("reusing accounts StroWallet already issued", () => {
+  const list = { success: true, data: [
+    { account_number: "6612345678", account_name: "Ada Obi(STW)", bank_name: "PalmPay", email: "ada@example.com", phone: "2348031234567" },
+  ] };
+
+  it("returns StroWallet's own account name for a verified email", async () => {
+    const { matchIssuedAccount } = await import("@/lib/strowallet.server");
+    expect(matchIssuedAccount(list, "ADA@example.com", "", true)).toEqual({ accountNumber: "6612345678", accountName: "Ada Obi(STW)", bankName: "PalmPay" });
+  });
+
+  it("requires the phone to match when the email is not verified", async () => {
+    const { matchIssuedAccount } = await import("@/lib/strowallet.server");
+    expect(matchIssuedAccount(list, "ada@example.com", "08000000000", false)).toBeNull();
+    expect(matchIssuedAccount(list, "ada@example.com", "08031234567", false)?.accountNumber).toBe("6612345678");
+  });
+
+  it("reads StroWallet field-error messages", async () => {
+    const { strowalletMessage } = await import("@/lib/strowallet.server");
+    expect(strowalletMessage({ message: { email: ["The email must be a valid email address."] } })).toBe("The email must be a valid email address.");
+  });
+});

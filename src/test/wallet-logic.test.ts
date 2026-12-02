@@ -46,3 +46,24 @@ describe("profit report", () => {
     expect(row).toMatchObject({ count: 1, revenueMinor: 60000, costMinor: 55000, profitMinor: 5000 });
   });
 });
+
+describe("plan names and categories", () => {
+  it("removes the SMEPlug price from plan names", async () => {
+    const { cleanPlanName } = await import("@/lib/wallet-logic");
+    expect(cleanPlanName("20MB Facebook Daily Plan [Social] [Gifting] - N24.00")).toBe("20MB Facebook Daily Plan [Social] [Gifting]");
+    expect(cleanPlanName("2GB Share - Monthly - N1,090.00")).toBe("2GB Share - Monthly");
+    expect(cleanPlanName("750MB - 1 Day - Awoof * - N192.00")).toBe("750MB - 1 Day - Awoof");
+    expect(cleanPlanName("2.5GB Daily - N500 [Awoof]")).toBe("2.5GB Daily [Awoof]");
+    expect(customerPlans([saved({ name: "1GB Monthly - N550.00" })])[0]?.name).toBe("1GB Monthly");
+  });
+
+  it("groups plans by the category in their name", async () => {
+    const { planCategory } = await import("@/lib/wallet-logic");
+    expect(planCategory("20MB Facebook Daily Plan [Social] [Gifting]")).toBe("Social");
+    expect(planCategory("1GB Weekly Plan [Gifting]")).toBe("Gifting");
+    expect(planCategory("1GB [Corporate]")).toBe("Corporate Gifting");
+    expect(planCategory("500MB Share - Monthly")).toBe("SME Share");
+    expect(planCategory("30GB Monthly Broadband Plan - Monthly")).toBe("Broadband");
+    expect(planCategory("125MB - 1 Day")).toBe("Regular");
+  });
+});

@@ -13,6 +13,16 @@ export function moneyMinor(value) {
   return minor;
 }
 
+/** Removes the provider's price suffix (e.g. " - N24.00") and trailing markers from a plan name. */
+export function cleanPlanName(name) {
+  return String(name || '')
+    .replace(/\s*-?\s*\*?\s*-\s*(?:N|₦)\s?[\d,]+(?:\.\d{1,2})?\s*$/i, '')
+    .replace(/\s*\*\s*$/, '')
+    .replace(/\s*-\s*(?:N|₦)\s?[\d,]+(?:\.\d{1,2})?(?=\s|\[|$)/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 export function normalizePlans(payload) {
   if (payload?.status !== true || !payload.data || typeof payload.data !== 'object') throw new Error('SMEPlug plans are unavailable.');
   const plans = [];
@@ -24,7 +34,7 @@ export function normalizePlans(payload) {
       const id = Number(item.id);
       if (!Number.isSafeInteger(id) || id <= 0 || typeof item.name !== 'string') continue;
       try {
-        plans.push({ id, networkId: Number(network), name: item.name.slice(0, 200), priceMinor: moneyMinor(item.price) });
+        plans.push({ id, networkId: Number(network), name: cleanPlanName(item.name).slice(0, 200) || item.name.slice(0, 200), priceMinor: moneyMinor(item.price) });
       } catch { /* Ignore malformed or unpriced provider plans. */ }
     }
   }
