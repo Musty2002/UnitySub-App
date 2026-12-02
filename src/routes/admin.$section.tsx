@@ -1,9 +1,12 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { Download, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
+import { useState } from "react";
+import { Download, Search, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminEmpty } from "@/components/admin-empty";
-import { useAdminLive, type LiveUserRecord } from "@/lib/admin-live";
+import { useAdminLive } from "@/lib/admin-live";
+import { DataPricingSection } from "@/components/admin/data-pricing";
+import { UsersSection } from "@/components/admin/users-admin";
+import { ProfitSection, TopResellersSection, TransactionsSection, WalletsSection } from "@/components/admin/ledger-sections";
 import { getAdminSection } from "@/lib/admin-sections";
 
 export const Route = createFileRoute("/admin/$section")({
@@ -29,264 +32,29 @@ export const Route = createFileRoute("/admin/$section")({
   component: AdminSection,
 });
 
-function formatDateTime(date: Date | null): string {
-  if (!date) return "—";
-  return date.toLocaleString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function escapeCsvCell(value: string): string {
-  if (/[",\n\r]/.test(value)) {
-    return `"${value.replace(/"/g, '""')}"`;
-  }
-  return value;
-}
-
-function downloadUsersCsv(records: LiveUserRecord[]) {
-  const header = ["UID", "Name", "Nickname", "Email", "Phone", "State", "Gender", "DOB", "Joined"];
-  const rows = records.map((user) => [
-    user.id,
-    user.displayName,
-    user.nickname,
-    user.email,
-    user.phoneNumber,
-    user.state,
-    user.gender,
-    user.dateOfBirth,
-    user.createdAt ? user.createdAt.toISOString() : "",
-  ]);
-  const csv = [header, ...rows]
-    .map((line) => line.map((cell) => escapeCsvCell(cell)).join(","))
-    .join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `unitysub-users-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
 
 function AdminSection() {
   const { section: slug } = Route.useParams();
   const section = getAdminSection(slug);
   if (!section) return null;
+  const body = (() => {
+    switch (slug) {
+      case "settings": return <AdminSettings />;
+      case "users": return <UsersSection />;
+      case "data-pricing": return <DataPricingSection />;
+      case "transactions": return <TransactionsSection />;
+      case "wallets": return <WalletsSection />;
+      case "profit": return <ProfitSection />;
+      case "top-resellers": return <TopResellersSection />;
+      default: return <Records label={section.label} columns={section.columns ?? []} slug={slug} />;
+    }
+  })();
   return (
     <div key={slug}>
       <h1 className="text-2xl font-bold">{section.label}</h1>
       <p className="mt-1 text-sm text-muted-foreground">UNITYSUB Administration</p>
-      {slug === "settings" ? (
-        <AdminSettings />
-      ) : slug === "users" ? (
-        <LiveUsersSection columns={section.columns ?? []} />
-      ) : (
-        <Records label={section.label} columns={section.columns ?? []} slug={slug} />
-      )}
+      {body}
     </div>
-  );
-}
-
-function LiveUsersSection({ columns }: { columns: string[] }) {
-  const { users, loadingRecords, connectionError, refreshRecords } = useAdminLive();
-  const [search, setSearch] = useState("");
-  const [phoneFilter, setPhoneFilter] = useState("all");
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-
-  const filteredUsers = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return users.filter((record) => {
-      if (phoneFilter === "with-phone" && !record.phoneNumber) return false;
-      if (phoneFilter === "no-phone" && record.phoneNumber) return false;
-      if (!query) return true;
-      return (
-        record.displayName.toLowerCase().includes(query) ||
-        record.email.toLowerCase().includes(query) ||
-        record.phoneNumber.toLowerCase().includes(query) ||
-        record.state.toLowerCase().includes(query) ||
-        record.nickname.toLowerCase().includes(query) ||
-        record.id.toLowerCase().includes(query)
-      );
-    });
-  }, [users, search, phoneFilter]);
-
-  const selectedUser = useMemo(
-    () => users.find((item) => item.id === selectedUserId) ?? null,
-    [users, selectedUserId],
-  );
-
-  return (
-    <section className="mt-6 space-y-5">
-      {connectionError && (
-        <div
-          role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive"
-        >
-          {connectionError}
-        </div>
-      )}
-
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-0 grow sm:max-w-sm">
-          <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
-          <input
-            aria-label="Search users"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search name, email, phone, state…"
-            className="h-10 w-full rounded-md border border-input bg-card pl-10 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          />
-        </div>
-        <select
-          aria-label="Filter users"
-          value={phoneFilter}
-          onChange={(event) => setPhoneFilter(event.target.value)}
-          className="h-10 rounded-md border border-input bg-card px-3 text-sm"
-        >
-          <option value="all">All users</option>
-          <option value="with-phone">With phone number</option>
-          <option value="no-phone">No phone number</option>
-        </select>
-        <div className="flex items-center gap-2 sm:ml-auto">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={loadingRecords}
-            onClick={() => void refreshRecords()}
-          >
-            <RefreshCw className={loadingRecords ? "size-4 animate-spin" : "size-4"} />
-            Refresh
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={filteredUsers.length === 0}
-            onClick={() => downloadUsersCsv(filteredUsers)}
-          >
-            <Download className="size-4" />
-            Export CSV
-          </Button>
-        </div>
-      </div>
-
-      <div className="overflow-x-auto border-y border-border">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-muted">
-            <tr>
-              {columns.map((column) => (
-                <th
-                  key={column}
-                  className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-muted-foreground"
-                >
-                  {column}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border bg-card">
-            {filteredUsers.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length}>
-                  <AdminEmpty
-                    title={
-                      loadingRecords
-                        ? "Loading live users…"
-                        : search || phoneFilter !== "all"
-                          ? "No matching users"
-                          : "No registered users yet"
-                    }
-                  />
-                </td>
-              </tr>
-            ) : (
-              filteredUsers.map((record) => {
-                const isSelected = selectedUserId === record.id;
-                return (
-                  <tr
-                    key={record.id}
-                    onClick={() => setSelectedUserId(isSelected ? null : record.id)}
-                    className={
-                      isSelected
-                        ? "cursor-pointer bg-accent/60 transition-colors"
-                        : "cursor-pointer transition-colors hover:bg-muted/50"
-                    }
-                  >
-                    <td className="px-4 py-3.5">
-                      <div className="font-medium text-foreground">{record.displayName}</div>
-                      {record.state && (
-                        <div className="text-xs text-muted-foreground">{record.state}</div>
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-muted-foreground">
-                      {record.email || "—"}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-muted-foreground">
-                      {record.phoneNumber || "—"}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
-                        <span className="size-1.5 rounded-full bg-primary" />
-                        Active
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-xs text-muted-foreground">
-                      {formatDateTime(record.createdAt ?? record.updatedAt)}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <p className="text-xs text-muted-foreground">
-        Showing {filteredUsers.length} of {users.length}{" "}
-        {users.length === 1 ? "live user record" : "live user records"}
-      </p>
-
-      {selectedUser && (
-        <div className="rounded-lg border border-border bg-card p-5">
-          <div className="mb-4 flex items-start justify-between gap-3">
-            <div>
-              <h2 className="text-base font-semibold">{selectedUser.displayName}</h2>
-              <p className="text-xs text-muted-foreground">UID: {selectedUser.id}</p>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Close user details"
-              onClick={() => setSelectedUserId(null)}
-            >
-              <X className="size-4" />
-            </Button>
-          </div>
-          <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              ["Email", selectedUser.email || "—"],
-              ["Phone number", selectedUser.phoneNumber || "Not provided"],
-              ["Nickname", selectedUser.nickname || "—"],
-              ["State", selectedUser.state || "—"],
-              ["Date of birth", selectedUser.dateOfBirth || "—"],
-              ["Gender", selectedUser.gender || "—"],
-              ["Joined", formatDateTime(selectedUser.createdAt)],
-              ["Last updated", formatDateTime(selectedUser.updatedAt)],
-            ].map(([label, value]) => (
-              <div key={label} className="space-y-0.5">
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="font-medium text-foreground">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
-    </section>
   );
 }
 
@@ -389,7 +157,9 @@ function AdminSettings() {
             ["Firebase project", projectId],
             ["Firestore database", databaseId],
             ["Admin sign-in", `Verified (${user?.email ?? "Admin"})`],
-            ["Payment services", "Not connected"],
+            ["Data plans", "SMEPlug (live)"],
+            ["Wallet ledger", "Firebase (server-managed)"],
+            ["Bank accounts", "StroWallet (awaiting KYB approval)"],
             ["Identity verification", "Not connected"],
           ],
         },
@@ -410,7 +180,7 @@ function AdminSettings() {
         <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
         <p className="text-sm leading-6 text-muted-foreground">
           Live customer account profiles are connected to Firestore with verified admin access.
-          Wallet ledgers and payment providers remain unconnected until configured.
+          Wallet balances, data sales and manual adjustments are recorded in Firestore by the app server.
         </p>
       </div>
     </div>

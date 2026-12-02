@@ -3,6 +3,8 @@ import { ArrowRight, Receipt, RefreshCw, TrendingUp, Users, Wallet } from "lucid
 import { Button } from "@/components/ui/button";
 import { AdminEmpty } from "@/components/admin-empty";
 import { useAdminLive } from "@/lib/admin-live";
+import { useAdminOverview } from "@/hooks/use-admin-data";
+import { naira } from "@/components/admin/format";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
@@ -36,6 +38,9 @@ function formatShortDate(date: Date | null): string {
 
 function AdminDashboard() {
   const { users, stats, loadingRecords, connectionError, refreshRecords } = useAdminLive();
+  const overview = useAdminOverview();
+  const ledger = overview.data?.stats;
+  const txCount = overview.data?.transactions.length;
 
   const kpis = [
     {
@@ -47,24 +52,24 @@ function AdminDashboard() {
     },
     {
       title: "Total Wallet Balance",
-      value: "—",
+      value: ledger ? naira(ledger.totalBalanceMinor) : "…",
       icon: Wallet,
       color: "bg-admin-green-soft text-primary",
-      unit: "Wallet ledger not connected",
+      unit: "Across all customer wallets",
     },
     {
       title: "Total Transactions",
-      value: "—",
+      value: txCount === undefined ? "…" : String(txCount),
       icon: Receipt,
       color: "bg-admin-violet-soft text-admin-violet",
-      unit: "Payment ledger not connected",
+      unit: ledger ? `${ledger.pendingOrders} data orders pending` : "Wallet ledger",
     },
     {
-      title: "24h Transaction Volume",
-      value: "—",
+      title: "Data Sales Today",
+      value: ledger ? naira(ledger.salesTodayMinor) : "…",
       icon: TrendingUp,
       color: "bg-admin-gold-soft text-admin-warning",
-      unit: "Last 24 hours · NGN",
+      unit: ledger ? `Total profit ${naira(ledger.profitMinor)}` : "Delivered orders · NGN",
     },
   ];
 
@@ -83,7 +88,7 @@ function AdminDashboard() {
           variant="outline"
           size="sm"
           disabled={loadingRecords}
-          onClick={() => void refreshRecords()}
+          onClick={() => { void refreshRecords(); void overview.refetch(); }}
         >
           <RefreshCw className={loadingRecords ? "size-4 animate-spin" : "size-4"} />
           Refresh

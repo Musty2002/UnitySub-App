@@ -1,33 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from 'zod';
+import { z } from "zod";
 
 export const Route = createFileRoute("/api/strowallet-account")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        let payload: unknown;
+        const parsed = z.object({ bank: z.enum(["paga", "palmpay"]).default("paga") }).safeParse(await request.json().catch(() => null));
+        if (!parsed.success) return Response.json({ error: "Choose Paga or PalmPay." }, { status: 400 });
+        const { verifyIdToken, errorResponse } = await import("@/lib/firebase-auth.server");
         try {
-          payload = await request.json();
-        } catch {
-          return Response.json(
-            { error: "Invalid JSON payload" },
-            { status: 400 },
-          );
-        }
-
-        const parsed = z.object({ bank: z.enum(['paga', 'palmpay']).default('paga') }).safeParse(payload);
-        if (!parsed.success) {
-          return Response.json(
-            {
-              error:
-                parsed.error.issues[0]?.message ?? "Invalid account details",
-            },
-            { status: 400 },
-          );
-        }
-
-        const { forwardFirebaseCallable } = await import('@/lib/firebase-callable.server');
-        return forwardFirebaseCallable(request, 'ensureVirtualAccount', parsed.data);
+          const caller = await verifyIdToken(request.headers.get("authorization"));
+          const { provisionAccount } = await import("@/lib/wallet.server");
+          return Response.json(await provisionAccount(caller, parsed.data.bank, new URL(request.url).origin), { headers: { "Cache-Control": "no-store" } });
+        } catch (error) { return errorResponse(error); }
       },
     },
   },

@@ -52,40 +52,19 @@ describe("StroWallet virtual account integration", () => {
     ).rejects.toThrow(/phone/i);
   });
 
-  it("does not acknowledge deposits until Firebase confirms durable wallet processing", async () => {
-    const payload = {
-      sessionId: "SESS-TEST-001",
-      accountNumber: "6621219401",
-      transactionAmount: 5000,
-      currency: "NGN",
-    };
-
-    const rejected = await handleStrowalletWebhook(
-      new Request("https://example.com/api/public/strowallet-webhook", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      }),
-      vi.fn().mockResolvedValue(Response.json({ error: 'Unverified transfer.' }, { status: 422 })),
-    );
-    expect(rejected.status).toBe(422);
-
-    const accepted = await handleStrowalletWebhook(
-      new Request("https://example.com/api/public/strowallet-webhook", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      }),
-      vi.fn().mockResolvedValue(Response.json({ ok: true, duplicate: false })),
-    );
-    expect(accepted.status).toBe(200);
-
-    const duplicate = await handleStrowalletWebhook(
-      new Request("https://example.com/api/public/strowallet-webhook", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      }),
-      vi.fn().mockResolvedValue(Response.json({ ok: true, duplicate: true })),
-    );
-    const dupJson = (await duplicate.json()) as { duplicate?: boolean };
-    expect(dupJson.duplicate).toBe(true);
+  it("never credits a wallet when StroWallet only confirms the session", async () => {
+    const fetcher = vi.fn().mockResolvedValue(Response.json({ success: true, message: "Session found" }));
+    vi.stubGlobal("fetch", fetcher);
+    try {
+      const response = await handleStrowalletWebhook(
+        new Request("https://example.com/api/public/strowallet-webhook", {
+          method: "POST",
+          body: JSON.stringify({ sessionId: "SESS-TEST-001", accountNumber: "6621219401", transactionAmount: 5000, currency: "NGN" }),
+        }),
+      );
+      expect(response.status).toBe(422);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      expect(String(fetcher.mock.calls[0]?.[0])).toContain("strowallet.com/api/verifysessionid");
+    } finally { vi.unstubAllGlobals(); }
   });
 });

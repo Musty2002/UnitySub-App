@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { localNigerianPhone, moneyMinor, normalizePlans, purchaseOutcome, reserveBalance, selectPurchasePlan, verifiedDeposit } from '../../firebase/functions/payment-logic.js';
-import { smeplugRequest, verifyFirebaseService } from '@/lib/smeplug.server';
-import { forwardFirebaseCallable } from '@/lib/firebase-callable.server';
+import { smeplugRequest } from '@/lib/smeplug.server';
+import { verifyIdToken } from '@/lib/firebase-auth.server';
 
 const catalog = { status: true, data: {
   '1': [{ id: 173, name: '1GB Share - Monthly', price: 550, dispense_method: 'WALLET', input_type: 0 }, { id: 259, name: 'SIM-only plan', price: 1455, dispense_method: 'SIM' }],
@@ -53,9 +53,8 @@ describe('UNITYSUB wallet-funded data purchases', () => {
     expect(() => verifiedDeposit({ ...payload, currency: 'USD' }, verification)).toThrow();
   });
   it('blocks unauthenticated calls to the paid service and account provisioning', async () => {
-    const request = new Request('https://example.com/api/strowallet-account', { method: 'POST' });
-    expect((await forwardFirebaseCallable(request, 'ensureVirtualAccount', { bank: 'paga' })).status).toBe(401);
-    expect(await verifyFirebaseService(new Request('https://example.com/api/public/smeplug-service', { method: 'POST' }))).toBe(false);
+    await expect(verifyIdToken(null)).rejects.toMatchObject({ status: 401 });
+    await expect(verifyIdToken('Bearer not-a-real-token')).rejects.toMatchObject({ status: 401 });
   });
   it('uses only the linked SMEPlug gateway and never exposes provider credentials', async () => {
     vi.stubEnv('LOVABLE_API_KEY', 'test-app-key'); vi.stubEnv('UDC_SMEPLUG_API_KEY', 'test-connection-key');

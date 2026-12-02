@@ -1,12 +1,14 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/api/smeplug-plans')({
+// Public list of admin-activated data plans at the app selling price (no private data).
+export const Route = createFileRoute("/api/smeplug-plans")({
   server: { handlers: { GET: async () => {
     try {
-      const { loadSmeplugCatalog } = await import('@/lib/smeplug.server');
-      return Response.json(await loadSmeplugCatalog(), { headers: { 'Cache-Control': 'no-store' } });
+      const { activeCatalog } = await import("@/lib/wallet.server");
+      return Response.json(await activeCatalog(), { headers: { "Cache-Control": "no-store" } });
     } catch (error) {
-      return Response.json({ error: error instanceof Error ? error.message : 'Data plans are unavailable.' }, { status: 503 });
+      console.error("Data plan catalogue failed", error);
+      return Response.json({ error: "Data plans are unavailable right now. Please try again." }, { status: 503 });
     }
   } } },
 });

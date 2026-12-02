@@ -1,22 +1,4 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { normalizePlans } from '../../firebase/functions/payment-logic.js';
-
-const googleKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
-export const FIREBASE_PROJECT = 'gen-lang-client-0044102200';
-export const FIREBASE_SERVICE_EMAIL = `${FIREBASE_PROJECT}@appspot.gserviceaccount.com`;
-
-export async function verifyFirebaseService(request: Request): Promise<boolean> {
-  const token = request.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
-  if (!token) return false;
-  try {
-    const { payload } = await jwtVerify(token, googleKeys, {
-      issuer: ['https://accounts.google.com', 'accounts.google.com'],
-      audience: new URL(request.url).origin + '/api/public/smeplug-service',
-      algorithms: ['RS256'],
-    });
-    return payload['email'] === FIREBASE_SERVICE_EMAIL && payload['email_verified'] === true;
-  } catch { return false; }
-}
 
 export async function smeplugRequest(path: '/data/plans' | '/networks' | '/data/purchase' | `/transactions/${string}`, body?: Record<string, unknown>, upstreamFetch: typeof fetch = fetch) {
   const appKey = process.env['LOVABLE_API_KEY'];

@@ -11,7 +11,6 @@ import {
 
 if (!getApps().length) initializeApp();
 
-export { ensureVirtualAccount, provisionSignupAccount, setupUnitySubPaymentPin, purchaseUnitySubData, refreshUnitySubDataOrder, strowalletDeposit } from './payments.js';
 
 const adminAuth = getAuth();
 

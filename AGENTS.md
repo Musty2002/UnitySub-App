@@ -32,5 +32,8 @@ use the editor.
 ## Project-specific decisions
 
 - Keep the supplied customer app as standalone public HTML at `/` and administration in separate TanStack routes so the imported customer interface stays intact.
-- Use Firebase Cloud Functions with Admin SDK for trusted virtual-account provisioning, deposit credits, and wallet purchase accounting so clients cannot forge bank details or wallet balances.
-- Keep provider credentials in the workspace connector and authenticate Firebase's server-to-provider bridge with Google-signed service identities so credentials never enter the customer page or Firebase configuration.
+- Wallets, bank accounts, payment PINs, data purchases and admin actions run in app server code (`src/lib/*.server.ts`) against Firestore REST with the `FIREBASE_SERVICE_ACCOUNT` secret so no Cloud Functions deploy is needed and clients can never write balances.
+- Customer HTML calls `/api/*` routes with a Firebase ID token; React admin pages call server functions through the `firebaseAdmin` middleware in `src/lib/admin.functions.ts`, so every privileged call verifies the token server-side.
+- Customers only see SMEPlug plans an admin saved as active in `dataPlans`, priced at `appPriceMinor`; orders store `costMinor` so profit reports stay correct after price changes.
+- Money is stored as integer kobo (`*Minor`) to avoid rounding errors.
+- Keep SMEPlug credentials in the workspace connector (gateway) so they never reach the browser or Firebase.
