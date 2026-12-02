@@ -155,11 +155,19 @@ export async function provisionAccount(caller: FirebaseCaller, bank: "paga" | "p
   const rejected = !response.ok || !raw || raw["success"] === false || raw["status"] === false || raw["status"] === "error";
   if (rejected || !/^\d{8,16}$/.test(accountNumber)) {
     const message = strowalletMessage(raw) || "StroWallet could not create your account.";
-    console.error("StroWallet account request not completed", bank, response.status, message);
+    // Log the provider's answer with digits masked so support can see why no account came back.
+    console.error("StroWallet account request not completed", bank, response.status, message, JSON.stringify(raw ?? {}).replace(/\d{4,}/g, "####").slice(0, 600));
     if (!raw || !rejected) {
       // Unclear answer: check StroWallet's list once more before asking the customer to wait.
       const again = await findIssuedAccount(bank, caller.email, phone, caller.emailVerified);
       if (again.found) return saveIssuedAccount(caller.uid, bank, again.found, name);
+      if (again.checked && response.ok && !raw) {
+        // StroWallet answered with an empty page and has no account on record: this bank is not being issued.
+        const label = bank === "paga" ? "Paga" : "PalmPay";
+        const notOffered = `StroWallet is not issuing ${label} accounts at the moment, so none was created. Use your Paga account to add money.`;
+        await runTransaction(async (tx) => { tx.set(path, { bank, status: "failed", message: notOffered, updatedAt: new Date() }); });
+        throw new HttpError(422, notOffered, true);
+      }
       return keepPending(path, bank, raw ? `${message} ${PENDING_MESSAGE}`.trim() : PENDING_MESSAGE);
     }
     await runTransaction(async (tx) => { tx.set(path, { bank, status: "failed", message, updatedAt: new Date() }); });

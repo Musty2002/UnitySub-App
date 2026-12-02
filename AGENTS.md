@@ -40,3 +40,4 @@ use the editor.
 - Strip SMEPlug's price text from plan names (`cleanPlanName`) and derive admin categories from name tags (`planCategory`) because SMEPlug sends no category field and the price in names leaks API cost.
 - A StroWallet account request left "pending" for over 2 minutes is re-checked against StroWallet's account list (`get-vaccounts`, matched by verified email or email+phone) before creating again, so a timed-out request never locks a customer out or creates duplicates.
 - Show the account name StroWallet returns, never the profile name, on the Add Money card.
+- Customer receipts are built from the server transaction record (`showUnitySubReceipt` in `public/unitysub-payments.js`); services with no provider yet show a "not connected" notice instead of a demo receipt.

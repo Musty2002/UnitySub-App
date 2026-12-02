@@ -147,6 +147,7 @@ window.reviewUnitySubData = event => {
         window.showModal(result.status === 'success' ? 'Data delivered' : result.status === 'failed' ? 'Data purchase failed' : 'Delivery pending', `${result.message}\nReference: ${result.reference}`);
         if (result.status === 'pending') addRefreshAction(result.reference);
         walletPromise = null; await Promise.all([refreshWallet(), refreshHistory()]);
+        await addReceiptAction(result.reference);
       } catch (error) {
         if (error.safeToRetry) { clearPendingReference(); pendingOrder = null; }
         window.showModal('Purchase not confirmed', `${error.message}\nOrder reference: ${order.reference}`);
@@ -159,6 +160,13 @@ window.reviewUnitySubData = event => {
   });
   actions?.append(confirm);
 };
+async function addReceiptAction(reference) {
+  const item = (await loadWallet().catch(() => null))?.transactions?.find(entry => entry.reference === reference);
+  if (!item) return;
+  const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary'; button.textContent = 'View receipt';
+  button.addEventListener('click', () => showUnitySubReceipt(item));
+  el('modalActions')?.append(button);
+}
 function addRefreshAction(reference) {
   const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary'; button.textContent = 'Check delivery status';
   button.addEventListener('click', async () => {
@@ -173,6 +181,40 @@ function addRefreshAction(reference) {
   });
   el('modalActions')?.append(button);
 }
+const RECEIPT_TYPES = { data: 'Data purchase', deposit: 'Bank deposit', admin_credit: 'Wallet credit', admin_debit: 'Wallet debit' };
+const STATUS_LABELS = { success: 'Successful', failed: 'Failed', pending: 'Pending' };
+// Receipt built from the server's own transaction record (no demo data).
+function showUnitySubReceipt(item) {
+  const make = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
+  const shell = make('div', 'receipt-shell'); shell.id = 'zumaReceiptPrint';
+  const brand = make('div', 'receipt-brand'); const logo = document.querySelector('.unitysub-wordmark-icon,.splash-logo,.unity-card-logo')?.getAttribute('src');
+  if (logo) { const img = make('img', 'receipt-brand-logo'); img.src = logo; img.alt = 'UNITYSUB logo'; brand.append(img); }
+  brand.append(make('span', '', 'UNITYSUB'));
+  const status = STATUS_LABELS[item.status] || item.status || '—';
+  const head = make('div', 'receipt-status'); head.append(make('div', 'receipt-check', item.status === 'failed' ? '!' : item.status === 'pending' ? '…' : '✓'), make('strong', '', `Transaction ${status}`), make('small', '', RECEIPT_TYPES[item.type] || 'Wallet transaction'));
+  const amount = make('div', 'receipt-amount'); amount.append(make('small', '', 'Transaction amount'), make('b', '', `${item.direction === 'credit' ? '+' : '−'}${money(item.amountMinor)}`));
+  const date = item.createdAt ? new Date(item.createdAt).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+  const rows = [['Transaction type', RECEIPT_TYPES[item.type] || item.type || 'Transaction'], ['Description', item.name || '—']];
+  if (item.phone) rows.push(['Phone number', item.phone]);
+  rows.push(['Status', status], ['Reference', item.reference || '—'], ['Date & time', date]);
+  if (item.message) rows.push(['Note', item.message]);
+  const lines = make('div', 'receipt-lines');
+  for (const [label, value] of rows) { const line = make('div', 'receipt-line'); line.append(make('span', '', label), make('b', '', value)); lines.append(line); }
+  const foot = make('div', 'receipt-foot', 'Keep this receipt for your records. '); foot.append(make('br'), make('b', '', 'Thank you for choosing UNITYSUB.'));
+  shell.append(brand, head, amount, lines, foot);
+  const actions = make('div', 'receipt-actions');
+  for (const [text, className, action] of [['Print / Save PDF', 'receipt-print', () => window.printZumaReceipt?.()], ['Share receipt', 'receipt-share', () => window.shareZumaReceipt?.()], ['Close', 'receipt-close', () => window.closeZumaHistoryReceipt?.()]]) {
+    const button = make('button', className, text); button.type = 'button'; button.addEventListener('click', action); actions.append(button);
+  }
+  el('modalTitle').textContent = 'Transaction Receipt';
+  el('modalText').replaceChildren(shell, actions);
+  el('modalActions')?.replaceChildren();
+  if (el('modalOkBtn')) el('modalOkBtn').style.display = 'none';
+  el('modalBackdrop')?.classList.add('show', 'receipt-open');
+  window.zumaReceiptShareText = `UNITYSUB transaction receipt\n${rows.map(([label, value]) => `${label}: ${value}`).join('\n')}`;
+}
+window.showUnitySubReceipt = showUnitySubReceipt;
+
 function clearPendingReference() {
   pendingReference = '';
   try { localStorage.removeItem('unitysub-pending-data-order'); } catch { /* Storage is optional. */ }
@@ -190,7 +232,10 @@ async function refreshHistory() {
       const text = document.createElement('div'); const title = document.createElement('strong'); title.textContent = item.name || item.type;
       const status = document.createElement('p'); status.textContent = `${item.phone || ''} · ${item.status} · ${item.reference}`;
       text.append(title, status); const amount = document.createElement('b'); amount.textContent = `${item.direction === 'credit' ? '+' : '−'}${money(item.amountMinor)}`;
-      row.append(text, amount);
+      const view = document.createElement('button'); view.type = 'button'; view.className = 'secondary'; view.textContent = 'View receipt';
+      view.setAttribute('aria-label', `View receipt for ${item.name || item.reference}`);
+      view.addEventListener('click', () => showUnitySubReceipt(item));
+      row.append(text, amount, view);
       if (item.status === 'pending' && item.type === 'data') { const check = document.createElement('button'); check.type = 'button'; check.className = 'secondary'; check.textContent = 'Check status'; check.addEventListener('click', () => { window.showModal('Data order', item.reference); addRefreshAction(item.reference); }); row.append(check); }
       holder.append(row);
     }
