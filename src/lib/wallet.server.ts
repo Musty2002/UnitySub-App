@@ -1,10 +1,10 @@
 // Server-owned wallet, bank account, PIN and data purchase operations on Firestore.
-import { cleanPlanName, localNigerianPhone, purchaseOutcome, reserveBalance, verifiedDeposit, moneyMinor } from "../../firebase/functions/payment-logic.js";
+import { cleanPlanName, localNigerianPhone, purchaseOutcome, reserveBalance, moneyMinor } from "../../firebase/functions/payment-logic.js";
 import { batchGet, getDoc, listDocs, runTransaction, type DocData } from "./firestore-admin.server";
 import { HttpError, type FirebaseCaller } from "./firebase-auth.server";
 import { smeplugRequest } from "./smeplug.server";
 import { findIssuedAccount, getStrowalletPublicKey, STROWALLET_BANK_LABELS, strowalletMessage, type IssuedAccount, type StrowalletBank } from "./strowallet.server";
-import { adjustBalance, validAirtimeAmount, customerPlans, planKey, selectActivePlan, type Direction, type SavedPlan } from "./wallet-logic";
+import { adjustBalance, depositCreditMinor, minorToNairaText, sameSecret, sessionConfirmed, validAirtimeAmount, customerPlans, planKey, selectActivePlan, type Direction, type SavedPlan } from "./wallet-logic";
 
 const walletPath = (uid: string) => `users/${uid}/wallets/NGN`;
 const txPath = (uid: string, reference: string) => `users/${uid}/transactions/${reference}`;
@@ -148,7 +148,7 @@ export async function provisionAccount(caller: FirebaseCaller, bank: StrowalletB
   try {
     response = await fetch(`https://strowallet.com/api/virtual-bank/${bank}`, {
       method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ public_key: getStrowalletPublicKey(), account_name: name, email: caller.email, phone, webhook_url: `${origin}/api/public/strowallet-webhook` }),
+      body: JSON.stringify({ public_key: getStrowalletPublicKey(), account_name: name, email: caller.email, phone, webhook_url: depositWebhookUrl(origin) }),
       signal: AbortSignal.timeout(45000),
     });
   } catch (error) {
@@ -326,30 +326,77 @@ export async function adminAdjustWallet(admin: FirebaseCaller, input: { uid: str
   });
 }
 
-// ---------- StroWallet deposit webhook (fails closed) ----------
-export async function processDeposit(payload: { sessionId: string; accountNumber: string; transactionAmount: number | string; currency: string }) {
-  moneyMinor(payload.transactionAmount);
+// ---------- StroWallet bank deposits ----------
+/** Where StroWallet sends deposit alerts; the token proves an alert came from StroWallet. */
+export function depositWebhookPath(): string {
+  const token = process.env["STROWALLET_WEBHOOK_TOKEN"];
+  return `/api/public/strowallet-webhook${token ? `?token=${encodeURIComponent(token)}` : ""}`;
+}
+export const depositWebhookUrl = (origin: string) => `${origin}${depositWebhookPath()}`;
+
+/** Asks StroWallet whether it received a transfer with this session ID and amount. */
+async function strowalletConfirmsSession(sessionId: string, amountText: string): Promise<boolean> {
   const url = new URL("https://strowallet.com/api/verifysessionid/");
-  url.search = new URLSearchParams({ public_key: getStrowalletPublicKey(), amount: String(payload.transactionAmount), sessionID: payload.sessionId }).toString();
-  const verification = await fetch(url, { signal: AbortSignal.timeout(15000) });
-  if (!verification.ok) throw new HttpError(422, "Unverified transfer. No wallet was credited.");
-  let deposit: { sessionId: string; accountNumber: string; amountMinor: number };
-  try { deposit = verifiedDeposit(payload, await verification.json()); }
-  catch (error) { throw new HttpError(422, (error as Error).message); }
-  const owner = await getDoc(`virtualAccountOwners/${deposit.accountNumber}`);
+  url.search = new URLSearchParams({ public_key: getStrowalletPublicKey(), amount: amountText, sessionID: sessionId }).toString();
+  let response: Response;
+  try { response = await fetch(url, { headers: { accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(15000) }); }
+  catch { throw new HttpError(502, "StroWallet did not answer. Try again in a minute.", true); }
+  return sessionConfirmed(await response.json().catch(() => null));
+}
+
+interface DepositCredit { sessionId: string; amountMinor: number; accountNumber: string; source: "webhook" | "admin"; senderName?: string; senderBank?: string; adminEmail?: string }
+
+/** Credits a confirmed transfer once: the session ID can never be credited twice, to anyone. */
+async function creditDeposit(uid: string, deposit: DepositCredit) {
+  return runTransaction(async (tx) => {
+    const used = await tx.get(`depositSessions/${deposit.sessionId}`);
+    const wallet = await tx.get(walletPath(uid));
+    const balance = num(wallet?.data["balanceMinor"]);
+    if (used) return { duplicate: true, creditedUid: str(used.data["uid"]), balanceMinor: balance };
+    const now = new Date();
+    const next = balance + deposit.amountMinor;
+    tx.set(walletPath(uid), { balanceMinor: next, updatedAt: now }, { merge: true });
+    tx.set(`depositSessions/${deposit.sessionId}`, { uid, amountMinor: deposit.amountMinor, accountNumber: deposit.accountNumber, source: deposit.source, createdAt: now }, { mustNotExist: true });
+    const record: DocData = { reference: deposit.sessionId, type: "deposit", direction: "credit", status: "success", amountMinor: deposit.amountMinor,
+      name: "Bank transfer", createdAt: now, updatedAt: now };
+    if (deposit.senderName) record["note"] = `From ${deposit.senderName}${deposit.senderBank ? ` · ${deposit.senderBank}` : ""}`.slice(0, 200);
+    if (deposit.adminEmail) record["adminEmail"] = deposit.adminEmail;
+    tx.set(txPath(uid, `deposit_${deposit.sessionId}`), record, { mustNotExist: true });
+    return { duplicate: false, creditedUid: uid, balanceMinor: next };
+  });
+}
+
+/** StroWallet deposit alert: credited only with the shared token and StroWallet's own confirmation of session + amount. */
+export async function processDeposit(payload: { sessionId: string; accountNumber: string; transactionAmount: number | string; currency: string; settledAmount?: unknown; feeAmount?: unknown; sourceAccountName?: unknown; sourceBankName?: unknown }, token: string) {
+  const expected = process.env["STROWALLET_WEBHOOK_TOKEN"] ?? "";
+  if (!expected) throw new HttpError(503, "Deposit alerts are not set up yet.");
+  if (!sameSecret(token, expected)) throw new HttpError(401, "Unknown sender.");
+  let amountMinor: number;
+  try { amountMinor = depositCreditMinor(payload.transactionAmount, payload.settledAmount, payload.feeAmount); }
+  catch { throw new HttpError(422, "Invalid deposit amount."); }
+  if (!(await strowalletConfirmsSession(payload.sessionId, String(payload.transactionAmount).trim()))) {
+    throw new HttpError(422, "StroWallet does not confirm this transfer. No wallet was credited.");
+  }
+  const owner = await getDoc(`virtualAccountOwners/${payload.accountNumber}`);
   const uid = str(owner?.data["uid"]);
   if (!uid) throw new HttpError(404, "Unknown deposit account.");
-  const duplicate = await runTransaction(async (tx) => {
-    if (await tx.get(`depositSessions/${deposit.sessionId}`)) return true;
-    const wallet = await tx.get(walletPath(uid));
-    const now = new Date();
-    tx.set(walletPath(uid), { balanceMinor: num(wallet?.data["balanceMinor"]) + deposit.amountMinor, updatedAt: now }, { merge: true });
-    tx.set(`depositSessions/${deposit.sessionId}`, { uid, amountMinor: deposit.amountMinor, createdAt: now }, { mustNotExist: true });
-    tx.set(txPath(uid, `deposit_${deposit.sessionId}`), { reference: deposit.sessionId, type: "deposit", direction: "credit", status: "success",
-      amountMinor: deposit.amountMinor, name: "Bank transfer", createdAt: now, updatedAt: now }, { mustNotExist: true });
-    return false;
-  });
-  return { ok: true, duplicate };
+  const result = await creditDeposit(uid, { sessionId: payload.sessionId, amountMinor, accountNumber: payload.accountNumber, source: "webhook",
+    senderName: str(payload.sourceAccountName).slice(0, 80), senderBank: str(payload.sourceBankName).slice(0, 60) });
+  return { ok: true, duplicate: result.duplicate };
+}
+
+/** Admin credits a customer's transfer after StroWallet confirms the session ID and amount (for alerts that never arrived). */
+export async function adminConfirmDeposit(admin: FirebaseCaller, input: { uid: string; sessionId: string; sentMinor: number; feeMinor: number }) {
+  if (!(await getDoc(`users/${input.uid}`))) throw new HttpError(404, "User not found.");
+  let amountMinor: number;
+  try { amountMinor = depositCreditMinor(minorToNairaText(input.sentMinor), undefined, input.feeMinor / 100); }
+  catch { throw new HttpError(422, "The fee must be less than the amount sent."); }
+  if (!(await strowalletConfirmsSession(input.sessionId, minorToNairaText(input.sentMinor)))) {
+    throw new HttpError(422, "StroWallet does not confirm a transfer with this session ID and amount. Check both on the bank receipt. No wallet was credited.");
+  }
+  const result = await creditDeposit(input.uid, { sessionId: input.sessionId, amountMinor, accountNumber: "", source: "admin", adminEmail: admin.email });
+  if (result.duplicate && result.creditedUid !== input.uid) throw new HttpError(409, "This transfer was already credited to another customer.");
+  return { duplicate: result.duplicate, balanceMinor: result.balanceMinor, creditedMinor: amountMinor };
 }
 
 export { batchGet };

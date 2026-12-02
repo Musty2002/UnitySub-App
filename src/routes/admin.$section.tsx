@@ -1,6 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { Download, Search, ShieldCheck } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getAdminDepositSetup } from "@/lib/admin.functions";
+import { Copy, Download, Search, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminEmpty } from "@/components/admin-empty";
 import { useAdminLive } from "@/lib/admin-live";
@@ -159,7 +162,7 @@ function AdminSettings() {
             ["Admin sign-in", `Verified (${user?.email ?? "Admin"})`],
             ["Data plans", "SMEPlug (live)"],
             ["Wallet ledger", "Firebase (server-managed)"],
-            ["Bank accounts", "StroWallet (awaiting KYB approval)"],
+            ["Bank accounts", "StroWallet (Paga and Sterling Bank)"],
             ["Identity verification", "Not connected"],
           ],
         },
@@ -176,6 +179,7 @@ function AdminSettings() {
           </dl>
         </section>
       ))}
+      <DepositAlerts />
       <div className="flex items-start gap-3 border-l-2 border-primary pl-4">
         <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
         <p className="text-sm leading-6 text-muted-foreground">
@@ -184,5 +188,37 @@ function AdminSettings() {
         </p>
       </div>
     </div>
+  );
+}
+
+function DepositAlerts() {
+  const { isVerifiedAdmin } = useAdminLive();
+  const fetchSetup = useServerFn(getAdminDepositSetup);
+  const setup = useQuery({ queryKey: ["admin", "deposit-setup"], queryFn: () => fetchSetup(), enabled: isVerifiedAdmin });
+  const [copied, setCopied] = useState(false);
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const isPreview = /id-preview--|lovableproject\.com|localhost/.test(origin);
+  const url = setup.data ? `${origin}${setup.data.webhookPath}` : "";
+  return (
+    <section>
+      <h2 className="mb-3 text-lg font-semibold">Bank deposit alerts</h2>
+      <div className="space-y-3 border-y border-border py-4 text-sm">
+        <p className="text-muted-foreground">
+          Paste this address into StroWallet's webhook URL setting so transfers to customers' accounts are credited automatically.
+          Keep it private: it contains the key that proves an alert came from StroWallet.
+        </p>
+        {isPreview && (
+          <p role="alert" className="font-medium text-destructive">
+            This is the preview address, which StroWallet cannot reach. Publish the app, open Admin → Settings on the published site and copy the address from there.
+          </p>
+        )}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+          <code className="truncate rounded-md bg-muted px-3 py-2 text-xs">{setup.isLoading ? "Loading…" : url || "Not available"}</code>
+          <Button variant="outline" size="sm" disabled={!url} onClick={() => { void navigator.clipboard.writeText(url).then(() => setCopied(true)); }}>
+            <Copy className="size-4" /> {copied ? "Copied" : "Copy"}
+          </Button>
+        </div>
+      </div>
+    </section>
   );
 }

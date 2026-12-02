@@ -52,20 +52,30 @@ describe("StroWallet virtual account integration", () => {
     ).rejects.toThrow(/phone/i);
   });
 
-  it("never credits a wallet when StroWallet only confirms the session", async () => {
-    const fetcher = vi.fn().mockResolvedValue(Response.json({ success: true, message: "Session found" }));
+  const alert = (url: string, body: Record<string, unknown>) => new Request(url, { method: "POST", body: JSON.stringify(body) });
+  const payload = { sessionId: "SESS-TEST-001", accountNumber: "6621219401", transactionAmount: 5000, currency: "NGN" };
+
+  it("refuses a deposit alert without the shared token, before asking StroWallet", async () => {
+    const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);
+    vi.stubEnv("STROWALLET_WEBHOOK_TOKEN", "test-token-123");
     try {
-      const response = await handleStrowalletWebhook(
-        new Request("https://example.com/api/public/strowallet-webhook", {
-          method: "POST",
-          body: JSON.stringify({ sessionId: "SESS-TEST-001", accountNumber: "6621219401", transactionAmount: 5000, currency: "NGN" }),
-        }),
-      );
+      const response = await handleStrowalletWebhook(alert("https://example.com/api/public/strowallet-webhook?token=wrong", payload));
+      expect(response.status).toBe(401);
+      expect(fetcher).not.toHaveBeenCalled();
+    } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+  });
+
+  it("never credits a wallet when StroWallet does not confirm the session and amount", async () => {
+    const fetcher = vi.fn().mockResolvedValue(Response.json({ message: "Transaction not received.", status: 400 }));
+    vi.stubGlobal("fetch", fetcher);
+    vi.stubEnv("STROWALLET_WEBHOOK_TOKEN", "test-token-123");
+    try {
+      const response = await handleStrowalletWebhook(alert("https://example.com/api/public/strowallet-webhook?token=test-token-123", payload));
       expect(response.status).toBe(422);
       expect(fetcher).toHaveBeenCalledTimes(1);
       expect(String(fetcher.mock.calls[0]?.[0])).toContain("strowallet.com/api/verifysessionid");
-    } finally { vi.unstubAllGlobals(); }
+    } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
   });
 });
 describe("reusing accounts StroWallet already issued", () => {

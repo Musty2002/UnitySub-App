@@ -117,3 +117,47 @@ export function topSpenders(entries: LedgerEntry[], limit = 20) {
   }
   return [...totals.values()].sort((a, b) => b.volumeMinor - a.volumeMinor).slice(0, limit);
 }
+
+// ---------- bank deposits ----------
+/** StroWallet's verify-session answer confirms a transfer only with status 200 and no "not received" message. */
+export function sessionConfirmed(answer: unknown): boolean {
+  if (!answer || typeof answer !== "object") return false;
+  const record = answer as Record<string, unknown>;
+  const message = typeof record["message"] === "string" ? record["message"] : "";
+  if (/not\s+received/i.test(message)) return false;
+  return record["status"] === 200 || record["status"] === "200" || record["success"] === true;
+}
+
+export const DEPOSIT_SESSION_PATTERN = /^[A-Za-z0-9_-]{6,128}$/;
+
+/** Naira text for StroWallet: "100" for whole naira, otherwise two decimals. */
+export function minorToNairaText(minor: number): string {
+  return minor % 100 === 0 ? String(minor / 100) : (minor / 100).toFixed(2);
+}
+
+/** Constant-time comparison for the webhook token. */
+export function sameSecret(given: string, expected: string): boolean {
+  if (!expected || given.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i += 1) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
+}
+
+/**
+ * Wallet credit for a bank deposit: the amount after StroWallet's fee.
+ * The lower of StroWallet's settled amount and sent minus fee; never more than was sent.
+ */
+export function depositCreditMinor(gross: number | string, settled?: unknown, fee?: unknown): number {
+  const grossMinor = moneyMinor(gross);
+  const toMinor = (value: unknown) => {
+    const amount = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : Number.NaN;
+    return Number.isFinite(amount) && amount >= 0 ? Math.round(amount * 100) : null;
+  };
+  const settledMinor = toMinor(settled);
+  const feeMinor = toMinor(fee);
+  // StroWallet's static-account alerts can report settled = sent while still listing a fee, so take the lower.
+  const afterFee = grossMinor - (feeMinor ?? 0);
+  const credit = settledMinor !== null && settledMinor > 0 ? Math.min(settledMinor, afterFee) : afterFee;
+  if (credit <= 0 || credit > grossMinor) throw new Error("Invalid settled amount.");
+  return credit;
+}

@@ -81,3 +81,27 @@ export const setAdminUserBlocked = createServerFn({ method: "POST" })
     const { setUserBlocked } = await import("./admin-data.server");
     return setUserBlocked(data.uid, data.blocked, data.reason, context.admin.email);
   });
+
+export const confirmAdminDeposit = createServerFn({ method: "POST" })
+  .middleware([firebaseAdmin])
+  .inputValidator((data: unknown) =>
+    z.object({
+      uid: uidSchema,
+      sessionId: z.string().trim().regex(/^[A-Za-z0-9_-]{6,128}$/, "Enter the session ID exactly as it appears on the bank receipt."),
+      amount: z.string().trim().regex(/^\d+(\.\d{1,2})?$/, "Enter the amount that was sent."),
+      fee: z.string().trim().regex(/^\d+(\.\d{1,2})?$/, "Enter StroWallet's fee, or 0."),
+    }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { adminConfirmDeposit } = await import("./wallet.server");
+    const { nairaToMinor } = await import("./wallet-logic");
+    const feeMinor = Number(data.fee) === 0 ? 0 : nairaToMinor(data.fee);
+    return adminConfirmDeposit(context.admin, { uid: data.uid, sessionId: data.sessionId, sentMinor: nairaToMinor(data.amount), feeMinor });
+  });
+
+export const getAdminDepositSetup = createServerFn({ method: "POST" })
+  .middleware([firebaseAdmin])
+  .handler(async () => {
+    const { depositWebhookPath } = await import("./wallet.server");
+    return { webhookPath: depositWebhookPath(), ready: Boolean(process.env["STROWALLET_WEBHOOK_TOKEN"]) };
+  });

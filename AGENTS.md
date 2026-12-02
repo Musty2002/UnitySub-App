@@ -44,3 +44,6 @@ use the editor.
 - Add Money offers Paga and Sterling Bank (`STROWALLET_BANK_LABELS`); PalmPay was dropped because StroWallet returns an empty answer and issues no PalmPay accounts.
 - The sign-up PIN is the payment PIN: it is saved server-side at sign-up, on PIN unlock, or on first purchase when no server PIN exists, and is never overwritten, so customers never "activate" a PIN.
 - Airtime is bought through SMEPlug `/airtime/purchase` at face value from the wallet (whole naira, ₦50–₦50,000) using the same reserve→vend→settle ledger as data.
+- StroWallet deposit alerts are credited only when the webhook URL carries `STROWALLET_WEBHOOK_TOKEN` and StroWallet's `verifysessionid` confirms the session + amount sent, because StroWallet signs nothing and its verification does not bind the account; `depositSessions/{sessionId}` makes each transfer creditable once, by webhook or admin.
+- Deposits credit the amount after StroWallet's fee (`depositCreditMinor`), per the owner's choice.
+- Missed alerts are credited from admin Users → "Confirm bank transfer" (session ID + amount re-verified with StroWallet), never by trusting customer-entered references.

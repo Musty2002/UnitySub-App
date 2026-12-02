@@ -1,12 +1,12 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Ban, Loader2, RefreshCw, Search, UserCheck, Wallet } from "lucide-react";
+import { Ban, Landmark, Loader2, RefreshCw, Search, UserCheck, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { AdminEmpty } from "@/components/admin-empty";
 import { adminKeys, useAdminOverview, useAdminUser } from "@/hooks/use-admin-data";
-import { adjustAdminWallet, setAdminUserBlocked } from "@/lib/admin.functions";
+import { adjustAdminWallet, confirmAdminDeposit, setAdminUserBlocked } from "@/lib/admin.functions";
 import { errorText, naira, newReference, shortDate, typeLabel } from "./format";
 import { StatusBadge } from "./status-badge";
 import { cn } from "@/lib/utils";
@@ -86,6 +86,10 @@ function UserDetail({ uid }: { uid: string }) {
   const queryClient = useQueryClient();
   const adjust = useServerFn(adjustAdminWallet);
   const block = useServerFn(setAdminUserBlocked);
+  const confirmTransfer = useServerFn(confirmAdminDeposit);
+  const [sessionId, setSessionId] = useState("");
+  const [sentAmount, setSentAmount] = useState("");
+  const [fee, setFee] = useState("");
   const [direction, setDirection] = useState<"credit" | "debit">("credit");
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
@@ -110,6 +114,24 @@ function UserDetail({ uid }: { uid: string }) {
     onSuccess: async (result) => { setMessage(result.blocked ? "User blocked from purchases and bank account setup." : "User unblocked."); setReason(""); await refresh(); },
     onError: (error) => setMessage(errorText(error)),
   });
+
+  const deposit = useMutation({
+    mutationFn: () => confirmTransfer({ data: { uid, sessionId: sessionId.trim(), amount: sentAmount.trim(), fee: fee.trim() || "0" } }),
+    onSuccess: async (result) => {
+      setMessage(result.duplicate ? "This transfer was already credited to this customer." : `StroWallet confirmed the transfer. Credited ${naira(result.creditedMinor ?? 0)} after fee. New balance ${naira(result.balanceMinor)}.`);
+      setSessionId(""); setSentAmount(""); setFee("");
+      await refresh();
+    },
+    onError: (error) => setMessage(errorText(error)),
+  });
+  const submitDeposit = (event: FormEvent) => {
+    event.preventDefault();
+    setMessage("");
+    if (!/^[A-Za-z0-9_-]{6,128}$/.test(sessionId.trim())) { setMessage("Enter the session ID exactly as it appears on the bank receipt."); return; }
+    if (!/^\d+(\.\d{1,2})?$/.test(sentAmount.trim()) || Number(sentAmount) <= 0) { setMessage("Enter the amount that was sent."); return; }
+    if (fee.trim() && (!/^\d+(\.\d{1,2})?$/.test(fee.trim()) || Number(fee) >= Number(sentAmount))) { setMessage("The fee must be less than the amount sent."); return; }
+    deposit.mutate();
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -160,6 +182,25 @@ function UserDetail({ uid }: { uid: string }) {
           </ul>
         )}
       </section>
+
+      <form onSubmit={submitDeposit} className="space-y-3 rounded-lg border border-border p-4">
+        <h3 className="flex items-center gap-2 text-sm font-semibold"><Landmark className="size-4 text-primary" /> Confirm bank transfer</h3>
+        <p className="text-xs text-muted-foreground">For a transfer to this customer's Paga or Sterling account that did not reach their wallet. StroWallet must confirm the session ID and amount sent; each transfer can only be credited once.</p>
+        <label className="block text-xs text-muted-foreground" htmlFor="adminDepositSession">Session ID (from the bank receipt)</label>
+        <input id="adminDepositSession" value={sessionId} maxLength={128} onChange={(e) => setSessionId(e.target.value)} placeholder="e.g. 100004261202005912345678901234"
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" />
+        <label className="block text-xs text-muted-foreground" htmlFor="adminDepositAmount">Amount sent (₦)</label>
+        <input id="adminDepositAmount" inputMode="decimal" value={sentAmount} onChange={(e) => setSentAmount(e.target.value)} placeholder="e.g. 1000"
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" />
+        <label className="block text-xs text-muted-foreground" htmlFor="adminDepositFee">StroWallet fee (₦, from the transaction in your StroWallet dashboard)</label>
+        <input id="adminDepositFee" inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} placeholder="e.g. 0.90"
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" />
+        <p className="text-xs text-muted-foreground">The wallet gets the amount sent minus this fee.</p>
+        <Button type="submit" className="w-full" disabled={deposit.isPending}>
+          {deposit.isPending && <Loader2 className="size-4 animate-spin" />}
+          Confirm and credit wallet
+        </Button>
+      </form>
 
       <form onSubmit={submit} className="space-y-3 rounded-lg border border-border p-4">
         <h3 className="flex items-center gap-2 text-sm font-semibold"><Wallet className="size-4 text-primary" /> Manual wallet adjustment</h3>
