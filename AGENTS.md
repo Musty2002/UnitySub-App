@@ -47,3 +47,6 @@ use the editor.
 - StroWallet deposit alerts are credited only when the webhook URL carries `STROWALLET_WEBHOOK_TOKEN` and StroWallet's `verifysessionid` confirms the session + amount sent, because StroWallet signs nothing and its verification does not bind the account; `depositSessions/{sessionId}` makes each transfer creditable once, by webhook or admin.
 - Deposits credit the amount after StroWallet's fee (`depositCreditMinor`), per the owner's choice.
 - Missed alerts are credited from admin Users → "Confirm bank transfer" (session ID + amount re-verified with StroWallet), never by trusting customer-entered references.
+- Identity verification slips (NIN/BVN; CAC/Voter's Card) run through ASPGET (`src/lib/aspget.server.ts`, `ASPGET_API_KEY`) with the same reserve→lookup→settle wallet ledger; any non-success answer refunds, because the customer receives nothing.
+- Verification prices live in `verificationServices/{id}` (admin-entered `apiCostMinor`, `appPriceMinor`, `active`) since ASPGET exposes no price API; services without a published ASPGET endpoint (`offered: false` in `verification-logic.ts`) can never be activated.
+- Slips are stored in `users/{uid}/verifications/{reference}` (not in transactions) and shown as ASPGET returned them (PDF, link, or record + photo), so re-printing never charges again and history stays light.

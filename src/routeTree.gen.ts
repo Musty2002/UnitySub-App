@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminSectionRouteImport } from './routes/admin.$section'
+import { Route as ApiAspgetVerifyRouteImport } from './routes/api.aspget-verify'
 import { Route as ApiFirebaseAuthProxyRouteImport } from './routes/api.firebase-auth-proxy'
 import { Route as ApiSmeplugAirtimeRouteImport } from './routes/api.smeplug-airtime'
 import { Route as ApiSmeplugOrderRouteImport } from './routes/api.smeplug-order'
@@ -21,6 +22,8 @@ import { Route as ApiSmeplugPurchaseRouteImport } from './routes/api.smeplug-pur
 import { Route as ApiStrowalletAccountRouteImport } from './routes/api.strowallet-account'
 import { Route as ApiUnitysubPaymentPinRouteImport } from './routes/api.unitysub-payment-pin'
 import { Route as ApiUnitysubWalletRouteImport } from './routes/api.unitysub-wallet'
+import { Route as ApiVerificationServicesRouteImport } from './routes/api.verification-services'
+import { Route as ApiVerificationSlipRouteImport } from './routes/api.verification-slip'
 import { Route as ApiPublicStrowalletWebhookRouteImport } from './routes/api.public.strowallet-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -42,6 +45,11 @@ const AdminSectionRoute = AdminSectionRouteImport.update({
   id: '/$section',
   path: '/$section',
   getParentRoute: () => AdminRoute,
+} as any)
+const ApiAspgetVerifyRoute = ApiAspgetVerifyRouteImport.update({
+  id: '/api/aspget-verify',
+  path: '/api/aspget-verify',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiFirebaseAuthProxyRoute = ApiFirebaseAuthProxyRouteImport.update({
   id: '/api/firebase-auth-proxy',
@@ -83,6 +91,16 @@ const ApiUnitysubWalletRoute = ApiUnitysubWalletRouteImport.update({
   path: '/api/unitysub-wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVerificationServicesRoute = ApiVerificationServicesRouteImport.update({
+  id: '/api/verification-services',
+  path: '/api/verification-services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVerificationSlipRoute = ApiVerificationSlipRouteImport.update({
+  id: '/api/verification-slip',
+  path: '/api/verification-slip',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicStrowalletWebhookRoute =
   ApiPublicStrowalletWebhookRouteImport.update({
     id: '/api/public/strowallet-webhook',
@@ -94,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin/$section': typeof AdminSectionRoute
+  '/api/aspget-verify': typeof ApiAspgetVerifyRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
   '/api/smeplug-airtime': typeof ApiSmeplugAirtimeRoute
   '/api/smeplug-order': typeof ApiSmeplugOrderRoute
@@ -102,12 +121,15 @@ export interface FileRoutesByFullPath {
   '/api/strowallet-account': typeof ApiStrowalletAccountRoute
   '/api/unitysub-payment-pin': typeof ApiUnitysubPaymentPinRoute
   '/api/unitysub-wallet': typeof ApiUnitysubWalletRoute
+  '/api/verification-services': typeof ApiVerificationServicesRoute
+  '/api/verification-slip': typeof ApiVerificationSlipRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/strowallet-webhook': typeof ApiPublicStrowalletWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/api/aspget-verify': typeof ApiAspgetVerifyRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
   '/api/smeplug-airtime': typeof ApiSmeplugAirtimeRoute
   '/api/smeplug-order': typeof ApiSmeplugOrderRoute
@@ -116,6 +138,8 @@ export interface FileRoutesByTo {
   '/api/strowallet-account': typeof ApiStrowalletAccountRoute
   '/api/unitysub-payment-pin': typeof ApiUnitysubPaymentPinRoute
   '/api/unitysub-wallet': typeof ApiUnitysubWalletRoute
+  '/api/verification-services': typeof ApiVerificationServicesRoute
+  '/api/verification-slip': typeof ApiVerificationSlipRoute
   '/admin': typeof AdminIndexRoute
   '/api/public/strowallet-webhook': typeof ApiPublicStrowalletWebhookRoute
 }
@@ -124,6 +148,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin/$section': typeof AdminSectionRoute
+  '/api/aspget-verify': typeof ApiAspgetVerifyRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
   '/api/smeplug-airtime': typeof ApiSmeplugAirtimeRoute
   '/api/smeplug-order': typeof ApiSmeplugOrderRoute
@@ -132,6 +157,8 @@ export interface FileRoutesById {
   '/api/strowallet-account': typeof ApiStrowalletAccountRoute
   '/api/unitysub-payment-pin': typeof ApiUnitysubPaymentPinRoute
   '/api/unitysub-wallet': typeof ApiUnitysubWalletRoute
+  '/api/verification-services': typeof ApiVerificationServicesRoute
+  '/api/verification-slip': typeof ApiVerificationSlipRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/strowallet-webhook': typeof ApiPublicStrowalletWebhookRoute
 }
@@ -141,6 +168,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin/$section'
+    | '/api/aspget-verify'
     | '/api/firebase-auth-proxy'
     | '/api/smeplug-airtime'
     | '/api/smeplug-order'
@@ -149,12 +177,15 @@ export interface FileRouteTypes {
     | '/api/strowallet-account'
     | '/api/unitysub-payment-pin'
     | '/api/unitysub-wallet'
+    | '/api/verification-services'
+    | '/api/verification-slip'
     | '/admin/'
     | '/api/public/strowallet-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin/$section'
+    | '/api/aspget-verify'
     | '/api/firebase-auth-proxy'
     | '/api/smeplug-airtime'
     | '/api/smeplug-order'
@@ -163,6 +194,8 @@ export interface FileRouteTypes {
     | '/api/strowallet-account'
     | '/api/unitysub-payment-pin'
     | '/api/unitysub-wallet'
+    | '/api/verification-services'
+    | '/api/verification-slip'
     | '/admin'
     | '/api/public/strowallet-webhook'
   id:
@@ -170,6 +203,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin/$section'
+    | '/api/aspget-verify'
     | '/api/firebase-auth-proxy'
     | '/api/smeplug-airtime'
     | '/api/smeplug-order'
@@ -178,6 +212,8 @@ export interface FileRouteTypes {
     | '/api/strowallet-account'
     | '/api/unitysub-payment-pin'
     | '/api/unitysub-wallet'
+    | '/api/verification-services'
+    | '/api/verification-slip'
     | '/admin/'
     | '/api/public/strowallet-webhook'
   fileRoutesById: FileRoutesById
@@ -185,6 +221,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  ApiAspgetVerifyRoute: typeof ApiAspgetVerifyRoute
   ApiFirebaseAuthProxyRoute: typeof ApiFirebaseAuthProxyRoute
   ApiSmeplugAirtimeRoute: typeof ApiSmeplugAirtimeRoute
   ApiSmeplugOrderRoute: typeof ApiSmeplugOrderRoute
@@ -193,6 +230,8 @@ export interface RootRouteChildren {
   ApiStrowalletAccountRoute: typeof ApiStrowalletAccountRoute
   ApiUnitysubPaymentPinRoute: typeof ApiUnitysubPaymentPinRoute
   ApiUnitysubWalletRoute: typeof ApiUnitysubWalletRoute
+  ApiVerificationServicesRoute: typeof ApiVerificationServicesRoute
+  ApiVerificationSlipRoute: typeof ApiVerificationSlipRoute
   ApiPublicStrowalletWebhookRoute: typeof ApiPublicStrowalletWebhookRoute
 }
 
@@ -225,6 +264,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/$section'
       preLoaderRoute: typeof AdminSectionRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/api/aspget-verify': {
+      id: '/api/aspget-verify'
+      path: '/api/aspget-verify'
+      fullPath: '/api/aspget-verify'
+      preLoaderRoute: typeof ApiAspgetVerifyRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/firebase-auth-proxy': {
       id: '/api/firebase-auth-proxy'
@@ -282,6 +328,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiUnitysubWalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/verification-services': {
+      id: '/api/verification-services'
+      path: '/api/verification-services'
+      fullPath: '/api/verification-services'
+      preLoaderRoute: typeof ApiVerificationServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/verification-slip': {
+      id: '/api/verification-slip'
+      path: '/api/verification-slip'
+      fullPath: '/api/verification-slip'
+      preLoaderRoute: typeof ApiVerificationSlipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/strowallet-webhook': {
       id: '/api/public/strowallet-webhook'
       path: '/api/public/strowallet-webhook'
@@ -307,6 +367,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  ApiAspgetVerifyRoute: ApiAspgetVerifyRoute,
   ApiFirebaseAuthProxyRoute: ApiFirebaseAuthProxyRoute,
   ApiSmeplugAirtimeRoute: ApiSmeplugAirtimeRoute,
   ApiSmeplugOrderRoute: ApiSmeplugOrderRoute,
@@ -315,6 +376,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiStrowalletAccountRoute: ApiStrowalletAccountRoute,
   ApiUnitysubPaymentPinRoute: ApiUnitysubPaymentPinRoute,
   ApiUnitysubWalletRoute: ApiUnitysubWalletRoute,
+  ApiVerificationServicesRoute: ApiVerificationServicesRoute,
+  ApiVerificationSlipRoute: ApiVerificationSlipRoute,
   ApiPublicStrowalletWebhookRoute: ApiPublicStrowalletWebhookRoute,
 }
 export const routeTree = rootRouteImport

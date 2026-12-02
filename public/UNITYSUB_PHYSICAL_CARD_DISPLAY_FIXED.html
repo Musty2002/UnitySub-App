@@ -2308,11 +2308,16 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 <section class="page" id="idservicesPage">
 
 <div class="greeting"><div><div class="hello">ID Services</div><div class="sub">Identity verification, onboarding and correction requests</div></div><span class="idservice-mark">ID</span></div>
-<div class="idservice-hero"><div class="idservice-hero-icon">✓</div><div><b>Identity services centre</b><p>Select the exact service you need. Review the service fee before submitting your request. This is a frontend preview. Identity verification requires an approved API; CAC service requests are submitted to the UnitySub team for review.</p></div></div>
-<div class="idservice-section-label">VERIFICATION</div>
+<div class="idservice-hero"><div class="idservice-hero-icon">✓</div><div><b>Identity services centre</b><p>Get your official NIN or BVN slip, paid from your UNITYSUB wallet. If no record is found, your wallet is refunded automatically. Onboarding, correction and CAC registration requests are reviewed by the UnitySub team.</p></div></div>
+<div class="idservice-section-label">NIN &amp; BVN SLIPS</div>
 <div class="idservice-grid">
-<button class="idservice-card" onclick="showIdServiceForm('bvn-verify')" type="button"><span class="idservice-icon">BVN</span><span><b>BVN Verification</b><small>Verify a Bank Verification Number</small></span><i>›</i></button>
-<button class="idservice-card" onclick="showIdServiceForm('nin-verify')" type="button"><span class="idservice-icon gold">NIN</span><span><b>NIN Verification</b><small>Verify a National Identification Number</small></span><i>›</i></button>
+<button class="idservice-card" data-verify-service="nin" onclick="openUnitySubVerification('nin')" type="button"><span class="idservice-icon gold">NIN</span><span><b>NIN Slip</b><small data-verify-caption>Loading price…</small></span><i>›</i></button>
+<button class="idservice-card" data-verify-service="bvn" onclick="openUnitySubVerification('bvn')" type="button"><span class="idservice-icon">BVN</span><span><b>BVN Slip</b><small data-verify-caption>Loading price…</small></span><i>›</i></button>
+</div>
+<div class="idservice-section-label">CAC &amp; VOTER'S CARD</div>
+<div class="idservice-grid">
+<button class="idservice-card" data-verify-service="cac" onclick="openUnitySubVerification('cac')" type="button"><span class="idservice-icon gold">CAC</span><span><b>CAC Verification</b><small data-verify-caption>Loading price…</small></span><i>›</i></button>
+<button class="idservice-card" data-verify-service="voter" onclick="openUnitySubVerification('voter')" type="button"><span class="idservice-icon">VIN</span><span><b>Voter's Card</b><small data-verify-caption>Loading price…</small></span><i>›</i></button>
 </div>
 <div class="idservice-section-label">USER ONBOARDING</div>
 <div class="idservice-grid">
@@ -2339,7 +2344,7 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 <div class="idservice-fee-box"><div><small>ESTIMATED SERVICE FEE</small><b id="idServiceFee">₦0.00</b></div><span id="idServiceFeeCaption">Payable when the service is confirmed</span></div>
 <div class="idservice-consent"><label><input id="idServiceConsent" required="" type="checkbox"/><span>I confirm I am authorised to submit these details and consent to the relevant lawful verification/correction process.</span></label></div>
 <button class="primary" style="width:100%" type="submit">Review &amp; Submit Request</button>
-<p class="idservice-form-note">Preview only: do not enter real BVN/NIN details. No payment or provider request will be made until a secure backend and approved provider are connected.</p>
+<p class="idservice-form-note" id="idServiceFormNote">Preview only: do not enter real BVN/NIN details. No payment or provider request will be made until a secure backend and approved provider are connected.</p>
 </form>
 </div>
 </section>
@@ -7535,5 +7540,6 @@ body.dark-mode .profile-photo-actions .remove-photo{background:#1d3b32;color:#e6
 #fullTransactionHistory .transaction>div{flex:1;min-width:0}
 #fullTransactionHistory .transaction p{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}
 </style>
-<script type="module" src="/unitysub-payments.js?v=wallet-flow-9"></script>
+<script type="module" src="/unitysub-payments.js?v=wallet-flow-10"></script>
+<script type="module" src="/unitysub-verification.js?v=verify-2"></script>
 <script type="module" src="/unitysub-firebase.js?v=wallet-flow-4" onerror="window.__unitySubFirebaseLoadError='Firebase script failed to load from this server. Refresh the page and try again.'"></script>

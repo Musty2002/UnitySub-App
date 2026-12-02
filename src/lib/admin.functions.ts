@@ -105,3 +105,27 @@ export const getAdminDepositSetup = createServerFn({ method: "POST" })
     const { depositWebhookPath } = await import("./wallet.server");
     return { webhookPath: depositWebhookPath(), ready: Boolean(process.env["STROWALLET_WEBHOOK_TOKEN"]) };
   });
+
+export const getAdminVerificationServices = createServerFn({ method: "POST" })
+  .middleware([firebaseAdmin])
+  .handler(async () => {
+    const { adminVerificationServices } = await import("./verification.server");
+    return adminVerificationServices();
+  });
+
+export const saveAdminVerificationServices = createServerFn({ method: "POST" })
+  .middleware([firebaseAdmin])
+  .inputValidator((data: unknown) =>
+    z.object({
+      services: z.array(z.object({
+        id: z.enum(["nin", "bvn", "cac", "voter"]),
+        apiCostMinor: z.number().int().min(0).max(100_000_000),
+        appPriceMinor: z.number().int().min(0).max(100_000_000),
+        active: z.boolean(),
+      })).min(1).max(10),
+    }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { saveVerificationServices } = await import("./verification.server");
+    return saveVerificationServices(data.services, context.admin.email);
+  });

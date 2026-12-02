@@ -90,11 +90,11 @@ export function validAirtimeAmount(amountMinor: number): number {
   return amountMinor;
 }
 
-const SALE_SERVICES: Record<string, string> = { data: "Data", airtime: "Airtime" };
+const SALE_SERVICES: Record<string, string> = { data: "Data", airtime: "Airtime", verification: "Verification slips" };
 
 export interface LedgerEntry { uid: string; type: string; status: string; direction: string; amountMinor: number; costMinor?: number; name?: string }
 
-/** Profit counts only delivered sales: selling price minus SMEPlug cost. */
+/** Profit counts only delivered sales: selling price minus provider (SMEPlug or ASPGET) cost. */
 export function profitSummary(entries: LedgerEntry[]) {
   const byService = new Map<string, { service: string; count: number; revenueMinor: number; costMinor: number }>();
   for (const entry of entries) {

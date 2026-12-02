@@ -79,7 +79,7 @@ export async function setupPin(caller: FirebaseCaller, pin: string) {
   return { success: true, created };
 }
 
-async function verifyPin(uid: string, pin: string) {
+export async function verifyPin(uid: string, pin: string) {
   const path = `users/${uid}/private/paymentSecurity`;
   const record = await getDoc(path);
   // Accounts created before PINs were stored on the server: the first PIN used becomes the payment PIN.
