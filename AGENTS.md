@@ -41,3 +41,4 @@ use the editor.
 - A StroWallet account request left "pending" for over 2 minutes is re-checked against StroWallet's account list (`get-vaccounts`, matched by verified email or email+phone) before creating again, so a timed-out request never locks a customer out or creates duplicates.
 - Show the account name StroWallet returns, never the profile name, on the Add Money card.
 - Customer receipts are built from the server transaction record (`showUnitySubReceipt` in `public/unitysub-payments.js`); services with no provider yet show a "not connected" notice instead of a demo receipt.
+- Add Money offers Paga and Sterling Bank (`STROWALLET_BANK_LABELS`); PalmPay was dropped because StroWallet returns an empty answer and issues no PalmPay accounts.

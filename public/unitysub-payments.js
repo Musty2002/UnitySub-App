@@ -16,7 +16,7 @@ const toast = text => window.showToast?.(text);
 function renderAccount() {
   const account = accounts[activeBank];
   const ready = account?.status === 'ready' && /^\d{8,16}$/.test(account.accountNumber || '');
-  const bankName = account?.bankName || (activeBank === 'paga' ? 'Paga' : 'PalmPay');
+  const bankName = account?.bankName || (activeBank === 'paga' ? 'Paga' : 'Sterling Bank');
   if (el('usPaBankName')) el('usPaBankName').textContent = `${bankName.toUpperCase()} · VIRTUAL ACCOUNT`;
   // The account name always comes from StroWallet, never from the profile.
   if (el('usPaName')) el('usPaName').textContent = ready ? (account.accountName || '—') : 'Shown once StroWallet issues the account';
@@ -25,7 +25,7 @@ function renderAccount() {
   const button = el('usPaGenerateBtn');
   if (button) { button.hidden = ready; button.disabled = submitting; button.textContent = submitting ? 'Please wait…' : account?.status === 'pending' ? 'Check account status' : 'Retry account setup'; }
   if (el('usPaNote')) el('usPaNote').textContent = accountMessage || account?.message || (ready ? 'Your permanent bank account is ready. Transfer only to the account shown above; wallet crediting requires confirmed payment-provider settlement.' : 'Your Paga account is requested automatically after signup. Account issuance depends on StroWallet approval.');
-  for (const [id, bank] of [['usBankTabPaga', 'paga'], ['usBankTabPalmpay', 'palmpay']]) {
+  for (const [id, bank] of [['usBankTabPaga', 'paga'], ['usBankTabSterling', 'sterling']]) {
     const button = el(id);
     if (button) { button.classList.toggle('selected', activeBank === bank); button.setAttribute('aria-selected', String(activeBank === bank)); }
   }
@@ -36,7 +36,7 @@ function renderBalance() {
 }
 window.unitySubFormatWalletBalance = () => balanceMinor === null ? 'Balance unavailable' : money(balanceMinor);
 window.renderStrowalletAccount = renderAccount;
-window.selectStrowalletBank = bank => { activeBank = bank === 'palmpay' ? 'palmpay' : 'paga'; accountMessage = ''; renderAccount(); void refreshAccount(activeBank); };
+window.selectStrowalletBank = bank => { activeBank = bank === 'sterling' ? 'sterling' : 'paga'; accountMessage = ''; renderAccount(); void refreshAccount(activeBank); };
 
 let walletSnapshot = null;
 let walletPromise = null;
@@ -243,7 +243,7 @@ async function refreshHistory() {
     if (query) query.dispatchEvent(new Event('input'));
   } catch { holder.replaceChildren(); const note = document.createElement('div'); note.className = 'empty'; note.textContent = 'Wallet activity could not be loaded. Pull to refresh or try again shortly.'; holder.append(note); }
 }
-window.refreshUnitySubWallet = async () => { walletPromise = null; await Promise.all([refreshAccount('paga'), refreshAccount('palmpay'), refreshWallet(), refreshHistory()]); };
+window.refreshUnitySubWallet = async () => { walletPromise = null; await Promise.all([refreshAccount('paga'), refreshAccount('sterling'), refreshWallet(), refreshHistory()]); };
 window.renderZumaTransactionHistory = () => { void refreshHistory(); };
 document.addEventListener('unitysub-profile-ready', () => {
   accounts = {}; accountMessage = ''; balanceMinor = null;

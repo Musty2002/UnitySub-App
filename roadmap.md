@@ -9,5 +9,5 @@
 - [ ] Admin activates the first plans in Data Pricing (customers see none until then).
 - [ ] Later: admin Notifications, Promo Banners and Referrals (need matching customer-side features).
 - [ ] Automatic deposit credits (blocked until StroWallet gives verifiable account + amount confirmation; use admin manual funding meanwhile).
-- [ ] StroWallet KYB approval for live Paga/PalmPay account issuance (provider-side).
+- [ ] StroWallet KYB approval for live Paga/Sterling account issuance (provider-side).
 - [ ] Native Android/iOS app wrapper (not available in this project; contact picker uses the Capacitor Contacts plugin when the site runs inside one).

@@ -3,7 +3,7 @@ import { cleanPlanName, localNigerianPhone, purchaseOutcome, reserveBalance, ver
 import { batchGet, getDoc, listDocs, runTransaction, type DocData } from "./firestore-admin.server";
 import { HttpError, type FirebaseCaller } from "./firebase-auth.server";
 import { smeplugRequest } from "./smeplug.server";
-import { findIssuedAccount, getStrowalletPublicKey, strowalletMessage, type IssuedAccount } from "./strowallet.server";
+import { findIssuedAccount, getStrowalletPublicKey, STROWALLET_BANK_LABELS, strowalletMessage, type IssuedAccount, type StrowalletBank } from "./strowallet.server";
 import { adjustBalance, customerPlans, planKey, selectActivePlan, type Direction, type SavedPlan } from "./wallet-logic";
 
 const walletPath = (uid: string) => `users/${uid}/wallets/NGN`;
@@ -93,9 +93,9 @@ async function verifyPin(uid: string, pin: string) {
 const STALE_PENDING_MS = 2 * 60 * 1000;
 const PENDING_MESSAGE = "StroWallet has not confirmed this account yet. Tap “Check account status” in two minutes.";
 
-async function saveIssuedAccount(uid: string, bank: "paga" | "palmpay", issued: IssuedAccount, fallbackName: string) {
+async function saveIssuedAccount(uid: string, bank: StrowalletBank, issued: IssuedAccount, fallbackName: string) {
   const account = { bank, status: "ready", accountNumber: issued.accountNumber,
-    bankName: issued.bankName || (bank === "paga" ? "Paga" : "PalmPay"),
+    bankName: issued.bankName || STROWALLET_BANK_LABELS[bank],
     // Always show the name StroWallet registered on the account.
     accountName: issued.accountName || fallbackName };
   await runTransaction(async (tx) => {
@@ -112,7 +112,7 @@ async function keepPending(path: string, bank: string, message: string) {
   return { success: false, pending: true, message };
 }
 
-export async function provisionAccount(caller: FirebaseCaller, bank: "paga" | "palmpay", origin: string) {
+export async function provisionAccount(caller: FirebaseCaller, bank: StrowalletBank, origin: string) {
   await assertNotBlocked(caller.uid);
   const path = `users/${caller.uid}/virtualAccounts/${bank}`;
   const profile = (await getDoc(`users/${caller.uid}`))?.data ?? {};
@@ -163,7 +163,7 @@ export async function provisionAccount(caller: FirebaseCaller, bank: "paga" | "p
       if (again.found) return saveIssuedAccount(caller.uid, bank, again.found, name);
       if (again.checked && response.ok && !raw) {
         // StroWallet answered with an empty page and has no account on record: this bank is not being issued.
-        const label = bank === "paga" ? "Paga" : "PalmPay";
+        const label = STROWALLET_BANK_LABELS[bank];
         const notOffered = `StroWallet is not issuing ${label} accounts at the moment, so none was created. Use your Paga account to add money.`;
         await runTransaction(async (tx) => { tx.set(path, { bank, status: "failed", message: notOffered, updatedAt: new Date() }); });
         throw new HttpError(422, notOffered, true);

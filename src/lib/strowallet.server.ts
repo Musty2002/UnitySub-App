@@ -5,13 +5,16 @@ export const STROWALLET_PUBLIC_KEY =
 
 export const STROWALLET_BANK_ENDPOINTS = {
   paga: "https://strowallet.com/api/virtual-bank/paga",
-  palmpay: "https://strowallet.com/api/virtual-bank/palmpay",
+  sterling: "https://strowallet.com/api/virtual-bank/sterling",
 } as const;
 
 export type StrowalletBank = keyof typeof STROWALLET_BANK_ENDPOINTS;
 
+// PalmPay was replaced by Sterling: StroWallet stopped issuing PalmPay accounts.
+export const STROWALLET_BANK_LABELS: Record<StrowalletBank, string> = { paga: "Paga", sterling: "Sterling Bank" };
+
 export const createVirtualAccountSchema = z.object({
-  bank: z.enum(["paga", "palmpay"]).default("paga"),
+  bank: z.enum(["paga", "sterling"]).default("paga"),
   accountName: z.string().trim().min(2, "Account name is required").max(120),
   email: z.string().trim().email("Valid email is required"),
   phone: z
@@ -98,7 +101,7 @@ export async function createStrowalletVirtualAccount(
   const bankName =
     (typeof raw["bank_name"] === "string" && raw["bank_name"]) ||
     (typeof raw["bankName"] === "string" && raw["bankName"]) ||
-    (parsed.bank === "palmpay" ? "PalmPay" : "Paga");
+    STROWALLET_BANK_LABELS[parsed.bank];
   const accountName =
     (typeof raw["account_name"] === "string" && raw["account_name"]) ||
     (typeof raw["accountName"] === "string" && raw["accountName"]) ||

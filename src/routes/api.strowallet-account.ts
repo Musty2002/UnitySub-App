@@ -5,8 +5,8 @@ export const Route = createFileRoute("/api/strowallet-account")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const parsed = z.object({ bank: z.enum(["paga", "palmpay"]).default("paga") }).safeParse(await request.json().catch(() => null));
-        if (!parsed.success) return Response.json({ error: "Choose Paga or PalmPay." }, { status: 400 });
+        const parsed = z.object({ bank: z.enum(["paga", "sterling"]).default("paga") }).safeParse(await request.json().catch(() => null));
+        if (!parsed.success) return Response.json({ error: "Choose Paga or Sterling Bank." }, { status: 400 });
         const { verifyIdToken, errorResponse } = await import("@/lib/firebase-auth.server");
         try {
           const caller = await verifyIdToken(request.headers.get("authorization"));

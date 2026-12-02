@@ -7,12 +7,12 @@ import {
 import { handleStrowalletWebhook } from "@/routes/api.public.strowallet-webhook";
 
 describe("StroWallet virtual account integration", () => {
-  it("uses the configured Paga and PalmPay endpoints with the public key", async () => {
+  it("uses the configured Paga and Sterling endpoints with the public key", async () => {
     const mockFetch = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
-          bank_name: "PalmPay",
-          account_number: "6621219401",
+          bank_name: "Sterling Bank",
+          account_number: "9710840358",
           account_name: "UNITYSUB / Musa Bello",
         }),
         { status: 200, headers: { "content-type": "application/json" } },
@@ -21,7 +21,7 @@ describe("StroWallet virtual account integration", () => {
 
     const result = await createStrowalletVirtualAccount(
       {
-        bank: "palmpay",
+        bank: "sterling",
         accountName: "Musa Bello",
         email: "musa@example.com",
         phone: "08012345678",
@@ -30,15 +30,15 @@ describe("StroWallet virtual account integration", () => {
     );
 
     expect(mockFetch).toHaveBeenCalledWith(
-      STROWALLET_BANK_ENDPOINTS.palmpay,
+      STROWALLET_BANK_ENDPOINTS.sterling,
       expect.objectContaining({ method: "POST" }),
     );
     const callBody = JSON.parse(
       String(mockFetch.mock.calls[0]?.[1]?.body ?? "{}"),
     );
     expect(callBody.public_key).toBe(STROWALLET_PUBLIC_KEY);
-    expect(result.bankName).toBe("PalmPay");
-    expect(result.accountNumber).toBe("6621219401");
+    expect(result.bankName).toBe("Sterling Bank");
+    expect(result.accountNumber).toBe("9710840358");
   });
 
   it("rejects invalid Nigerian phone numbers", async () => {
