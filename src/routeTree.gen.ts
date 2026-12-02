@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminSectionRouteImport } from './routes/admin.$section'
 import { Route as ApiFirebaseAuthProxyRouteImport } from './routes/api.firebase-auth-proxy'
+import { Route as ApiSmeplugAirtimeRouteImport } from './routes/api.smeplug-airtime'
 import { Route as ApiSmeplugOrderRouteImport } from './routes/api.smeplug-order'
 import { Route as ApiSmeplugPlansRouteImport } from './routes/api.smeplug-plans'
 import { Route as ApiSmeplugPurchaseRouteImport } from './routes/api.smeplug-purchase'
@@ -45,6 +46,11 @@ const AdminSectionRoute = AdminSectionRouteImport.update({
 const ApiFirebaseAuthProxyRoute = ApiFirebaseAuthProxyRouteImport.update({
   id: '/api/firebase-auth-proxy',
   path: '/api/firebase-auth-proxy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSmeplugAirtimeRoute = ApiSmeplugAirtimeRouteImport.update({
+  id: '/api/smeplug-airtime',
+  path: '/api/smeplug-airtime',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSmeplugOrderRoute = ApiSmeplugOrderRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/admin/$section': typeof AdminSectionRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
+  '/api/smeplug-airtime': typeof ApiSmeplugAirtimeRoute
   '/api/smeplug-order': typeof ApiSmeplugOrderRoute
   '/api/smeplug-plans': typeof ApiSmeplugPlansRoute
   '/api/smeplug-purchase': typeof ApiSmeplugPurchaseRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/$section': typeof AdminSectionRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
+  '/api/smeplug-airtime': typeof ApiSmeplugAirtimeRoute
   '/api/smeplug-order': typeof ApiSmeplugOrderRoute
   '/api/smeplug-plans': typeof ApiSmeplugPlansRoute
   '/api/smeplug-purchase': typeof ApiSmeplugPurchaseRoute
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/admin/$section': typeof AdminSectionRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
+  '/api/smeplug-airtime': typeof ApiSmeplugAirtimeRoute
   '/api/smeplug-order': typeof ApiSmeplugOrderRoute
   '/api/smeplug-plans': typeof ApiSmeplugPlansRoute
   '/api/smeplug-purchase': typeof ApiSmeplugPurchaseRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/$section'
     | '/api/firebase-auth-proxy'
+    | '/api/smeplug-airtime'
     | '/api/smeplug-order'
     | '/api/smeplug-plans'
     | '/api/smeplug-purchase'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin/$section'
     | '/api/firebase-auth-proxy'
+    | '/api/smeplug-airtime'
     | '/api/smeplug-order'
     | '/api/smeplug-plans'
     | '/api/smeplug-purchase'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/$section'
     | '/api/firebase-auth-proxy'
+    | '/api/smeplug-airtime'
     | '/api/smeplug-order'
     | '/api/smeplug-plans'
     | '/api/smeplug-purchase'
@@ -174,6 +186,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   ApiFirebaseAuthProxyRoute: typeof ApiFirebaseAuthProxyRoute
+  ApiSmeplugAirtimeRoute: typeof ApiSmeplugAirtimeRoute
   ApiSmeplugOrderRoute: typeof ApiSmeplugOrderRoute
   ApiSmeplugPlansRoute: typeof ApiSmeplugPlansRoute
   ApiSmeplugPurchaseRoute: typeof ApiSmeplugPurchaseRoute
@@ -218,6 +231,13 @@ declare module '@tanstack/react-router' {
       path: '/api/firebase-auth-proxy'
       fullPath: '/api/firebase-auth-proxy'
       preLoaderRoute: typeof ApiFirebaseAuthProxyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/smeplug-airtime': {
+      id: '/api/smeplug-airtime'
+      path: '/api/smeplug-airtime'
+      fullPath: '/api/smeplug-airtime'
+      preLoaderRoute: typeof ApiSmeplugAirtimeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/smeplug-order': {
@@ -288,6 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   ApiFirebaseAuthProxyRoute: ApiFirebaseAuthProxyRoute,
+  ApiSmeplugAirtimeRoute: ApiSmeplugAirtimeRoute,
   ApiSmeplugOrderRoute: ApiSmeplugOrderRoute,
   ApiSmeplugPlansRoute: ApiSmeplugPlansRoute,
   ApiSmeplugPurchaseRoute: ApiSmeplugPurchaseRoute,

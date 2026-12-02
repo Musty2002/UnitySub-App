@@ -1,6 +1,6 @@
 import { normalizePlans } from '../../firebase/functions/payment-logic.js';
 
-export async function smeplugRequest(path: '/data/plans' | '/networks' | '/data/purchase' | `/transactions/${string}`, body?: Record<string, unknown>, upstreamFetch: typeof fetch = fetch) {
+export async function smeplugRequest(path: '/data/plans' | '/networks' | '/data/purchase' | '/airtime/purchase' | `/transactions/${string}`, body?: Record<string, unknown>, upstreamFetch: typeof fetch = fetch) {
   const appKey = process.env['LOVABLE_API_KEY'];
   const connectionKey = process.env['UDC_SMEPLUG_API_KEY'];
   if (!appKey || !connectionKey) throw new Error('SMEPlug is not connected in this workspace.');

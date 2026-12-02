@@ -167,13 +167,52 @@ async function addReceiptAction(reference) {
   button.addEventListener('click', () => showUnitySubReceipt(item));
   el('modalActions')?.append(button);
 }
+const AIRTIME_NETWORK_IDS = { MTN: 1, Airtel: 2, '9mobile': 3, Glo: 4 };
+let airtimeSubmitting = false;
+window.reviewUnitySubAirtime = event => {
+  event.preventDefault();
+  if (!event.currentTarget.reportValidity()) return;
+  if (!window.unitySubUser) { toast('Sign in first.'); return; }
+  const network = el('airNetwork')?.value || 'MTN';
+  const networkId = AIRTIME_NETWORK_IDS[network];
+  const phone = (el('airPhone')?.value || '').trim();
+  const naira = Number(el('airAmount')?.value);
+  if (!networkId) { toast('Choose a network.'); return; }
+  if (!/^0[789][01]\d{8}$/.test(phone)) { toast('Enter a valid 11-digit Nigerian phone number.'); return; }
+  if (!Number.isInteger(naira) || naira < 50 || naira > 50000) { toast('Enter a whole amount between ₦50 and ₦50,000.'); return; }
+  const order = { networkId, phone, amountMinor: naira * 100, reference: `US_AIR_${crypto.randomUUID().replace(/-/g, '')}` };
+  window.showModal('Confirm airtime purchase', `${network} airtime\nPhone: ${phone}\nTotal: ${money(order.amountMinor)}\nPayment: UNITYSUB wallet`);
+  const confirm = document.createElement('button'); confirm.type = 'button'; confirm.className = 'primary'; confirm.textContent = 'Confirm with Payment PIN';
+  confirm.addEventListener('click', () => {
+    window.unitySubPaymentConfirmation = async pin => {
+      if (airtimeSubmitting) return;
+      airtimeSubmitting = true;
+      try {
+        const result = await window.unitySubApi('/api/smeplug-airtime', { ...order, pin });
+        window.showModal(result.status === 'success' ? 'Airtime delivered' : result.status === 'failed' ? 'Airtime purchase failed' : 'Delivery pending', `${result.message}\nReference: ${result.reference}`);
+        if (result.status === 'pending') addRefreshAction(result.reference);
+        walletPromise = null; await Promise.all([refreshWallet(), refreshHistory()]);
+        await addReceiptAction(result.reference);
+        if (result.status === 'success' && el('airAmount')) el('airAmount').value = '';
+      } catch (error) {
+        window.showModal('Purchase not confirmed', `${error.message}\nOrder reference: ${order.reference}`);
+        if (!error.safeToRetry) addRefreshAction(order.reference);
+      } finally { airtimeSubmitting = false; }
+    };
+    const subtitle = document.querySelector('#unityPinSheet .pin-subtitle');
+    if (subtitle) subtitle.textContent = 'Enter your UNITYSUB payment PIN to authorise this wallet purchase.';
+    window.demoPinConfirm();
+  });
+  el('modalActions')?.append(confirm);
+};
+
 function addRefreshAction(reference) {
   const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary'; button.textContent = 'Check delivery status';
   button.addEventListener('click', async () => {
     button.disabled = true;
     try {
       const result = await window.unitySubApi('/api/smeplug-order', { reference });
-      window.showModal('Data order status', `${result.message}\nReference: ${reference}`);
+      window.showModal('Order status', `${result.message}\nReference: ${reference}`);
       if (result.status === 'pending') addRefreshAction(reference);
       else { pendingOrder = null; clearPendingReference(); }
       walletPromise = null; await Promise.all([refreshWallet(), refreshHistory()]);
@@ -181,7 +220,7 @@ function addRefreshAction(reference) {
   });
   el('modalActions')?.append(button);
 }
-const RECEIPT_TYPES = { data: 'Data purchase', deposit: 'Bank deposit', admin_credit: 'Wallet credit', admin_debit: 'Wallet debit' };
+const RECEIPT_TYPES = { data: 'Data purchase', airtime: 'Airtime purchase', deposit: 'Bank deposit', admin_credit: 'Wallet credit', admin_debit: 'Wallet debit' };
 const STATUS_LABELS = { success: 'Successful', failed: 'Failed', pending: 'Pending' };
 // Receipt built from the server's own transaction record (no demo data).
 function showUnitySubReceipt(item) {
@@ -236,7 +275,7 @@ async function refreshHistory() {
       view.setAttribute('aria-label', `View receipt for ${item.name || item.reference}`);
       view.addEventListener('click', () => showUnitySubReceipt(item));
       row.append(text, amount, view);
-      if (item.status === 'pending' && item.type === 'data') { const check = document.createElement('button'); check.type = 'button'; check.className = 'secondary'; check.textContent = 'Check status'; check.addEventListener('click', () => { window.showModal('Data order', item.reference); addRefreshAction(item.reference); }); row.append(check); }
+      if (item.status === 'pending' && (item.type === 'data' || item.type === 'airtime')) { const check = document.createElement('button'); check.type = 'button'; check.className = 'secondary'; check.textContent = 'Check status'; check.addEventListener('click', () => { window.showModal('Data order', item.reference); addRefreshAction(item.reference); }); row.append(check); }
       holder.append(row);
     }
     const query = el('unityTxSearch');

@@ -42,3 +42,5 @@ use the editor.
 - Show the account name StroWallet returns, never the profile name, on the Add Money card.
 - Customer receipts are built from the server transaction record (`showUnitySubReceipt` in `public/unitysub-payments.js`); services with no provider yet show a "not connected" notice instead of a demo receipt.
 - Add Money offers Paga and Sterling Bank (`STROWALLET_BANK_LABELS`); PalmPay was dropped because StroWallet returns an empty answer and issues no PalmPay accounts.
+- The sign-up PIN is the payment PIN: it is saved server-side at sign-up, on PIN unlock, or on first purchase when no server PIN exists, and is never overwritten, so customers never "activate" a PIN.
+- Airtime is bought through SMEPlug `/airtime/purchase` at face value from the wallet (whole naira, ₦50–₦50,000) using the same reserve→vend→settle ledger as data.

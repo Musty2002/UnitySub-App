@@ -79,16 +79,30 @@ export function selectActivePlan(saved: SavedPlan | null, quotedMinor: number): 
   return saved;
 }
 
+export const AIRTIME_MIN_MINOR = 5_000;
+export const AIRTIME_MAX_MINOR = 5_000_000;
+
+/** Airtime is sold in whole naira between ₦50 and ₦50,000. */
+export function validAirtimeAmount(amountMinor: number): number {
+  if (!Number.isSafeInteger(amountMinor) || amountMinor % 100 !== 0) throw new Error("Enter a whole naira amount.");
+  if (amountMinor < AIRTIME_MIN_MINOR) throw new Error("The minimum airtime amount is ₦50.");
+  if (amountMinor > AIRTIME_MAX_MINOR) throw new Error("The maximum airtime amount is ₦50,000.");
+  return amountMinor;
+}
+
+const SALE_SERVICES: Record<string, string> = { data: "Data", airtime: "Airtime" };
+
 export interface LedgerEntry { uid: string; type: string; status: string; direction: string; amountMinor: number; costMinor?: number; name?: string }
 
 /** Profit counts only delivered sales: selling price minus SMEPlug cost. */
 export function profitSummary(entries: LedgerEntry[]) {
   const byService = new Map<string, { service: string; count: number; revenueMinor: number; costMinor: number }>();
   for (const entry of entries) {
-    if (entry.type !== "data" || entry.status !== "success") continue;
-    const row = byService.get("Data") ?? { service: "Data", count: 0, revenueMinor: 0, costMinor: 0 };
+    const service = SALE_SERVICES[entry.type];
+    if (!service || entry.status !== "success") continue;
+    const row = byService.get(service) ?? { service, count: 0, revenueMinor: 0, costMinor: 0 };
     row.count += 1; row.revenueMinor += entry.amountMinor; row.costMinor += entry.costMinor ?? entry.amountMinor;
-    byService.set("Data", row);
+    byService.set(service, row);
   }
   return [...byService.values()].map((row) => ({ ...row, profitMinor: row.revenueMinor - row.costMinor }));
 }
@@ -96,7 +110,7 @@ export function profitSummary(entries: LedgerEntry[]) {
 export function topSpenders(entries: LedgerEntry[], limit = 20) {
   const totals = new Map<string, { uid: string; count: number; volumeMinor: number }>();
   for (const entry of entries) {
-    if (entry.type !== "data" || entry.status !== "success") continue;
+    if (!SALE_SERVICES[entry.type] || entry.status !== "success") continue;
     const row = totals.get(entry.uid) ?? { uid: entry.uid, count: 0, volumeMinor: 0 };
     row.count += 1; row.volumeMinor += entry.amountMinor;
     totals.set(entry.uid, row);

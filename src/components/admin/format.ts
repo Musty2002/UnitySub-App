@@ -14,6 +14,7 @@ export const networkLabel = (name: string, id: number) =>
 
 export const typeLabel: Record<string, string> = {
   data: "Data purchase",
+  airtime: "Airtime purchase",
   deposit: "Bank deposit",
   admin_credit: "Admin credit",
   admin_debit: "Admin debit",

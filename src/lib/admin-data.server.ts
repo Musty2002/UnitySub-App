@@ -70,8 +70,8 @@ export async function adminOverview() {
     stats: {
       totalUsers: users.length,
       totalBalanceMinor: users.reduce((sum, user) => sum + user.balanceMinor, 0),
-      salesTodayMinor: transactions.filter((t) => t.type === "data" && t.status === "success" && t.createdAt.startsWith(today)).reduce((s, t) => s + t.amountMinor, 0),
-      pendingOrders: transactions.filter((t) => t.type === "data" && t.status === "pending").length,
+      salesTodayMinor: transactions.filter((t) => (t.type === "data" || t.type === "airtime") && t.status === "success" && t.createdAt.startsWith(today)).reduce((s, t) => s + t.amountMinor, 0),
+      pendingOrders: transactions.filter((t) => (t.type === "data" || t.type === "airtime") && t.status === "pending").length,
       profitMinor: profit.reduce((sum, row) => sum + row.profitMinor, 0),
     },
   };

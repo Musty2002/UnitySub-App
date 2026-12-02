@@ -4,7 +4,7 @@ import { batchGet, getDoc, listDocs, runTransaction, type DocData } from "./fire
 import { HttpError, type FirebaseCaller } from "./firebase-auth.server";
 import { smeplugRequest } from "./smeplug.server";
 import { findIssuedAccount, getStrowalletPublicKey, STROWALLET_BANK_LABELS, strowalletMessage, type IssuedAccount, type StrowalletBank } from "./strowallet.server";
-import { adjustBalance, customerPlans, planKey, selectActivePlan, type Direction, type SavedPlan } from "./wallet-logic";
+import { adjustBalance, validAirtimeAmount, customerPlans, planKey, selectActivePlan, type Direction, type SavedPlan } from "./wallet-logic";
 
 const walletPath = (uid: string) => `users/${uid}/wallets/NGN`;
 const txPath = (uid: string, reference: string) => `users/${uid}/transactions/${reference}`;
@@ -62,22 +62,28 @@ function sameHex(a: string, b: string) {
   return diff === 0;
 }
 
-export async function setupPin(caller: FirebaseCaller, pin: string) {
-  if (Date.now() / 1000 - caller.authTime > 300) throw new HttpError(422, "Sign in again before activating your payment PIN.", true);
+// The PIN chosen at sign-up is saved here; it can only be set once, never overwritten.
+async function enrollPin(uid: string, pin: string) {
   const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
   const hash = await derivePin(pin, salt, PIN_ITERATIONS);
-  await runTransaction(async (tx) => {
-    const path = `users/${caller.uid}/private/paymentSecurity`;
-    if (await tx.get(path)) throw new HttpError(409, "Your payment PIN is already activated.", true);
-    tx.set(path, { algorithm: "pbkdf2-sha256", iterations: PIN_ITERATIONS, salt, hash, failures: 0, blockedUntil: 0 }, { mustNotExist: true });
+  return runTransaction(async (tx) => {
+    const path = `users/${uid}/private/paymentSecurity`;
+    if (await tx.get(path)) return false;
+    tx.set(path, { algorithm: "pbkdf2-sha256", iterations: PIN_ITERATIONS, salt, hash, failures: 0, blockedUntil: 0, createdAt: new Date() }, { mustNotExist: true });
+    return true;
   });
-  return { success: true };
+}
+
+export async function setupPin(caller: FirebaseCaller, pin: string) {
+  const created = await enrollPin(caller.uid, pin);
+  return { success: true, created };
 }
 
 async function verifyPin(uid: string, pin: string) {
   const path = `users/${uid}/private/paymentSecurity`;
   const record = await getDoc(path);
-  if (!record) throw new HttpError(422, "Activate your payment PIN in your profile before buying data.", true);
+  // Accounts created before PINs were stored on the server: the first PIN used becomes the payment PIN.
+  if (!record) { await enrollPin(uid, pin); return; }
   if (num(record.data["blockedUntil"]) > Date.now()) throw new HttpError(429, "Too many incorrect PINs. Try again in 15 minutes.", true);
   const matches = sameHex(await derivePin(pin, str(record.data["salt"]), num(record.data["iterations"]) || PIN_ITERATIONS), str(record.data["hash"]));
   await runTransaction(async (tx) => {
@@ -184,7 +190,14 @@ export async function provisionAccount(caller: FirebaseCaller, bank: StrowalletB
 function orderResult(order: DocData) {
   const status = str(order["status"]);
   return { reference: str(order["reference"]), status, name: str(order["name"]), phone: str(order["phone"]), amountMinor: num(order["amountMinor"]),
-    message: str(order["message"]) || (status === "success" ? "Data delivered." : status === "failed" ? "Data purchase failed. The wallet debit was refunded." : "Delivery is awaiting confirmation. Do not submit another order.") };
+    message: str(order["message"]) || orderMessage(str(order["type"]), status) };
+}
+
+function orderMessage(type: string, status: string) {
+  const service = type === "airtime" ? "Airtime" : "Data";
+  if (status === "success") return `${service} delivered.`;
+  if (status === "failed") return `${service} purchase failed. The wallet debit was refunded.`;
+  return "Delivery is awaiting confirmation. Do not submit another order.";
 }
 
 async function settleOrder(uid: string, reference: string, status: "success" | "failed" | "pending", provider: unknown) {
@@ -244,10 +257,48 @@ export async function purchaseData(uid: string, input: PurchaseInput) {
   }
 }
 
+export interface AirtimeInput { networkId: number; phone: string; amountMinor: number; reference: string; pin: string }
+const AIRTIME_NETWORKS: Record<number, string> = { 1: "MTN", 2: "Airtel", 3: "9mobile", 4: "Glo" };
+
+/** Airtime is charged at face value from the UNITYSUB wallet, then bought from SMEPlug. */
+export async function purchaseAirtime(uid: string, input: AirtimeInput) {
+  await assertNotBlocked(uid);
+  try { validAirtimeAmount(input.amountMinor); } catch (error) { throw new HttpError(422, (error as Error).message, true); }
+  await verifyPin(uid, input.pin);
+  const existing = await getDoc(txPath(uid, input.reference));
+  if (existing) {
+    if (existing.data["type"] !== "airtime" || existing.data["phone"] !== input.phone || existing.data["amountMinor"] !== input.amountMinor) throw new HttpError(409, "This reference belongs to another order.");
+    return orderResult(existing.data);
+  }
+  const network = AIRTIME_NETWORKS[input.networkId] ?? "Network";
+  const claimed = await runTransaction(async (tx) => {
+    const current = await tx.get(txPath(uid, input.reference));
+    if (current) return { existing: current.data };
+    const wallet = await tx.get(walletPath(uid));
+    let next: number;
+    try { next = reserveBalance(num(wallet?.data["balanceMinor"]), input.amountMinor); }
+    catch (error) { throw new HttpError(422, (error as Error).message, true); }
+    const now = new Date();
+    const order = { reference: input.reference, type: "airtime", name: `${network} airtime ₦${(input.amountMinor / 100).toLocaleString("en-NG")}`, networkId: input.networkId,
+      phone: input.phone, amountMinor: input.amountMinor, costMinor: input.amountMinor, status: "pending", direction: "debit", createdAt: now, updatedAt: now };
+    tx.set(walletPath(uid), { balanceMinor: next, updatedAt: now }, { merge: true });
+    tx.set(txPath(uid, input.reference), order, { mustNotExist: true });
+    return { order };
+  });
+  if ("existing" in claimed && claimed.existing) return orderResult(claimed.existing);
+  try {
+    const result = await smeplugRequest("/airtime/purchase", { network_id: input.networkId, phone: input.phone, amount: input.amountMinor / 100, customer_reference: input.reference });
+    return await settleOrder(uid, input.reference, purchaseOutcome(result), result);
+  } catch {
+    // A timeout may already have delivered airtime. Hold the debit and reconcile, never blindly refund or re-vend.
+    return orderResult((claimed as { order: DocData }).order);
+  }
+}
+
 export async function refreshOrder(uid: string, reference: string) {
   const order = await getDoc(txPath(uid, reference));
   if (!order) throw new HttpError(404, "Order not found.");
-  if (order.data["type"] !== "data" || order.data["status"] !== "pending") return orderResult(order.data);
+  if (!["data", "airtime"].includes(str(order.data["type"])) || order.data["status"] !== "pending") return orderResult(order.data);
   const result = (await smeplugRequest(`/transactions/${encodeURIComponent(reference)}`)) as Record<string, unknown>;
   // Trust a requery only when it is bound to this order and beneficiary.
   if (result["customer_reference"] !== reference || localNigerianPhone(result["beneficiary"]) !== order.data["phone"]) return orderResult(order.data);

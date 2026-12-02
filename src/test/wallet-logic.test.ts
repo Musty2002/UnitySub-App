@@ -67,3 +67,19 @@ describe("plan names and categories", () => {
     expect(planCategory("125MB - 1 Day")).toBe("Regular");
   });
 });
+
+describe("airtime purchases", () => {
+  it("accepts whole naira amounts from ₦50 to ₦50,000 only", async () => {
+    const { validAirtimeAmount } = await import("@/lib/wallet-logic");
+    expect(validAirtimeAmount(5_000)).toBe(5_000);
+    expect(validAirtimeAmount(5_000_000)).toBe(5_000_000);
+    expect(() => validAirtimeAmount(4_900)).toThrow(/minimum/);
+    expect(() => validAirtimeAmount(5_000_100)).toThrow(/maximum/);
+    expect(() => validAirtimeAmount(10_050)).toThrow(/whole naira/);
+  });
+
+  it("counts delivered airtime in sales reports", () => {
+    const rows = profitSummary([{ uid: "u", type: "airtime", status: "success", direction: "debit", amountMinor: 10_000, costMinor: 10_000 }]);
+    expect(rows).toEqual([{ service: "Airtime", count: 1, revenueMinor: 10_000, costMinor: 10_000, profitMinor: 0 }]);
+  });
+});

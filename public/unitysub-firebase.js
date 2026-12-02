@@ -853,7 +853,8 @@ window.finishLocalDemoSignup = async function (event) {
     }
     showApp(user, profile);
     // Never save plaintext PINs for a deferred retry. Activation can be retried in Profile.
-    void window.unitySubApi('/api/unitysub-payment-pin', { pin }).catch(() => toast('Activate your payment PIN in Profile when Firebase services are ready.'));
+    // Save the sign-up PIN as the payment PIN; if this fails, the first purchase saves it instead.
+    void window.unitySubApi('/api/unitysub-payment-pin', { pin }).catch(() => {});
     void window.generateStrowalletAccount?.();
     toast(
       profileSyncError
@@ -900,6 +901,8 @@ window.unlockDemoApp = async function (event) {
     if (error) error.textContent = "";
     const user = auth.currentUser;
     if (!user) return showLogin();
+    // Existing accounts: the unlock PIN (set at sign-up) becomes the payment PIN if none is saved yet.
+    void window.unitySubApi?.('/api/unitysub-payment-pin', { pin }).catch(() => {});
     const result = await loadProfile(user);
     setLocalProfile(result.profile);
     showApp(user, result.profile);
