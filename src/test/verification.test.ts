@@ -35,10 +35,11 @@ describe("identity service pricing", () => {
   });
 
   it("API cost is taken from IDFixer's price list, in kobo", () => {
-    const costs = providerCosts([{ code: "nin/premium-slip", name: "NIN Premium Slip", price: 120, available: true }, { code: "bvn/premium-slip", price: 105 }, { code: "airtime", price: 1 }]);
+    const costs = providerCosts([{ code: "nin/premium-slip", name: "NIN Premium Slip", price: 120, available: true }, { code: "bvn/premium-slip", price: 105 }, { code: "airtime", price: 1 }, { code: "cac/registration (business_name)", price: 23500 }]);
     expect(costs.get("nin_premium_slip")).toBe(12000);
     expect(costs.get("bvn_premium_slip")).toBe(10500);
-    expect(costs.size).toBe(2);
+    expect(costs.get("cac_reg_business_name")).toBe(2350000);
+    expect(costs.size).toBe(3);
   });
 
   it("profit counts delivered identity sales only", () => {

@@ -15,5 +15,6 @@
 - [ ] Native Android/iOS app wrapper (not available in this project; contact picker uses the Capacitor Contacts plugin when the site runs inside one).
 - [x] ID services switched to IDFixer: NIN/BVN slips, NIN by phone, BVN retrieval, CAC retrieval, live API prices, admin request list with refunds.
 - [x] CAC registration form (Business Name, Company, NGO) with documents; admin CAC Applications page to review, decide and refund.
-- [ ] Add the IDFixer API key (waits on the owner), then press "Sync API prices", set selling prices and activate services in Admin → ID Services.
+- [x] IDFixer API key added and live API prices synced.
+- [ ] Owner sets selling prices and activates services in Admin → ID Services (customers see "Not available yet" until then).
 - [ ] One real paid NIN or BVN slip to confirm the official PDF displays (needs a funded IDFixer wallet).

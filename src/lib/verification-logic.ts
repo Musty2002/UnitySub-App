@@ -23,6 +23,8 @@ export interface VerificationServiceDef {
   mode: VerificationMode;
   /** IDFixer endpoint, also its code in the price list. Null for services the admin handles. */
   providerCode: string | null;
+  /** Price-list code used only as a cost guide for services the admin handles. */
+  priceCode?: string;
   fields: FieldDef[];
 }
 
@@ -50,9 +52,9 @@ export const VERIFICATION_SERVICES: VerificationServiceDef[] = [
       { value: "certificate", label: "Certificate" }, { value: "status_report", label: "Status report" }, { value: "memart", label: "MEMART" },
     ] },
   ] },
-  { id: "cac_reg_business_name", label: "Business Name Registration", short: "CAC", category: "CAC", description: "Fill the form; our team files it with CAC", mode: "registration", providerCode: null, fields: [] },
-  { id: "cac_reg_company", label: "Company (LTD) Registration", short: "CAC", category: "CAC", description: "Fill the form; our team files it with CAC", mode: "registration", providerCode: null, fields: [] },
-  { id: "cac_reg_ngo", label: "NGO / Association Registration", short: "CAC", category: "CAC", description: "Fill the form; our team files it with CAC", mode: "registration", providerCode: null, fields: [] },
+  { id: "cac_reg_business_name", label: "Business Name Registration", short: "CAC", category: "CAC", description: "Fill the form; our team files it with CAC", mode: "registration", providerCode: null, priceCode: "cac/registration (business_name)", fields: [] },
+  { id: "cac_reg_company", label: "Company (LTD) Registration", short: "CAC", category: "CAC", description: "Fill the form; our team files it with CAC", mode: "registration", providerCode: null, priceCode: "cac/registration (company)", fields: [] },
+  { id: "cac_reg_ngo", label: "NGO / Association Registration", short: "CAC", category: "CAC", description: "Fill the form; our team files it with CAC", mode: "registration", providerCode: null, priceCode: "cac/registration (ngo)", fields: [] },
 ];
 
 export function verificationDef(id: string): VerificationServiceDef | null {
@@ -96,7 +98,7 @@ export function providerCosts(list: unknown): Map<VerificationServiceId, number>
     const row = item as Record<string, unknown>;
     const code = String(row["code"] ?? "").replace(/^\/+/, "").toLowerCase();
     const price = Number(row["price"]);
-    const def = VERIFICATION_SERVICES.find((service) => service.providerCode === code);
+    const def = VERIFICATION_SERVICES.find((service) => (service.providerCode ?? service.priceCode) === code);
     if (def && Number.isFinite(price) && price >= 0) out.set(def.id, Math.round(price * 100));
   }
   return out;

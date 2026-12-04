@@ -80,7 +80,7 @@ export function VerificationPricingSection() {
 
       <p className="text-sm text-muted-foreground">
         API cost is what IDFixer charges your IDFixer wallet for each successful request. Press “Sync API prices” to copy it from IDFixer's live price list,
-        then set the price customers pay. CAC registrations are filed by your team, so enter your own cost for them.
+        then set the price customers pay. CAC registrations are filed by your team: the synced cost is IDFixer's filing price as a guide, so change it if your own cost differs.
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
