@@ -9,6 +9,7 @@ import { AdminEmpty } from "@/components/admin-empty";
 import { useAdminLive } from "@/lib/admin-live";
 import { DataPricingSection } from "@/components/admin/data-pricing";
 import { VerificationPricingSection } from "@/components/admin/verification-pricing";
+import { CacApplicationsSection } from "@/components/admin/cac-applications";
 import { UsersSection } from "@/components/admin/users-admin";
 import { ProfitSection, TopResellersSection, TransactionsSection, WalletsSection } from "@/components/admin/ledger-sections";
 import { getAdminSection } from "@/lib/admin-sections";
@@ -47,6 +48,7 @@ function AdminSection() {
       case "users": return <UsersSection />;
       case "data-pricing": return <DataPricingSection />;
       case "verification-pricing": return <VerificationPricingSection />;
+      case "cac-applications": return <CacApplicationsSection />;
       case "transactions": return <TransactionsSection />;
       case "wallets": return <WalletsSection />;
       case "profit": return <ProfitSection />;
@@ -165,7 +167,8 @@ function AdminSettings() {
             ["Data plans", "SMEPlug (live)"],
             ["Wallet ledger", "Firebase (server-managed)"],
             ["Bank accounts", "StroWallet (Paga and Sterling Bank)"],
-            ["Identity verification", "ASPGET (NIN and BVN slips)"],
+            ["Identity services", "IDFixer (NIN, BVN and CAC retrieval)"],
+            ["CAC registration", "Reviewed by admin (CAC Applications)"],
           ],
         },
       ].map((group) => (

@@ -13,8 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminSectionRouteImport } from './routes/admin.$section'
-import { Route as ApiAspgetVerifyRouteImport } from './routes/api.aspget-verify'
+import { Route as ApiCacRegisterRouteImport } from './routes/api.cac-register'
 import { Route as ApiFirebaseAuthProxyRouteImport } from './routes/api.firebase-auth-proxy'
+import { Route as ApiIdentityPurchaseRouteImport } from './routes/api.identity-purchase'
+import { Route as ApiIdentityRequestsRouteImport } from './routes/api.identity-requests'
+import { Route as ApiIdentityStatusRouteImport } from './routes/api.identity-status'
 import { Route as ApiSmeplugAirtimeRouteImport } from './routes/api.smeplug-airtime'
 import { Route as ApiSmeplugOrderRouteImport } from './routes/api.smeplug-order'
 import { Route as ApiSmeplugPlansRouteImport } from './routes/api.smeplug-plans'
@@ -46,14 +49,29 @@ const AdminSectionRoute = AdminSectionRouteImport.update({
   path: '/$section',
   getParentRoute: () => AdminRoute,
 } as any)
-const ApiAspgetVerifyRoute = ApiAspgetVerifyRouteImport.update({
-  id: '/api/aspget-verify',
-  path: '/api/aspget-verify',
+const ApiCacRegisterRoute = ApiCacRegisterRouteImport.update({
+  id: '/api/cac-register',
+  path: '/api/cac-register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiFirebaseAuthProxyRoute = ApiFirebaseAuthProxyRouteImport.update({
   id: '/api/firebase-auth-proxy',
   path: '/api/firebase-auth-proxy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIdentityPurchaseRoute = ApiIdentityPurchaseRouteImport.update({
+  id: '/api/identity-purchase',
+  path: '/api/identity-purchase',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIdentityRequestsRoute = ApiIdentityRequestsRouteImport.update({
+  id: '/api/identity-requests',
+  path: '/api/identity-requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIdentityStatusRoute = ApiIdentityStatusRouteImport.update({
+  id: '/api/identity-status',
+  path: '/api/identity-status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSmeplugAirtimeRoute = ApiSmeplugAirtimeRouteImport.update({
@@ -112,8 +130,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin/$section': typeof AdminSectionRoute
-  '/api/aspget-verify': typeof ApiAspgetVerifyRoute
+  '/api/cac-register': typeof ApiCacRegisterRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
+  '/api/identity-purchase': typeof ApiIdentityPurchaseRoute
+  '/api/identity-requests': typeof ApiIdentityRequestsRoute
+  '/api/identity-status': typeof ApiIdentityStatusRoute
   '/api/smeplug-airtime': typeof ApiSmeplugAirtimeRoute
   '/api/smeplug-order': typeof ApiSmeplugOrderRoute
   '/api/smeplug-plans': typeof ApiSmeplugPlansRoute
@@ -129,8 +150,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/$section': typeof AdminSectionRoute
-  '/api/aspget-verify': typeof ApiAspgetVerifyRoute
+  '/api/cac-register': typeof ApiCacRegisterRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
+  '/api/identity-purchase': typeof ApiIdentityPurchaseRoute
+  '/api/identity-requests': typeof ApiIdentityRequestsRoute
+  '/api/identity-status': typeof ApiIdentityStatusRoute
   '/api/smeplug-airtime': typeof ApiSmeplugAirtimeRoute
   '/api/smeplug-order': typeof ApiSmeplugOrderRoute
   '/api/smeplug-plans': typeof ApiSmeplugPlansRoute
@@ -148,8 +172,11 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin/$section': typeof AdminSectionRoute
-  '/api/aspget-verify': typeof ApiAspgetVerifyRoute
+  '/api/cac-register': typeof ApiCacRegisterRoute
   '/api/firebase-auth-proxy': typeof ApiFirebaseAuthProxyRoute
+  '/api/identity-purchase': typeof ApiIdentityPurchaseRoute
+  '/api/identity-requests': typeof ApiIdentityRequestsRoute
+  '/api/identity-status': typeof ApiIdentityStatusRoute
   '/api/smeplug-airtime': typeof ApiSmeplugAirtimeRoute
   '/api/smeplug-order': typeof ApiSmeplugOrderRoute
   '/api/smeplug-plans': typeof ApiSmeplugPlansRoute
@@ -168,8 +195,11 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin/$section'
-    | '/api/aspget-verify'
+    | '/api/cac-register'
     | '/api/firebase-auth-proxy'
+    | '/api/identity-purchase'
+    | '/api/identity-requests'
+    | '/api/identity-status'
     | '/api/smeplug-airtime'
     | '/api/smeplug-order'
     | '/api/smeplug-plans'
@@ -185,8 +215,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin/$section'
-    | '/api/aspget-verify'
+    | '/api/cac-register'
     | '/api/firebase-auth-proxy'
+    | '/api/identity-purchase'
+    | '/api/identity-requests'
+    | '/api/identity-status'
     | '/api/smeplug-airtime'
     | '/api/smeplug-order'
     | '/api/smeplug-plans'
@@ -203,8 +236,11 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin/$section'
-    | '/api/aspget-verify'
+    | '/api/cac-register'
     | '/api/firebase-auth-proxy'
+    | '/api/identity-purchase'
+    | '/api/identity-requests'
+    | '/api/identity-status'
     | '/api/smeplug-airtime'
     | '/api/smeplug-order'
     | '/api/smeplug-plans'
@@ -221,8 +257,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
-  ApiAspgetVerifyRoute: typeof ApiAspgetVerifyRoute
+  ApiCacRegisterRoute: typeof ApiCacRegisterRoute
   ApiFirebaseAuthProxyRoute: typeof ApiFirebaseAuthProxyRoute
+  ApiIdentityPurchaseRoute: typeof ApiIdentityPurchaseRoute
+  ApiIdentityRequestsRoute: typeof ApiIdentityRequestsRoute
+  ApiIdentityStatusRoute: typeof ApiIdentityStatusRoute
   ApiSmeplugAirtimeRoute: typeof ApiSmeplugAirtimeRoute
   ApiSmeplugOrderRoute: typeof ApiSmeplugOrderRoute
   ApiSmeplugPlansRoute: typeof ApiSmeplugPlansRoute
@@ -265,11 +304,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSectionRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/api/aspget-verify': {
-      id: '/api/aspget-verify'
-      path: '/api/aspget-verify'
-      fullPath: '/api/aspget-verify'
-      preLoaderRoute: typeof ApiAspgetVerifyRouteImport
+    '/api/cac-register': {
+      id: '/api/cac-register'
+      path: '/api/cac-register'
+      fullPath: '/api/cac-register'
+      preLoaderRoute: typeof ApiCacRegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/firebase-auth-proxy': {
@@ -277,6 +316,27 @@ declare module '@tanstack/react-router' {
       path: '/api/firebase-auth-proxy'
       fullPath: '/api/firebase-auth-proxy'
       preLoaderRoute: typeof ApiFirebaseAuthProxyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/identity-purchase': {
+      id: '/api/identity-purchase'
+      path: '/api/identity-purchase'
+      fullPath: '/api/identity-purchase'
+      preLoaderRoute: typeof ApiIdentityPurchaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/identity-requests': {
+      id: '/api/identity-requests'
+      path: '/api/identity-requests'
+      fullPath: '/api/identity-requests'
+      preLoaderRoute: typeof ApiIdentityRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/identity-status': {
+      id: '/api/identity-status'
+      path: '/api/identity-status'
+      fullPath: '/api/identity-status'
+      preLoaderRoute: typeof ApiIdentityStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/smeplug-airtime': {
@@ -367,8 +427,11 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
-  ApiAspgetVerifyRoute: ApiAspgetVerifyRoute,
+  ApiCacRegisterRoute: ApiCacRegisterRoute,
   ApiFirebaseAuthProxyRoute: ApiFirebaseAuthProxyRoute,
+  ApiIdentityPurchaseRoute: ApiIdentityPurchaseRoute,
+  ApiIdentityRequestsRoute: ApiIdentityRequestsRoute,
+  ApiIdentityStatusRoute: ApiIdentityStatusRoute,
   ApiSmeplugAirtimeRoute: ApiSmeplugAirtimeRoute,
   ApiSmeplugOrderRoute: ApiSmeplugOrderRoute,
   ApiSmeplugPlansRoute: ApiSmeplugPlansRoute,

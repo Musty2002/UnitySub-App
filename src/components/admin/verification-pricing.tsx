@@ -1,14 +1,15 @@
 import { Fragment, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, RefreshCw, Save } from "lucide-react";
+import { CloudDownload, Loader2, RefreshCw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { AdminEmpty } from "@/components/admin-empty";
-import { adminKeys, useAdminVerificationServices } from "@/hooks/use-admin-data";
-import { saveAdminVerificationServices } from "@/lib/admin.functions";
+import { adminKeys, useAdminIdentityRequests, useAdminVerificationServices } from "@/hooks/use-admin-data";
+import { checkAdminIdentityRequest, refundAdminIdentityRequest, saveAdminVerificationServices, syncAdminVerificationPrices } from "@/lib/admin.functions";
 import { VERIFICATION_CATEGORIES, type AdminVerificationRow } from "@/lib/verification-logic";
-import { errorText, naira } from "./format";
+import { errorText, naira, shortDate } from "./format";
+import { StatusBadge } from "./status-badge";
 import { cn } from "@/lib/utils";
 
 type Edit = { apiCost?: string; appPrice?: string; active?: boolean };
@@ -50,6 +51,16 @@ export function VerificationPricingSection() {
     },
     onError: (error) => setNotice(errorText(error)),
   });
+  const sync = useServerFn(syncAdminVerificationPrices);
+  const syncMutation = useMutation({
+    mutationFn: () => sync(),
+    onSuccess: async (result) => {
+      setEdits((prev) => Object.fromEntries(Object.entries(prev).map(([id, { apiCost: _apiCost, ...rest }]) => [id, rest]).filter(([, rest]) => Object.keys(rest as Edit).length)) as Record<string, Edit>);
+      setNotice(result.updated ? `API cost updated for ${result.updated} service${result.updated === 1 ? "" : "s"} from IDFixer's price list.` : "IDFixer's price list had no matching services.");
+      await queryClient.invalidateQueries({ queryKey: adminKeys.verification });
+    },
+    onError: (error) => setNotice(errorText(error)),
+  });
 
   const balance = services.data?.providerBalanceMinor;
   const activeCount = rows.filter((row) => current(row).active).length;
@@ -57,7 +68,7 @@ export function VerificationPricingSection() {
   return (
     <section className="mt-6 space-y-5">
       <div className="grid gap-3 sm:grid-cols-3">
-        <Stat label="ASPGET wallet balance" value={balance === null || balance === undefined ? "—" : naira(balance)} />
+        <Stat label="IDFixer wallet balance" value={balance === null || balance === undefined ? "—" : naira(balance)} />
         <Stat label="Active services" value={String(activeCount)} />
         <Stat label="Unsaved changes" value={String(Object.keys(edits).length)} />
       </div>
@@ -68,14 +79,18 @@ export function VerificationPricingSection() {
       {services.error && <p role="alert" className="text-sm text-destructive">{errorText(services.error)}</p>}
 
       <p className="text-sm text-muted-foreground">
-        ASPGET does not publish its prices through the API. Enter the cost ASPGET charges you per lookup (from your my.aspget.com dashboard),
-        then set the price customers pay. Keep your ASPGET wallet funded, or customers' lookups will be refunded as unavailable.
+        API cost is what IDFixer charges your IDFixer wallet for each successful request. Press “Sync API prices” to copy it from IDFixer's live price list,
+        then set the price customers pay. CAC registrations are filed by your team, so enter your own cost for them.
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" disabled={services.isFetching} onClick={() => void services.refetch()}>
           {services.isFetching ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
           Refresh
+        </Button>
+        <Button variant="outline" size="sm" disabled={syncMutation.isPending} onClick={() => syncMutation.mutate()}>
+          {syncMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <CloudDownload className="size-4" />}
+          Sync API prices
         </Button>
         <Button size="sm" className="sm:ml-auto" disabled={!Object.keys(edits).length || mutation.isPending} onClick={() => mutation.mutate()}>
           {mutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
@@ -96,7 +111,7 @@ export function VerificationPricingSection() {
           </thead>
           <tbody className="divide-y divide-border bg-card">
             {rows.length === 0 ? (
-              <tr><td colSpan={5}><AdminEmpty title={services.isLoading ? "Loading verification services…" : "No services"} description="NIN, BVN, CAC and Voter's Card verification slips from ASPGET." /></td></tr>
+              <tr><td colSpan={5}><AdminEmpty title={services.isLoading ? "Loading verification services…" : "No services"} description="NIN, BVN and CAC services." /></td></tr>
             ) : VERIFICATION_CATEGORIES.map((category) => (
               <Fragment key={category}>
                 <tr className="bg-muted/60">
@@ -110,7 +125,7 @@ export function VerificationPricingSection() {
                       <td className="px-4 py-3">
                         <div className="font-medium">{row.label}</div>
                         <div className="text-xs text-muted-foreground">
-                          {row.offered ? `Customer enters ${row.idLabel}` : "ASPGET has not published this API yet, so it cannot be activated"}
+                          {MODE_NOTE[row.mode]}
                         </div>
                       </td>
                       <td className="px-4 py-3">
@@ -125,7 +140,7 @@ export function VerificationPricingSection() {
                         {Number.isFinite(margin) ? naira(margin) : "—"}
                       </td>
                       <td className="px-4 py-3">
-                        <Switch aria-label={`Activate ${row.label}`} checked={value.active} disabled={!row.offered} onCheckedChange={(next) => edit(row.id, { active: next })} />
+                        <Switch aria-label={`Activate ${row.label}`} checked={value.active} onCheckedChange={(next) => edit(row.id, { active: next })} />
                       </td>
                     </tr>
                   );
@@ -136,9 +151,84 @@ export function VerificationPricingSection() {
         </table>
       </div>
       <p className="text-xs text-muted-foreground">
-        Only active services can be bought in the customer app, at your app price. Failed or not-found lookups are refunded to the customer automatically.
+        Only active services can be bought in the customer app, at your app price. Lookups IDFixer could not complete are refunded to the customer automatically.
       </p>
+      <IdentityRequests />
     </section>
+  );
+}
+
+const MODE_NOTE: Record<AdminVerificationRow["mode"], string> = {
+  instant: "IDFixer · slip delivered instantly",
+  async: "IDFixer · result within minutes",
+  manual: "IDFixer · processed by their team",
+  registration: "Customer fills a form · your team files it (see CAC Applications)",
+};
+
+function IdentityRequests() {
+  const requests = useAdminIdentityRequests();
+  const queryClient = useQueryClient();
+  const check = useServerFn(checkAdminIdentityRequest);
+  const refund = useServerFn(refundAdminIdentityRequest);
+  const [notice, setNotice] = useState("");
+  const done = async (text: string) => {
+    setNotice(text);
+    await Promise.all([queryClient.invalidateQueries({ queryKey: adminKeys.identityRequests }), queryClient.invalidateQueries({ queryKey: adminKeys.overview })]);
+  };
+  const action = useMutation({
+    mutationFn: async (input: { kind: "check" | "refund"; uid: string; reference: string }) => {
+      const data = { uid: input.uid, reference: input.reference };
+      if (input.kind === "refund") { const result = await refund({ data }); return `${naira(result.refundedMinor)} was returned to the customer's wallet.`; }
+      const result = await check({ data });
+      return `Status: ${result.status}. ${result.message}`;
+    },
+    onSuccess: done,
+    onError: (error) => setNotice(errorText(error)),
+  });
+  const rows = requests.data?.rows ?? [];
+  return (
+    <div className="space-y-3 pt-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-lg font-semibold">Customer requests</h2>
+        <Button variant="outline" size="sm" className="ml-auto" disabled={requests.isFetching} onClick={() => void requests.refetch()}>
+          <RefreshCw className={requests.isFetching ? "size-4 animate-spin" : "size-4"} /> Refresh
+        </Button>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        A request marked “review” was paid for but IDFixer's answer never arrived. Check it in your IDFixer transaction history, then refund the customer if nothing was delivered.
+      </p>
+      {requests.error && <p role="alert" className="text-sm text-destructive">{errorText(requests.error)}</p>}
+      {notice && <p role="status" className="text-sm font-medium text-primary">{notice}</p>}
+      <div className="overflow-x-auto border-y border-border">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-muted">
+            <tr>{["Customer", "Service", "Amount", "Status", "Date", ""].map((column, index) => <th key={index} className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-muted-foreground">{column}</th>)}</tr>
+          </thead>
+          <tbody className="divide-y divide-border bg-card">
+            {rows.length === 0 ? (
+              <tr><td colSpan={6}><AdminEmpty title={requests.isLoading ? "Loading requests…" : "No requests yet"} description="Slips and retrievals customers buy appear here." /></td></tr>
+            ) : rows.map((row) => {
+              const open = ["pending", "processing", "review"].includes(row.status);
+              return (
+                <tr key={`${row.uid}/${row.reference}`}>
+                  <td className="px-4 py-3"><div className="font-medium">{row.userName}</div><div className="text-xs text-muted-foreground">{row.userEmail}</div></td>
+                  <td className="px-4 py-3"><div>{row.label}</div><div className="text-xs text-muted-foreground">{row.summary}</div></td>
+                  <td className="whitespace-nowrap px-4 py-3 tabular-nums">{naira(row.amountMinor)}</td>
+                  <td className="px-4 py-3"><StatusBadge status={row.status} /></td>
+                  <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{shortDate(row.createdAt)}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-2">
+                      {row.canCheck && <Button variant="outline" size="sm" disabled={action.isPending} onClick={() => action.mutate({ kind: "check", uid: row.uid, reference: row.reference })}>Check status</Button>}
+                      {open && <Button variant="outline" size="sm" disabled={action.isPending} onClick={() => { if (window.confirm(`Refund ${naira(row.amountMinor)} to ${row.userName}?`)) action.mutate({ kind: "refund", uid: row.uid, reference: row.reference }); }}>Refund</Button>}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 

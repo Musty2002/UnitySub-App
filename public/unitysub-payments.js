@@ -220,7 +220,7 @@ function addRefreshAction(reference) {
   });
   el('modalActions')?.append(button);
 }
-const RECEIPT_TYPES = { data: 'Data purchase', airtime: 'Airtime purchase', verification: 'Verification slip', deposit: 'Bank deposit', admin_credit: 'Wallet credit', admin_debit: 'Wallet debit' };
+const RECEIPT_TYPES = { data: 'Data purchase', airtime: 'Airtime purchase', verification: 'ID / CAC service', deposit: 'Bank deposit', admin_credit: 'Wallet credit', admin_debit: 'Wallet debit' };
 const STATUS_LABELS = { success: 'Successful', failed: 'Failed', pending: 'Pending' };
 // Receipt built from the server's own transaction record (no demo data).
 function showUnitySubReceipt(item) {
@@ -275,7 +275,7 @@ async function refreshHistory() {
       view.setAttribute('aria-label', `View receipt for ${item.name || item.reference}`);
       view.addEventListener('click', () => showUnitySubReceipt(item));
       row.append(text, amount, view);
-      if (item.type === 'verification' && item.status === 'success' && window.showUnitySubSlip) { const slip = document.createElement('button'); slip.type = 'button'; slip.className = 'secondary'; slip.textContent = 'View slip'; slip.setAttribute('aria-label', `View slip for ${item.name || item.reference}`); slip.addEventListener('click', () => window.showUnitySubSlip(item.reference)); row.append(slip); }
+      if (item.type === 'verification' && item.status === 'success' && !String(item.service || '').startsWith('cac_reg') && window.showUnitySubSlip) { const slip = document.createElement('button'); slip.type = 'button'; slip.className = 'secondary'; slip.textContent = 'View slip'; slip.setAttribute('aria-label', `View slip for ${item.name || item.reference}`); slip.addEventListener('click', () => window.showUnitySubSlip(item.reference)); row.append(slip); }
       if (item.status === 'pending' && (item.type === 'data' || item.type === 'airtime')) { const check = document.createElement('button'); check.type = 'button'; check.className = 'secondary'; check.textContent = 'Check status'; check.addEventListener('click', () => { window.showModal('Data order', item.reference); addRefreshAction(item.reference); }); row.append(check); }
       holder.append(row);
     }

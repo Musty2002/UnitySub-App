@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getAdminOverview, getAdminPlans, getAdminUser, getAdminVerificationServices } from "@/lib/admin.functions";
+import { getAdminCacApplications, getAdminIdentityRequests, getAdminOverview, getAdminPlans, getAdminUser, getAdminVerificationServices } from "@/lib/admin.functions";
 import { useAdminLive } from "@/lib/admin-live";
 
 export const adminKeys = {
   overview: ["admin", "overview"] as const,
   plans: ["admin", "plans"] as const,
   verification: ["admin", "verification"] as const,
+  identityRequests: ["admin", "identity-requests"] as const,
+  cacApplications: ["admin", "cac-applications"] as const,
   user: (uid: string) => ["admin", "user", uid] as const,
 };
 
@@ -32,4 +34,16 @@ export function useAdminVerificationServices() {
   const { isVerifiedAdmin } = useAdminLive();
   const fetchServices = useServerFn(getAdminVerificationServices);
   return useQuery({ queryKey: adminKeys.verification, queryFn: () => fetchServices(), enabled: isVerifiedAdmin, staleTime: 30_000 });
+}
+
+export function useAdminIdentityRequests() {
+  const { isVerifiedAdmin } = useAdminLive();
+  const fetchRequests = useServerFn(getAdminIdentityRequests);
+  return useQuery({ queryKey: adminKeys.identityRequests, queryFn: () => fetchRequests(), enabled: isVerifiedAdmin, staleTime: 15_000 });
+}
+
+export function useAdminCacApplications() {
+  const { isVerifiedAdmin } = useAdminLive();
+  const fetchApplications = useServerFn(getAdminCacApplications);
+  return useQuery({ queryKey: adminKeys.cacApplications, queryFn: () => fetchApplications(), enabled: isVerifiedAdmin, staleTime: 15_000 });
 }
