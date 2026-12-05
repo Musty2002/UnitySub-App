@@ -15,8 +15,8 @@ const STATUS_TEXT = { success: 'Completed', processing: 'Processing', pending: '
 function card(service, index) {
   const node = make('button', 'idservice-card'); node.type = 'button';
   const text = make('span');
-  text.append(make('b', '', service.label), make('small', '', service.available ? `${money(service.priceMinor)} · ${service.description}` : 'Not available yet'));
-  node.append(make('span', `idservice-icon${index % 2 ? '' : ' gold'}`, service.short), text, make('i', '', '›'));
+  text.append(make('b', '', service.label), make('small', '', service.available ? service.description : 'Not available yet'));
+  node.append(make('span', `idservice-icon${index % 2 ? '' : ' gold'}`, service.short), text, service.available ? make('span', 'idservice-price', money(service.priceMinor)) : make('i', '', '›'));
   if (!service.available) node.style.opacity = '0.6';
   node.addEventListener('click', () => void openService(service.id));
   return node;
@@ -130,12 +130,53 @@ async function openService(id) {
     : service.mode === 'instant' ? 'Charged from your UNITYSUB wallet · refunded automatically if no record is found'
       : 'Charged from your UNITYSUB wallet · refunded automatically if the request fails';
   if ($('idServiceFormNote')) $('idServiceFormNote').textContent = registration ? 'Follow your application under My Requests. Our team may contact you on the phone number you enter.'
-    : service.mode === 'instant' ? 'Only check an ID you are authorised to check. Your official slip is saved under My Requests so you can print it again without paying.'
+    : service.mode === 'instant' ? 'Only check an ID you are authorised to check. Your official slip is saved under My Requests so you can download it again without paying.'
       : 'This request is not instant. Follow it under My Requests and tap it to check the status.';
   if ($('idServiceConsent')) $('idServiceConsent').checked = false;
   wrap.hidden = false;
-  wrap.scrollIntoView({ behavior: 'auto', block: 'start' });
+  placeForm();
   fields.querySelector('input,select,textarea')?.focus({ preventScroll: true });
+}
+
+// The one request form lives in whichever page (NIN & BVN or CAC) is open.
+function placeForm() {
+  const wrap = $('idServiceFormWrap');
+  const page = document.querySelector('#cacPage.active, #idservicesPage.active');
+  if (!wrap || !page) return;
+  if (wrap.parentElement !== page) page.append(wrap);
+  page.classList.add('id-form-open'); // the form takes over the page instead of opening far below the list
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+const originalCloseForm = window.closeIdServiceForm;
+window.closeIdServiceForm = () => {
+  document.querySelectorAll('.page.id-form-open').forEach(page => page.classList.remove('id-form-open'));
+  return originalCloseForm?.();
+};
+
+// Full-screen "working" notice shown from payment until the answer arrives, so the customer is never left on a blank step.
+let progressTimer = null;
+function showProgress(title, steps) {
+  const box = $('idServiceProgress');
+  if (!box) return;
+  $('idServiceProgressTitle').textContent = title;
+  let index = 0;
+  $('idServiceProgressText').textContent = steps[0];
+  clearInterval(progressTimer);
+  progressTimer = setInterval(() => { if (index < steps.length - 1) { index += 1; $('idServiceProgressText').textContent = steps[index]; } }, 7000);
+  box.classList.add('show');
+}
+function hideProgress() { clearInterval(progressTimer); progressTimer = null; $('idServiceProgress')?.classList.remove('show'); }
+
+function showRequests(cac) {
+  window.closeModal?.();
+  const target = cac ? 'cac' : 'idservices';
+  if (!$(`${target}Page`)?.classList.contains('active')) window.go?.(target);
+  setTimeout(() => $(cac ? 'cacRequestsLabel' : 'identityRequestsLabel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+}
+function addRequestsButton(cac) {
+  const node = make('button', 'primary', 'View my requests'); node.type = 'button';
+  node.addEventListener('click', () => showRequests(cac));
+  $('modalActions')?.append(node);
 }
 window.openUnitySubVerification = openService;
 
@@ -144,6 +185,7 @@ const originalShowForm = window.showIdServiceForm;
 window.showIdServiceForm = type => {
   const form = $('idServiceDynamicForm');
   if (form) delete form.dataset.verify;
+  placeForm();
   if ($('idServiceFormNote')) $('idServiceFormNote').textContent = FORM_NOTE_DEFAULT;
   const feeLabel = document.querySelector('#idServiceFormWrap .idservice-fee-box small'); if (feeLabel) feeLabel.textContent = 'ESTIMATED SERVICE FEE';
   return originalShowForm?.(type);
@@ -215,21 +257,31 @@ async function review(event) {
     window.unitySubPaymentConfirmation = async pin => {
       if (submitting) return;
       submitting = true;
-      window.showToast?.(service.mode === 'instant' ? 'Getting your slip… this can take up to a minute.' : 'Submitting your request…');
+      const cacSide = service.category === 'CAC';
+      showProgress(registration ? 'Submitting your application' : service.mode === 'instant' ? 'Getting your official slip' : 'Sending your request',
+        registration ? ['Payment confirmed. Uploading your form and documents…', 'Still uploading. Large photos can take a little longer…']
+          : service.mode === 'instant' ? ['Payment confirmed. Contacting the registry…', 'Record lookup in progress…', 'Preparing your official slip…', 'Almost done. This can take up to a minute…']
+            : ['Payment confirmed. Sending your request…', 'Waiting for confirmation…']);
       try {
         const result = await window.unitySubApi(path, { ...order, pin });
+        hideProgress();
         if (registration) {
-          window.showModal('Application submitted', `Your ${service.label} application was received.\nFollow its status under My Requests.\nReference: ${result.reference}`);
+          window.showModal('Application submitted', `Your ${service.label} application was received.\nFollow its status under My CAC Requests.\nReference: ${result.reference}`);
+          window.closeIdServiceForm?.();
+          addRequestsButton(true);
+        } else if (result.status === 'success' && result.hasSlip) {
+          window.showModal('Your slip is ready', `${service.label}\nTap Download slip to save the official slip. It also stays under My Requests so you can download it again without paying.\nReference: ${result.reference}`);
+          addSlipButton(result.reference);
           window.closeIdServiceForm?.();
         } else {
           window.showModal(RESULT_TITLE[result.status] || 'Request submitted', `${result.message}\nReference: ${result.reference}`);
-          if (result.status === 'success' && result.hasSlip) addSlipButton(result.reference);
-          if (result.status !== 'failed') window.closeIdServiceForm?.();
+          if (result.status !== 'failed') { window.closeIdServiceForm?.(); addRequestsButton(cacSide); }
         }
         await window.refreshUnitySubWallet?.();
       } catch (error) {
+        hideProgress();
         window.showModal('Request not confirmed', `${error.message}\nReference: ${order.reference}`);
-      } finally { submitting = false; void loadRequests(); }
+      } finally { hideProgress(); submitting = false; void loadRequests(); }
     };
     const subtitle = document.querySelector('#unityPinSheet .pin-subtitle');
     if (subtitle) subtitle.textContent = 'Enter your UNITYSUB payment PIN to authorise this request.';
@@ -239,9 +291,9 @@ async function review(event) {
 }
 
 function addSlipButton(reference) {
-  const view = make('button', 'primary', 'View official slip'); view.type = 'button';
-  view.addEventListener('click', () => window.showUnitySubSlip(reference));
-  $('modalActions')?.append(view);
+  const node = make('button', 'primary', 'Download slip'); node.type = 'button';
+  node.addEventListener('click', () => void window.showUnitySubSlip(reference, node));
+  $('modalActions')?.append(node);
 }
 
 // ---------- my requests ----------
@@ -262,23 +314,33 @@ async function openRequest(item) {
   if (current.status === 'success' && current.hasSlip) addSlipButton(item.reference);
 }
 
-async function loadRequests() {
-  const holder = $('identityRequests');
-  if (!holder || !window.unitySubUser || !window.unitySubApi) return;
-  let items;
-  try { ({ items } = await window.unitySubApi('/api/identity-requests', {})); } catch { return; }
-  if (!items?.length) { const note = make('div', 'idservice-price-note'); note.append(make('span', '', 'Your slips, retrievals and CAC applications will appear here.')); holder.replaceChildren(note); return; }
-  const list = make('div', 'idservice-grid'); list.style.gridTemplateColumns = '1fr';
+const isCacItem = item => item.kind === 'cac' || String(item.service || '').startsWith('cac');
+
+function renderRequests(holder, items, emptyText) {
+  if (!holder) return;
+  if (!items.length) { const note = make('div', 'idservice-price-note'); note.append(make('span', '', emptyText)); holder.replaceChildren(note); return; }
+  const list = make('div', 'idservice-grid');
   for (const item of items) {
-    const row = make('button', 'idservice-card'); row.type = 'button'; row.style.minHeight = '64px';
+    const row = make('button', 'idservice-card'); row.type = 'button';
     const text = make('span');
     const date = item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' }) : '';
+    const ready = item.kind !== 'cac' && item.status === 'success' && item.hasSlip;
     text.append(make('b', '', `${item.label}${item.summary ? ` · ${item.summary}` : ''}`), make('small', '', [STATUS_TEXT[item.status] || item.status, money(item.amountMinor), date].filter(Boolean).join(' · ')));
-    row.append(make('span', `idservice-icon${item.kind === 'cac' ? ' gold' : ''}`, item.kind === 'cac' ? 'CAC' : item.label.slice(0, 3).toUpperCase()), text, make('i', '', '›'));
+    row.append(make('span', `idservice-icon${item.kind === 'cac' ? ' gold' : ''}`, item.kind === 'cac' ? 'CAC' : item.label.slice(0, 3).toUpperCase()), text, ready ? make('span', 'idservice-pill', 'Download') : make('i', '', '›'));
+    if (ready) row.setAttribute('aria-label', `Download slip for ${item.label} ${item.summary || ''}`.trim());
     row.addEventListener('click', () => void openRequest(item));
     list.append(row);
   }
   holder.replaceChildren(list);
+}
+
+async function loadRequests() {
+  if (!window.unitySubUser || !window.unitySubApi) return;
+  let items;
+  try { ({ items } = await window.unitySubApi('/api/identity-requests', {})); } catch { return; }
+  items = items || [];
+  renderRequests($('identityRequests'), items.filter(item => !isCacItem(item)), 'Your slips and retrievals will appear here.');
+  renderRequests($('cacRequests'), items.filter(isCacItem), 'Your CAC applications and document requests will appear here.');
 }
 
 function base64Blob(base64, type) {
@@ -288,38 +350,44 @@ function base64Blob(base64, type) {
   return new Blob([array], { type });
 }
 
-// Shows what IDFixer returned: the official PDF slip when provided, otherwise the returned record and photo. Nothing is redrawn by the app.
-window.showUnitySubSlip = async reference => {
+// Saves the official PDF slip exactly as IDFixer returned it. Nothing is redrawn or previewed by the app.
+// When the partner sent no slip file, the returned record is shown instead because there is nothing to download.
+let downloading = false;
+window.showUnitySubSlip = async (reference, trigger) => {
+  if (downloading) return;
+  downloading = true;
+  const original = trigger?.textContent;
+  if (trigger) { trigger.disabled = true; trigger.textContent = 'Preparing download…'; } else window.showToast?.('Preparing your slip…');
   let slip;
   try { slip = await window.unitySubApi('/api/verification-slip', { reference }); }
   catch (error) { window.showModal('Slip unavailable', error.message || 'This slip could not be loaded.'); return; }
-  const shell = make('div', 'receipt-shell'); shell.id = 'zumaReceiptPrint';
-  shell.append(make('strong', '', `${slip.label} · ${slip.idMasked}`));
-  const actions = make('div', 'receipt-actions');
-  const button = (text, className, action) => { const node = make('button', className, text); node.type = 'button'; node.addEventListener('click', action); actions.append(node); };
+  finally { downloading = false; if (trigger) { trigger.disabled = false; trigger.textContent = original; } }
   if (slip.slipPdf) {
     const url = URL.createObjectURL(base64Blob(slip.slipPdf, 'application/pdf'));
-    const frame = make('iframe'); Object.assign(frame, { src: url, title: `${slip.label} official slip` });
-    frame.style.cssText = 'width:100%;height:60vh;border:0;border-radius:12px;margin-top:10px;background:#fff';
-    shell.append(frame);
-    button('Download slip', 'receipt-print', () => { const a = make('a'); a.href = url; a.download = `${slip.label.replace(/\s+/g, '-')}-${reference}.pdf`; a.click(); });
-    button('Print slip', 'receipt-share', () => { try { frame.contentWindow?.print(); } catch { window.open(url, '_blank'); } });
-  } else {
-    if (slip.photo) { const img = make('img'); Object.assign(img, { src: slip.photo, alt: 'Photo on record' }); img.style.cssText = 'width:120px;height:150px;object-fit:cover;border-radius:10px;display:block;margin:12px auto'; shell.append(img); }
-    const lines = make('div', 'receipt-lines');
-    for (const item of slip.fields || []) { const line = make('div', 'receipt-line'); line.append(make('span', '', item.label), make('b', '', item.value)); lines.append(line); }
-    shell.append(lines, make('div', 'receipt-foot', slip.message || 'Our partner returned these details without a slip file.'));
-    button('Print', 'receipt-print', () => window.printZumaReceipt?.());
+    const link = make('a'); link.href = url; link.download = `${slip.label.replace(/\s+/g, '-')}-${reference}.pdf`; link.style.display = 'none';
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    window.showToast?.('Slip downloaded. Check your Downloads.');
+    return;
   }
-  button('Close', 'receipt-close', () => window.closeZumaHistoryReceipt?.());
-  $('modalTitle').textContent = 'Official slip';
+  const shell = make('div', 'receipt-shell'); shell.id = 'zumaReceiptPrint';
+  shell.append(make('strong', '', `${slip.label} · ${slip.idMasked}`));
+  if (slip.photo) { const img = make('img'); Object.assign(img, { src: slip.photo, alt: 'Photo on record' }); img.style.cssText = 'width:120px;height:150px;object-fit:cover;border-radius:10px;display:block;margin:12px auto'; shell.append(img); }
+  const lines = make('div', 'receipt-lines');
+  for (const item of slip.fields || []) { const line = make('div', 'receipt-line'); line.append(make('span', '', item.label), make('b', '', item.value)); lines.append(line); }
+  shell.append(lines, make('div', 'receipt-foot', slip.message || 'Our partner returned these details without a slip file.'));
+  const actions = make('div', 'receipt-actions');
+  const close = make('button', 'receipt-close', 'Close'); close.type = 'button'; close.addEventListener('click', () => window.closeZumaHistoryReceipt?.()); actions.append(close);
+  $('modalTitle').textContent = 'Record details';
   $('modalText').replaceChildren(shell, actions);
   $('modalActions')?.replaceChildren();
   if ($('modalOkBtn')) $('modalOkBtn').style.display = 'none';
   $('modalBackdrop')?.classList.add('show', 'receipt-open');
 };
 
-const idPage = $('idservicesPage');
-if (idPage) new MutationObserver(() => { if (idPage.classList.contains('active')) { void loadServices(true); void loadRequests(); } }).observe(idPage, { attributes: true, attributeFilter: ['class'] });
+for (const page of [$('idservicesPage'), $('cacPage')]) {
+  let wasActive = Boolean(page?.classList.contains('active'));
+  if (page) new MutationObserver(() => { const active = page.classList.contains('active'); if (active && !wasActive) { window.closeIdServiceForm?.(); void loadServices(true); void loadRequests(); } wasActive = active; }).observe(page, { attributes: true, attributeFilter: ['class'] });
+}
 renderCatalog();
 void loadServices();

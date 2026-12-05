@@ -1665,7 +1665,7 @@ body.dark-mode .app.send-active .bottomnav .qr-navitem .navicon{border-color:#0d
 <span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><circle cx="8.5" cy="11" r="2"></circle><path d="M5.5 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3"></path><path d="M14.5 10h4"></path><path d="M14.5 14h3"></path></svg></span>
 <span><strong>NIN/BVN</strong><small>Official slips</small></span>
 </button>
-<button class="quick uh-bill-card" onclick="go('idservices');setTimeout(function(){var el=document.getElementById('idservicesCacSection');if(el)el.scrollIntoView({block:'start'});},80)" type="button">
+<button class="quick uh-bill-card" onclick="go('cac')" type="button">
 <span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6.5L12 3l8 3.5V21"></path><path d="M3 21h18"></path><path d="M9 21v-4h6v4"></path><path d="M8.5 9.5h1.5M14 9.5h1.5M8.5 13h1.5M14 13h1.5"></path></svg></span>
 <span><strong>CAC Services</strong><small>Register a business</small></span>
 </button>
@@ -1822,8 +1822,8 @@ body.dark-mode .app.send-active .bottomnav .qr-navitem .navicon{border-color:#0d
 </div>
 <div class="section-title">Identity &amp; ID Services</div>
 <div class="quickgrid">
-<button class="quick" onclick="go('idservices')"><span class="quick-icon">ID</span><span><strong>ID Services</strong><small>BVN, NIN, onboarding &amp; corrections</small></span></button>
-<button class="quick" onclick="go('idservices')"><span class="quick-icon">✓</span><span><strong>Verification &amp; Updates</strong><small>Open all identity service options</small></span></button>
+<button class="quick" onclick="go('idservices')"><span class="quick-icon">ID</span><span><strong>NIN &amp; BVN</strong><small>Official slips &amp; retrievals</small></span></button>
+<button class="quick" onclick="go('cac')"><span class="quick-icon">CAC</span><span><strong>CAC Services</strong><small>Register or retrieve documents</small></span></button>
 </div>
 <div class="section-title">Other Services</div>
 <div class="quickgrid">
@@ -2307,14 +2307,12 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 </section>
 <section class="page" id="idservicesPage">
 
-<div class="greeting"><div><div class="hello">ID Services</div><div class="sub">Identity verification, onboarding and correction requests</div></div><span class="idservice-mark">ID</span></div>
-<div class="idservice-hero"><div class="idservice-hero-icon">✓</div><div><b>Identity services centre</b><p>Get official NIN and BVN slips, retrieve CAC documents and register a business, all paid from your UNITYSUB wallet. If a lookup finds no record, your wallet is refunded automatically.</p></div></div>
-<div class="idservice-section-label">NIN &amp; BVN</div>
+<div class="greeting"><div><div class="hello">NIN &amp; BVN</div><div class="sub">Official slips and retrievals</div></div><span class="idservice-mark">ID</span></div>
+<div class="idservice-hero"><div class="idservice-hero-icon">✓</div><div><b>Official slips in about a minute</b><p>Pay from your UNITYSUB wallet and download the official slip. If no record is found, your wallet is refunded automatically.</p></div></div>
+<div class="idservice-section-label">CHOOSE A SERVICE</div>
 <div class="idservice-grid" data-identity-category="NIN &amp; BVN"></div>
-<div class="idservice-section-label" id="idservicesCacSection">CAC</div>
-<div class="idservice-grid" data-identity-category="CAC"></div>
-<div class="idservice-section-label">MY REQUESTS</div>
-<div id="identityRequests"><div class="idservice-price-note"><span>Your slips, retrievals and CAC applications will appear here.</span></div></div>
+<div class="idservice-section-label" id="identityRequestsLabel">MY REQUESTS</div>
+<div id="identityRequests"><div class="idservice-price-note"><span>Your slips and retrievals will appear here.</span></div></div>
 <div class="idservice-section-label">USER ONBOARDING</div>
 <div class="idservice-grid">
 <button class="idservice-card" onclick="showIdServiceForm('bvn-create')" type="button"><span class="idservice-icon">＋</span><span><b>BVN User Create</b><small>Customer BVN onboarding request</small></span><i>›</i></button>
@@ -2325,12 +2323,6 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 <button class="idservice-card" onclick="showIdServiceForm('bvn-modify')" type="button"><span class="idservice-icon">BVN</span><span><b>BVN Modifications</b><small>Request an authorised BVN data correction</small></span><i>›</i></button>
 <button class="idservice-card" onclick="showIdServiceForm('nin-modify')" type="button"><span class="idservice-icon gold">NIN</span><span><b>NIN Modifications</b><small>Request an authorised NIN data correction</small></span><i>›</i></button>
 </div>
-<div class="idservice-section-label">CAC POST-INCORPORATION</div>
-<div class="idservice-grid">
-<button class="idservice-card" onclick="showIdServiceForm('cac-post')" type="button"><span class="idservice-icon gold">CAC</span><span><b>Post-Incorporation Services</b><small>Changes, updates and other CAC filing requests</small></span><i>›</i></button>
-</div>
-<div class="idservice-price-note"><b>CAC processing requests</b><span>Submit your details to UnitySub. Our authorised team will review the request, contact you for required documents and provide the confirmed CAC/government fees before processing.</span></div>
-<div class="idservice-price-note"><b>Service fee preview</b><span>Every request displays its estimated fee before you submit. Final provider charges must be confirmed before launch.</span></div>
 <div class="idservice-form-wrap" hidden="" id="idServiceFormWrap">
 <div class="idservice-form-head"><button aria-label="Back" onclick="closeIdServiceForm()" type="button">‹</button><div><b id="idServiceFormTitle">Service request</b><small id="idServiceFormSub">Complete the form below</small></div></div>
 <form autocomplete="off" id="idServiceDynamicForm" onsubmit="submitIdServicePreview(event)">
@@ -2341,6 +2333,20 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 <p class="idservice-form-note" id="idServiceFormNote">Preview only: do not enter real BVN/NIN details. No payment or provider request will be made until a secure backend and approved provider are connected.</p>
 </form>
 </div>
+</section>
+<section class="page" id="cacPage">
+
+<div class="greeting"><div><div class="hello">CAC Services</div><div class="sub">Register a business or retrieve CAC documents</div></div><span class="idservice-mark">CAC</span></div>
+<div class="idservice-hero"><div class="idservice-hero-icon">▣</div><div><b>Business registration made simple</b><p>Fill one form, upload your documents and pay from your UNITYSUB wallet. Our team files it with CAC and keeps you updated here.</p></div></div>
+<div class="idservice-section-label">CHOOSE A SERVICE</div>
+<div class="idservice-grid" data-identity-category="CAC"></div>
+<div class="idservice-section-label" id="cacRequestsLabel">MY CAC REQUESTS</div>
+<div id="cacRequests"><div class="idservice-price-note"><span>Your CAC applications and document requests will appear here.</span></div></div>
+<div class="idservice-section-label">POST-INCORPORATION</div>
+<div class="idservice-grid">
+<button class="idservice-card" onclick="showIdServiceForm('cac-post')" type="button"><span class="idservice-icon gold">CAC</span><span><b>Post-Incorporation Services</b><small>Changes, updates and other CAC filing requests</small></span><i>›</i></button>
+</div>
+<div class="idservice-price-note"><b>How post-incorporation requests work</b><span>Submit your details to UnitySub. Our authorised team will review the request, contact you for required documents and provide the confirmed CAC/government fees before processing.</span></div>
 </section>
 </main>
 <section aria-live="polite" class="settings-subpage" id="settingsSubpage"></section>
@@ -7534,6 +7540,67 @@ body.dark-mode .profile-photo-actions .remove-photo{background:#1d3b32;color:#e6
 #fullTransactionHistory .transaction>div{flex:1;min-width:0}
 #fullTransactionHistory .transaction p{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}
 </style>
-<script type="module" src="/unitysub-payments.js?v=wallet-flow-11"></script>
-<script type="module" src="/unitysub-verification.js?v=verify-3"></script>
+<script type="module" src="/unitysub-payments.js?v=wallet-flow-12"></script>
+<style id="unitysub-idpages-v2">
+#idservicesPage .idservice-grid,#cacPage .idservice-grid{grid-template-columns:1fr;gap:10px;margin-bottom:6px}
+#idservicesPage .idservice-card,#cacPage .idservice-card{min-height:70px;padding:14px;border-radius:16px;gap:13px;cursor:pointer;width:100%}
+#idservicesPage .idservice-card b,#cacPage .idservice-card b{font-size:14px;line-height:1.3}
+#idservicesPage .idservice-card small,#cacPage .idservice-card small{font-size:12px;line-height:1.4;color:#6f7f79;margin-top:3px}
+#idservicesPage .idservice-icon,#cacPage .idservice-icon{width:44px;height:44px;flex:0 0 44px;border-radius:14px;font-size:11px;letter-spacing:.4px}
+.idservice-price{flex:0 0 auto;font-size:14px;font-weight:800;color:#174943;white-space:nowrap}
+.idservice-pill{flex:0 0 auto;font-size:12px;font-weight:800;color:#fff;background:#174943;border-radius:999px;padding:8px 12px;white-space:nowrap}
+#idservicesPage .idservice-section-label,#cacPage .idservice-section-label{font-size:11px;margin:26px 2px 10px}
+#idservicesPage .idservice-hero,#cacPage .idservice-hero{padding:18px;border-radius:20px;margin:4px 0 6px;gap:14px}
+#idservicesPage .idservice-hero-icon,#cacPage .idservice-hero-icon{width:44px;height:44px;flex-basis:44px;border-radius:14px}
+#idservicesPage .idservice-hero b,#cacPage .idservice-hero b{font-size:16px}
+#idservicesPage .idservice-hero p,#cacPage .idservice-hero p{font-size:12.5px;line-height:1.55}
+.idservice-price-note{margin:10px 0}.idservice-price-note b{font-size:13px}.idservice-price-note span{font-size:12px}
+.idservice-form-wrap{padding:18px 16px;border-radius:20px;scroll-margin-top:12px}
+.page.id-form-open>*:not(#idServiceFormWrap){display:none!important}
+.page.id-form-open>#idServiceFormWrap{margin-top:4px}
+.idservice-form-head b{font-size:16px}.idservice-form-head small{font-size:12px}
+.idservice-form-wrap .idservice-fields-grid{grid-template-columns:1fr}
+.idservice-form-wrap .idservice-field.full{grid-column:auto}
+.idservice-form-wrap .idservice-field{margin-bottom:14px}
+.idservice-form-wrap .idservice-field span{font-size:12px}
+.idservice-form-wrap .idservice-field input,.idservice-form-wrap .idservice-field select,.idservice-form-wrap .idservice-field textarea{font-size:16px;padding:13px 12px;border-radius:12px}
+.idservice-form-wrap .idservice-fee-box{padding:15px;border-radius:14px}
+.idservice-form-wrap .idservice-fee-box small{font-size:10px}.idservice-form-wrap .idservice-fee-box b{font-size:22px}.idservice-form-wrap .idservice-fee-box>span{font-size:11px;max-width:150px}
+.idservice-form-wrap .idservice-consent label{font-size:12px}
+.idservice-form-wrap .idservice-form-note{font-size:11.5px;line-height:1.55}
+body.dark-mode .idservice-price{color:#e5d47a}body.dark-mode .idservice-pill{background:#e5d47a;color:#10221d}
+body.dark-mode #idservicesPage .idservice-card small,body.dark-mode #cacPage .idservice-card small{color:#a1b5ac}
+.us-has-back{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px}
+.us-has-back>.us-page-back+*{flex:1 1 auto;min-width:0}
+.us-page-back{width:40px;height:40px;flex:0 0 40px;border:1px solid #dfe8e3;background:#fff;border-radius:50%;color:#174943;font-size:26px;line-height:1;display:grid;place-items:center;padding:0 2px 4px 0;cursor:pointer}
+#sendPage .us-has-back{text-align:left}
+body.dark-mode .us-page-back{background:#142c26;border-color:#29443b;color:#e5d47a}
+.idservice-progress{position:fixed;inset:0;z-index:2147483000;background:rgba(9,28,24,.72);display:none;align-items:center;justify-content:center;padding:24px}
+.idservice-progress.show{display:flex}
+.idservice-progress-card{width:100%;max-width:340px;background:#fff;border-radius:24px;padding:30px 24px;text-align:center;color:#183b34;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.idservice-spinner{width:54px;height:54px;border-radius:50%;border:5px solid #e3ece8;border-top-color:#174943;margin:0 auto 18px;animation:idspin .9s linear infinite}
+.idservice-progress-card b{display:block;font-size:18px}
+.idservice-progress-card p{font-size:13px;line-height:1.55;color:#5c6f68;margin:8px 0 0}
+.idservice-progress-card small{display:block;font-size:11.5px;color:#8a9892;margin-top:14px}
+body.dark-mode .idservice-progress-card{background:#142b25;color:#edf5f1}body.dark-mode .idservice-progress-card p{color:#b9cbc3}
+@keyframes idspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.idservice-spinner{animation-duration:2.4s}}
+</style>
+<div class="idservice-progress" id="idServiceProgress" role="alertdialog" aria-modal="true" aria-live="assertive" aria-labelledby="idServiceProgressTitle"><div class="idservice-progress-card"><div class="idservice-spinner" aria-hidden="true"></div><b id="idServiceProgressTitle">Processing…</b><p id="idServiceProgressText"></p><small>Please keep this page open.</small></div></div>
+<script id="unitysub-page-back-v1">
+(function(){
+ document.querySelectorAll('.page').forEach(function(page){
+  if(page.id==='homePage'||page.querySelector('.us-page-back'))return;
+  var head=page.querySelector('.greeting,.up-header,.settings-heading');
+  if(!head)return;
+  var back=document.createElement('button');
+  back.type='button';back.className='us-page-back';back.setAttribute('aria-label','Back');back.textContent='\u2039';
+  back.addEventListener('click',function(){if(typeof window.goBackPage==='function')window.goBackPage();else window.go('home');});
+  head.classList.add('us-has-back');head.prepend(back);
+ });
+ var originalGo=window.go;
+ if(typeof originalGo==='function')window.go=function(page){var result=originalGo.apply(this,arguments);if(page==='cac'){document.querySelectorAll('.navitem').forEach(function(n){n.classList.toggle('active',n.dataset.page==='home');});}return result;};
+})();
+</script>
+<script type="module" src="/unitysub-verification.js?v=verify-5"></script>
 <script type="module" src="/unitysub-firebase.js?v=wallet-flow-4" onerror="window.__unitySubFirebaseLoadError='Firebase script failed to load from this server. Refresh the page and try again.'"></script>

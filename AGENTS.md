@@ -51,3 +51,4 @@ use the editor.
 - Identity prices live in `verificationServices/{id}`: `apiCostMinor` is synced from IDFixer's `/services` price list (admin-entered for CAC registration), `appPriceMinor` and `active` are set by the admin.
 - Requests are stored in `users/{uid}/verifications/{reference}` with the slip PDF split into `parts/pdf{n}` and details in `parts/content`, because Firestore documents are capped at 1 MiB; the list record stays light and re-printing never charges again.
 - CAC registration is not sent to IDFixer: the form, fee and three photos are saved together in `users/{uid}/cacApplications/{reference}` (+ `documents/{key}`) for the admin to review, per the owner's choice; photos are compressed in the browser to fit Firestore since the project has no file storage.
+- NIN/BVN (`idservicesPage`) and CAC (`cacPage`) share one form moved by `placeForm`; slips are download-only; `unitysub-page-back-v1` injects back buttons so new pages get one.
