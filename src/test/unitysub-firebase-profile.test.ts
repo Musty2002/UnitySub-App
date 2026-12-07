@@ -112,6 +112,8 @@ describe("Firebase profile records", () => {
     expect(html).toContain("go('cards')");
     expect(html).toContain('id="unityVirtualCard"');
     expect(html).toContain('id="unityPhysicalCard"');
+    expect(html).toContain('/assets/aistudio/WhatsApp_Image_2026-11-22_at_1.19.30_PM_5bc76058.jpeg');
+    expect(html).toContain('id="unityCardFreezeLabel"');
     expect(html).not.toContain('id="referralPage"');
     expect(html).not.toContain("Refer & Earn");
   });

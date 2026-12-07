@@ -2127,16 +2127,16 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 </div>
 </section>
 <section class="page" id="cardsPage">
-<div class="greeting"><div><div class="hello">Cards</div><div class="sub">Virtual &amp; physical StroWallet Naira cards</div></div><button aria-label="Home" class="iconbtn" onclick="go('home')">⌂</button></div>
+<div class="greeting"><div><div class="hello">Cards</div><div class="sub">Virtual &amp; physical Naira debit cards</div></div><button aria-label="Home" class="iconbtn" onclick="go('home')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></button></div>
 
 <div class="unity-card-switch" role="tablist" aria-label="Choose card type">
   <button class="unity-card-tab active" id="virtualCardTab" type="button" role="tab" aria-selected="true" onclick="selectUnityCard('virtual')">
-    <span class="unity-tab-icon" aria-hidden="true">💳</span>
-    <span><b>Virtual Card</b><small>Instant NGN card</small></span>
+    <span class="unity-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h5"/></svg></span>
+    <span><b>Virtual Card</b><small>Instant NGN web card</small></span>
   </button>
   <button class="unity-card-tab" id="physicalCardTab" type="button" role="tab" aria-selected="false" onclick="selectUnityCard('physical')">
-    <span class="unity-tab-icon" aria-hidden="true">▣</span>
-    <span><b>Physical Card</b><small>Verve / AfriGo ATM</small></span>
+    <span class="unity-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><rect x="6" y="9.5" width="4" height="3" rx=".7"/><path d="M14 15h4"/></svg></span>
+    <span><b>Physical Card</b><small>Verve &amp; AfriGo ATM</small></span>
   </button>
 </div>
 
@@ -2146,12 +2146,15 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
   <div class="unity-payment-card unity-virtual-card" id="unityVirtualCard" role="button" tabindex="0" aria-label="UNITYSUB virtual card front side" onclick="flipUnityCard(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipUnityCard(this);}">
     <div class="unity-card-front-face">
       <div class="unity-card-top">
-        <div class="unity-card-brand"><span class="unity-brand-symbol">U</span><span>UNITYSUB</span></div>
-        <span class="unity-card-kind" id="unityVirtualCardKind">VIRTUAL</span>
+        <div class="unity-card-brand">
+          <span class="unity-logo-crest"><img src="/assets/aistudio/WhatsApp_Image_2026-11-22_at_1.19.30_PM_5bc76058.jpeg" alt="UNITYSUB" referrerpolicy="no-referrer"/></span>
+          <span>UNITYSUB</span>
+        </div>
+        <span class="unity-card-kind" id="unityVirtualCardKind">VIRTUAL · NGN</span>
       </div>
       <div class="unity-card-mid">
         <span class="unity-card-chip" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="unity-contactless" aria-hidden="true">)))</span>
+        <span class="unity-contactless-svg" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 15.5a5 5 0 0 0 0-7"/><path d="M10 18a8.5 8.5 0 0 0 0-12"/><path d="M13.5 20.5a12 12 0 0 0 0-17"/></svg></span>
       </div>
       <div class="unity-card-number" id="unityVirtualCardNumber">••••  ••••  ••••  ••••</div>
       <div class="unity-card-bottom">
@@ -2161,13 +2164,13 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
       </div>
     </div>
     <div class="unity-card-back-face">
-      <div class="unity-card-back-brand"><img src="/favicon.png" alt=""/><span>UNITYSUB</span></div>
+      <div class="unity-card-back-brand"><img src="/assets/aistudio/WhatsApp_Image_2026-11-22_at_1.19.30_PM_5bc76058.jpeg" alt="UNITYSUB" referrerpolicy="no-referrer"/><span>UNITYSUB</span></div>
       <div class="unity-card-terms"><b>STROWALLET NGN CARD</b> · Tap Card Details to view your secure card number &amp; CVV.</div>
       <div class="unity-card-magstripe"></div>
       <div class="unity-card-signature-label">AUTHORISED SIGNATURE &amp; SECURITY CODE</div>
       <div class="unity-card-signature-row"><div class="unity-card-signature">UNITYSUB SECURE VIRTUAL CARD</div><div class="unity-card-demo-cvv">•••</div></div>
       <div class="unity-card-legal">Issued in NGN via StroWallet. Manage PIN, freeze status and history directly from this screen.</div>
-      <div class="unity-card-lost">Lost or compromised? Freeze your card immediately using the Freeze Card control below.</div>
+      <div class="unity-card-lost">Lost or compromised? Freeze your card immediately using the Freeze control below.</div>
       <div class="unity-card-back-note">UNITYSUB · STROWALLET</div>
     </div>
   </div>
@@ -2175,13 +2178,20 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
   <div class="unity-payment-card unity-physical-card" id="unityPhysicalCard" hidden role="button" tabindex="0" aria-label="UNITYSUB physical card front side" onclick="flipUnityCard(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipUnityCard(this);}">
     <div class="unity-card-front-face">
       <div class="unity-physical-shine" aria-hidden="true"></div>
+      <div class="unity-card-ornament" aria-hidden="true">
+        <span class="unity-card-ornament-ring"></span>
+        <img src="/assets/aistudio/WhatsApp_Image_2026-11-22_at_1.19.30_PM_5bc76058.jpeg" alt="" referrerpolicy="no-referrer"/>
+      </div>
       <div class="unity-card-top">
-        <div class="unity-card-brand"><span class="unity-brand-symbol">U</span><span>UNITYSUB</span></div>
-        <span class="unity-card-kind" id="unityPhysicalCardKind">PHYSICAL</span>
+        <div class="unity-card-brand">
+          <span class="unity-logo-crest"><img src="/assets/aistudio/WhatsApp_Image_2026-11-22_at_1.19.30_PM_5bc76058.jpeg" alt="UNITYSUB" referrerpolicy="no-referrer"/></span>
+          <span>UNITYSUB</span>
+        </div>
+        <span class="unity-card-kind" id="unityPhysicalCardKind">PHYSICAL · NGN</span>
       </div>
       <div class="unity-card-mid">
         <span class="unity-card-chip" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="unity-contactless" aria-hidden="true">)))</span>
+        <span class="unity-contactless-svg" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 15.5a5 5 0 0 0 0-7"/><path d="M10 18a8.5 8.5 0 0 0 0-12"/><path d="M13.5 20.5a12 12 0 0 0 0-17"/></svg></span>
       </div>
       <div class="unity-card-number" id="unityPhysicalCardNumber">••••  ••••  ••••  ••••</div>
       <div class="unity-card-bottom">
@@ -2191,7 +2201,7 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
       </div>
     </div>
     <div class="unity-card-back-face">
-      <div class="unity-card-back-brand"><img src="/favicon.png" alt=""/><span>UNITYSUB</span></div>
+      <div class="unity-card-back-brand"><img src="/assets/aistudio/WhatsApp_Image_2026-11-22_at_1.19.30_PM_5bc76058.jpeg" alt="UNITYSUB" referrerpolicy="no-referrer"/><span>UNITYSUB</span></div>
       <div class="unity-card-terms"><b>STROWALLET ATM &amp; POS DEBIT</b> · Works on ATMs, POS terminals &amp; Nigerian web merchants.</div>
       <div class="unity-card-magstripe"></div>
       <div class="unity-card-signature-label">AUTHORISED SIGNATURE &amp; CVV</div>
@@ -2201,7 +2211,10 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
       <div class="unity-card-back-note">UNITYSUB · STROWALLET</div>
     </div>
   </div>
-  <div class="unity-card-caption"><span class="unity-card-caption-dot" aria-hidden="true"></span><span id="unityCardCaption">Instant StroWallet virtual NGN card for online payments.</span></div>
+  <div class="unity-card-caption">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+    <span id="unityCardCaption">Instant StroWallet virtual NGN card for online payments.</span>
+  </div>
 </div>
 
 <div class="unity-card-status-row">
@@ -2214,28 +2227,57 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 </div>
 
 <div class="feature-card unity-card-actions">
-  <h3 id="unityCardActionTitle">Get a Virtual Card</h3>
-  <p id="unityCardActionText">Create an instant Verve or AfriGo virtual Naira card backed by StroWallet.</p>
+  <div class="unity-actions-head">
+    <div>
+      <h3 id="unityCardActionTitle">Get a Virtual Card</h3>
+      <p id="unityCardActionText">Create an instant Verve or AfriGo virtual Naira card backed by StroWallet.</p>
+    </div>
+  </div>
   <div class="unity-card-action-grid" id="unityCardManageGrid" hidden>
-    <button class="secondary" type="button" onclick="viewUnityCardDetails()">Card Details</button>
-    <button class="secondary" type="button" id="unityCardFreezeBtn" onclick="toggleUnityCardFreeze()">Freeze Card</button>
-    <button class="secondary" type="button" onclick="openUnityCardPinModal()">Card PIN</button>
-    <button class="secondary" type="button" onclick="loadUnityCardHistory()">Transactions</button>
+    <button class="unity-ctrl-btn" type="button" onclick="viewUnityCardDetails()">
+      <span class="unity-ctrl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <span>Details</span>
+    </button>
+    <button class="unity-ctrl-btn" type="button" id="unityCardFreezeBtn" onclick="toggleUnityCardFreeze()">
+      <span class="unity-ctrl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg></span>
+      <span id="unityCardFreezeLabel">Freeze</span>
+    </button>
+    <button class="unity-ctrl-btn" type="button" onclick="openUnityCardPinModal()">
+      <span class="unity-ctrl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M9.5 12h5"/></svg></span>
+      <span>Card PIN</span>
+    </button>
+    <button class="unity-ctrl-btn" type="button" onclick="loadUnityCardHistory()">
+      <span class="unity-ctrl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h16v20l-3-2-2.5 2L12 20l-2.5 2L7 20l-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span>History</span>
+    </button>
   </div>
   <button class="unity-request-card" id="unityRequestCardBtn" type="button" onclick="requestUnityCard()">
     <span id="unityRequestCardLabel">Create Virtual Card</span>
-    <span aria-hidden="true">›</span>
+    <span class="unity-req-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
   </button>
 </div>
 
-<div class="feature-card unity-card-actions" id="unityCardHistoryWrap" hidden style="margin-top:12px">
-  <h3 style="margin-bottom:10px">Card Transactions</h3>
+<div class="feature-card unity-card-actions" id="unityCardHistoryWrap" hidden>
+  <div class="unity-history-head">
+    <h3>Card Activity</h3>
+    <span>NGN Ledger</span>
+  </div>
   <div class="transaction-list" id="unityCardHistoryList"><div class="empty">No card transactions yet.</div></div>
 </div>
 
-<div class="feature-card unity-card-security" style="margin-top:12px">
-  <h3 style="font-size:15px;margin-bottom:6px">Powered by StroWallet Cards</h3>
-  <p style="font-size:11px;line-height:1.55;color:var(--muted);margin:0">Issue both Virtual and Physical Naira cards (Verve &amp; AfriGo), freeze or unfreeze instantly, manage your card PIN, and track card spend securely.</p>
+<div class="feature-card unity-card-security">
+  <div class="unity-sec-row">
+    <span class="unity-sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+    <div><strong>Protected by StroWallet</strong><small>Card PAN and CVV reveal links open directly over encrypted StroWallet sessions.</small></div>
+  </div>
+  <div class="unity-sec-row">
+    <span class="unity-sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg></span>
+    <div><strong>Verve &amp; AfriGo Naira Support</strong><small>Switch effortlessly between instant virtual cards and ATM/POS physical cards.</small></div>
+  </div>
+  <div class="unity-sec-row">
+    <span class="unity-sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+    <div><strong>Instant Controls Anytime</strong><small>Freeze or unfreeze your card, change PINs, and audit spend in real time.</small></div>
+  </div>
 </div>
 </section>
 <section class="page" id="historyPage">
@@ -7546,6 +7588,398 @@ body.dark-mode .idservice-progress-card{background:#142b25;color:#edf5f1}body.da
  if(typeof originalGo==='function')window.go=function(page){var result=originalGo.apply(this,arguments);if(page==='cac'){document.querySelectorAll('.navitem').forEach(function(n){n.classList.toggle('active',n.dataset.page==='home');});}return result;};
 })();
 </script>
+<style id="unitysub-cards-pro-v2">
+#cardsPage{
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:#f7f5f0;
+  padding-top:10px!important;
+}
+#cardsPage .greeting{
+  margin:0 0 14px!important;
+}
+#cardsPage .greeting .hello{
+  font-size:21px;
+  font-weight:800;
+  color:#0a3b30;
+  letter-spacing:-0.025em;
+}
+#cardsPage .greeting .sub{
+  font-size:12px;
+  color:#5b7068;
+  margin-top:2px;
+}
+#cardsPage .iconbtn{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  background:#ffffff;
+  border:1px solid rgba(15,58,47,0.09);
+  color:#0d3e33;
+  box-shadow:0 3px 10px rgba(10,48,39,0.06);
+}
+#cardsPage .unity-card-switch{
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  gap:6px!important;
+  padding:5px!important;
+  margin:0 0 14px!important;
+  background:#ebe8df!important;
+  border:1px solid rgba(15,58,47,0.07)!important;
+  border-radius:16px!important;
+}
+#cardsPage .unity-card-tab{
+  min-height:52px;
+  padding:9px 11px!important;
+  border-radius:12px!important;
+  gap:9px!important;
+  color:#4e635c!important;
+  transition:background .16s ease,color .16s ease,box-shadow .16s ease;
+}
+#cardsPage .unity-card-tab.active{
+  background:#ffffff!important;
+  border-color:rgba(15,58,47,0.07)!important;
+  color:#0a3b30!important;
+  box-shadow:0 4px 12px rgba(10,45,36,0.08)!important;
+}
+#cardsPage .unity-card-tab b{
+  font-size:12px!important;
+  font-weight:800!important;
+  white-space:nowrap;
+}
+#cardsPage .unity-card-tab small{
+  font-size:10px!important;
+  color:#6c7d77!important;
+  margin-top:2px!important;
+  white-space:nowrap;
+}
+#cardsPage .unity-tab-icon{
+  width:34px!important;
+  height:34px!important;
+  flex:0 0 34px!important;
+  border-radius:10px!important;
+  background:#e8f1eb!important;
+  color:#0b4637!important;
+}
+#cardsPage .unity-card-tab.active .unity-tab-icon{
+  background:linear-gradient(145deg,#fcf3d7,#ead48d)!important;
+  color:#0b3c30!important;
+}
+
+/* UNITYSUB Card Front & Crest Styling */
+#cardsPage .unity-card-stage{
+  padding:2px 0 12px!important;
+}
+#cardsPage .unity-logo-crest{
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+  border-radius:10px;
+  background:#eef6ef;
+  border:1.5px solid rgba(209,170,74,0.65);
+  box-shadow:0 2px 8px rgba(7,35,28,0.14);
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  padding:2px;
+  box-sizing:border-box;
+}
+#cardsPage .unity-logo-crest img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+  border-radius:7px;
+}
+#cardsPage #unityVirtualCard .unity-card-front-face{
+  background:radial-gradient(circle at 90% 10%,rgba(215,174,64,0.14),transparent 36%),linear-gradient(135deg,#fcfbf7 0%,#eef2ec 55%,#e1ebe4 100%)!important;
+  border:1px solid #d2ddd6!important;
+  color:#0c382e!important;
+  box-shadow:0 16px 34px rgba(12,50,41,0.13)!important;
+}
+#cardsPage #unityPhysicalCard .unity-card-front-face{
+  background:radial-gradient(circle at 86% 14%,rgba(218,181,82,0.22),transparent 38%),linear-gradient(132deg,#041915 0%,#092e26 48%,#0f483a 100%)!important;
+  border:1px solid rgba(226,192,101,0.52)!important;
+  color:#f5f7f3!important;
+  box-shadow:0 18px 38px rgba(4,24,20,0.34),inset 0 1px 0 rgba(255,255,255,0.12)!important;
+}
+#cardsPage #unityPhysicalCard .unity-card-ornament{
+  display:grid!important;
+  opacity:0.13!important;
+  right:18px;
+  top:42px;
+}
+#cardsPage #unityPhysicalCard .unity-card-ornament img{
+  filter:none!important;
+  border-radius:14px;
+  background:transparent;
+  opacity:0.9;
+}
+#cardsPage .unity-card-brand{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  font-size:14px!important;
+  font-weight:800!important;
+  letter-spacing:1.8px!important;
+}
+#cardsPage #unityVirtualCard .unity-card-brand{color:#0c382e!important;}
+#cardsPage #unityPhysicalCard .unity-card-brand{color:#f7f6f1!important;}
+#cardsPage .unity-card-kind{
+  border:0!important;
+  background:transparent!important;
+  padding:0!important;
+  border-radius:0!important;
+  font-size:10px!important;
+  font-weight:800!important;
+  letter-spacing:1.4px!important;
+}
+#cardsPage #unityVirtualCard .unity-card-kind{color:#49695f!important;}
+#cardsPage #unityPhysicalCard .unity-card-kind{color:#ebd389!important;}
+#cardsPage .unity-card-chip{
+  width:38px!important;
+  height:28px!important;
+  border-radius:7px!important;
+  background:linear-gradient(135deg,#faebba 0%,#d7ae40 55%,#b88c27 100%)!important;
+  border:1px solid rgba(110,82,22,0.38)!important;
+}
+#cardsPage .unity-contactless-svg{
+  display:grid;
+  place-items:center;
+  opacity:0.82;
+}
+#cardsPage #unityVirtualCard .unity-contactless-svg{color:#1b4f41;}
+#cardsPage #unityPhysicalCard .unity-contactless-svg{color:#edd68c;}
+#cardsPage .unity-card-number{
+  font-family:"Plus Jakarta Sans",ui-monospace,SFMono-Regular,Menlo,monospace!important;
+  font-variant-numeric:tabular-nums!important;
+  font-size:clamp(16px,4.5vw,21px)!important;
+  font-weight:700!important;
+  letter-spacing:2.2px!important;
+}
+#cardsPage #unityVirtualCard .unity-card-number{color:#0b352b!important;text-shadow:none!important;}
+#cardsPage #unityPhysicalCard .unity-card-number{color:#ffffff!important;text-shadow:0 2px 8px rgba(0,0,0,0.35)!important;}
+#cardsPage .unity-card-bottom{
+  padding-top:10px;
+  border-top:1px solid rgba(12,56,46,0.10)!important;
+}
+#cardsPage #unityPhysicalCard .unity-card-bottom{
+  border-top-color:rgba(240,218,144,0.22)!important;
+}
+#cardsPage .unity-card-bottom strong{
+  font-size:10.5px!important;
+  font-variant-numeric:tabular-nums!important;
+  letter-spacing:0.6px!important;
+}
+#cardsPage .unity-card-network{
+  font-size:17px!important;
+  font-weight:800!important;
+}
+#cardsPage #unityVirtualCard .unity-card-network{color:#0f4a3b!important;}
+#cardsPage #unityPhysicalCard .unity-card-network{color:#f2da8d!important;}
+
+/* Caption & Status Row */
+#cardsPage .unity-card-caption{
+  justify-content:center;
+  gap:6px;
+  margin:12px 0 0!important;
+  font-size:11.5px!important;
+  font-weight:600;
+  color:#5b6f68!important;
+}
+#cardsPage .unity-card-status-row{
+  margin:2px 0 12px!important;
+  padding:12px 14px!important;
+  background:#ffffff!important;
+  border:1px solid rgba(15,58,47,0.08)!important;
+  border-radius:16px!important;
+  box-shadow:0 3px 12px rgba(15,58,47,0.04);
+}
+#cardsPage .unity-status-dot{
+  width:4px!important;
+  height:28px!important;
+  border-radius:4px!important;
+  box-shadow:none!important;
+  flex:0 0 4px;
+}
+#cardsPage .unity-card-status-row strong{
+  font-size:11.5px!important;
+  font-weight:800!important;
+  letter-spacing:0.4px!important;
+  color:#0e3d32!important;
+}
+#cardsPage .unity-card-status-row small{
+  font-size:11px!important;
+  color:#667972!important;
+  margin-top:2px!important;
+}
+#cardsPage .unity-preview-tag{
+  background:transparent!important;
+  border-radius:0!important;
+  padding:0!important;
+  font-size:10.5px!important;
+  font-weight:800!important;
+  color:#8f6d1e!important;
+  letter-spacing:0.9px!important;
+}
+
+/* Quick Controls Dock & Primary Action */
+#cardsPage .unity-card-actions{
+  background:#ffffff!important;
+  border:1px solid rgba(15,58,47,0.07)!important;
+  border-radius:18px!important;
+  padding:16px!important;
+  box-shadow:0 4px 14px rgba(15,58,47,0.045);
+}
+#cardsPage .unity-actions-head h3{
+  font-size:15.5px!important;
+  font-weight:800!important;
+  color:#0c3b30!important;
+  margin:0 0 4px!important;
+}
+#cardsPage .unity-actions-head p{
+  font-size:12px!important;
+  line-height:1.5!important;
+  color:#5f726b!important;
+}
+#cardsPage .unity-card-action-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:8px!important;
+  margin-top:14px!important;
+}
+@media(max-width:340px){
+  #cardsPage .unity-card-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+#cardsPage .unity-ctrl-btn{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:68px;
+  padding:10px 6px;
+  border-radius:14px;
+  border:1px solid rgba(15,58,47,0.08);
+  background:#f8f7f3;
+  color:#0e3d32;
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+  transition:transform .15s ease,background .15s ease;
+}
+#cardsPage .unity-ctrl-btn:active{transform:scale(0.97);}
+#cardsPage .unity-ctrl-ico{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  background:#e8f2ec;
+  color:#0c4637;
+  display:grid;
+  place-items:center;
+}
+#cardsPage .unity-ctrl-btn.is-frozen{
+  background:#fdf2f2;
+  border-color:rgba(166,66,66,0.22);
+  color:#8f3232;
+}
+#cardsPage .unity-ctrl-btn.is-frozen .unity-ctrl-ico{
+  background:#fae2e2;
+  color:#8f3232;
+}
+#cardsPage .unity-request-card{
+  min-height:50px!important;
+  margin-top:14px!important;
+  padding:13px 16px!important;
+  border:0!important;
+  border-radius:14px!important;
+  background:linear-gradient(135deg,#0c4a3a 0%,#083429 100%)!important;
+  color:#ffffff!important;
+  font-size:13px!important;
+  font-weight:800!important;
+  box-shadow:0 8px 18px rgba(8,52,41,0.22)!important;
+  transition:transform .15s ease;
+}
+#cardsPage .unity-request-card:active{transform:scale(0.985);}
+#cardsPage .unity-req-arrow{
+  display:grid;
+  place-items:center;
+  color:#f0d479!important;
+}
+
+/* History & Security Info */
+#cardsPage .unity-history-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+#cardsPage .unity-history-head h3{margin:0;font-size:15px;font-weight:800;color:#0c3b30;}
+#cardsPage .unity-history-head span{font-size:11px;font-weight:700;color:#6c7d77;}
+#cardsPage #unityCardHistoryList .tx-amount{font-variant-numeric:tabular-nums;}
+
+#cardsPage .unity-card-security{
+  background:#ffffff!important;
+  border:1px solid rgba(15,58,47,0.07)!important;
+  border-radius:18px!important;
+  padding:4px 16px!important;
+  margin-top:12px;
+}
+#cardsPage .unity-sec-row{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:13px 0;
+  border-bottom:1px solid rgba(15,58,47,0.07);
+}
+#cardsPage .unity-sec-row:last-child{border-bottom:0;}
+#cardsPage .unity-sec-ico{
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+  border-radius:10px;
+  background:linear-gradient(145deg,#fcf5df,#efe0ac);
+  border:1px solid rgba(201,162,63,0.25);
+  color:#0e473a;
+  display:grid;
+  place-items:center;
+}
+#cardsPage .unity-sec-row strong{display:block;font-size:12.5px;font-weight:700;color:#112b24;}
+#cardsPage .unity-sec-row small{display:block;font-size:11px;line-height:1.45;color:#667871;margin-top:2px;}
+
+/* Dark Mode Pairing for Cards Page */
+body.dark-mode #cardsPage{background:#0a1c17!important;}
+body.dark-mode #cardsPage .greeting .hello{color:#f2f7f5;}
+body.dark-mode #cardsPage .greeting .sub,
+body.dark-mode #cardsPage .unity-card-caption,
+body.dark-mode #cardsPage .unity-actions-head p,
+body.dark-mode #cardsPage .unity-sec-row small,
+body.dark-mode #cardsPage .unity-history-head span{color:#9ab2aa!important;}
+body.dark-mode #cardsPage .iconbtn{background:#132c25;border-color:#26453b;color:#f0d479;}
+body.dark-mode #cardsPage .unity-card-switch{background:#112822!important;border-color:#234238!important;}
+body.dark-mode #cardsPage .unity-card-tab{color:#a8beb6!important;}
+body.dark-mode #cardsPage .unity-card-tab.active{background:#193930!important;border-color:#2e5549!important;color:#f3f8f6!important;}
+body.dark-mode #cardsPage .unity-card-tab small{color:#8fa69d!important;}
+body.dark-mode #cardsPage .unity-tab-icon{background:#1f4439!important;color:#f0d479!important;}
+body.dark-mode #cardsPage .unity-card-tab.active .unity-tab-icon{background:linear-gradient(145deg,#f8e69a,#d7ae40)!important;color:#0e2b23!important;}
+body.dark-mode #cardsPage .unity-card-status-row,
+body.dark-mode #cardsPage .unity-card-actions,
+body.dark-mode #cardsPage .unity-card-security{background:#122922!important;border-color:#244339!important;}
+body.dark-mode #cardsPage .unity-card-status-row strong,
+body.dark-mode #cardsPage .unity-actions-head h3,
+body.dark-mode #cardsPage .unity-history-head h3,
+body.dark-mode #cardsPage .unity-sec-row strong{color:#eef5f2!important;}
+body.dark-mode #cardsPage .unity-card-status-row small{color:#9ab2aa!important;}
+body.dark-mode #cardsPage .unity-preview-tag{color:#f0d479!important;}
+body.dark-mode #cardsPage .unity-ctrl-btn{background:#17352c;border-color:#274a3f;color:#e9f4f0;}
+body.dark-mode #cardsPage .unity-ctrl-ico{background:#214a3e;color:#f0d479;}
+body.dark-mode #cardsPage .unity-ctrl-btn.is-frozen{background:#341f20;border-color:#693434;color:#f3b5b5;}
+body.dark-mode #cardsPage .unity-ctrl-btn.is-frozen .unity-ctrl-ico{background:#4b2727;color:#f3b5b5;}
+body.dark-mode #cardsPage .unity-request-card{background:linear-gradient(135deg,#f8e69a 0%,#d7ae40 100%)!important;color:#0d2b23!important;box-shadow:0 8px 20px rgba(0,0,0,0.28)!important;}
+body.dark-mode #cardsPage .unity-req-arrow{color:#0d2b23!important;}
+body.dark-mode #cardsPage .unity-sec-row{border-bottom-color:#223f36;}
+body.dark-mode #cardsPage .unity-sec-ico{background:#233e32;border-color:#3a5f4d;color:#f0d479;}
+</style>
 <script type="module" src="/unitysub-verification.js?v=verify-5"></script>
-<script type="module" src="/unitysub-cards.js?v=strowallet-1"></script>
+<script type="module" src="/unitysub-cards.js?v=strowallet-2"></script>
 <script type="module" src="/unitysub-firebase.js?v=wallet-flow-4" onerror="window.__unitySubFirebaseLoadError='Firebase script failed to load from this server. Refresh the page and try again.'"></script>

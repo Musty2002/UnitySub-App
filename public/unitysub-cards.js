@@ -57,7 +57,7 @@
         : '••/••';
     }
     if (brandEl) brandEl.textContent = card?.brand || 'Verve';
-    if (kindEl) kindEl.textContent = isVirtual ? 'VIRTUAL' : 'PHYSICAL';
+    if (kindEl) kindEl.textContent = isVirtual ? 'VIRTUAL · NGN' : 'PHYSICAL · NGN';
   }
 
   function renderSwitcherCount() {
@@ -67,11 +67,11 @@
     const pTab = $('physicalCardTab');
     if (vTab) {
       const small = vTab.querySelector('small');
-      if (small) small.textContent = vCount ? `${vCount} active · Instant web` : 'Instant NGN card';
+      if (small) small.textContent = vCount ? `${vCount} active · Instant web` : 'Instant NGN web card';
     }
     if (pTab) {
       const small = pTab.querySelector('small');
-      if (small) small.textContent = pCount ? `${pCount} card${pCount === 1 ? '' : 's'} · ATM & POS` : 'Verve / AfriGo ATM';
+      if (small) small.textContent = pCount ? `${pCount} card${pCount === 1 ? '' : 's'} · ATM & POS` : 'Verve & AfriGo ATM';
     }
   }
 
@@ -178,7 +178,12 @@
     }
 
     if (manageGrid) manageGrid.hidden = isRequested;
-    if (freezeBtn) freezeBtn.textContent = isFrozen ? 'Unfreeze Card' : 'Freeze Card';
+    if (freezeBtn) {
+      freezeBtn.classList.toggle('is-frozen', isFrozen);
+      const freezeLabel = $('unityCardFreezeLabel');
+      if (freezeLabel) freezeLabel.textContent = isFrozen ? 'Unfreeze' : 'Freeze';
+      else freezeBtn.textContent = isFrozen ? 'Unfreeze Card' : 'Freeze Card';
+    }
     if (requestBtn) requestBtn.hidden = false;
     if (requestLabel) {
       requestLabel.textContent = isRequested
