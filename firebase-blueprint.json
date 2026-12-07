@@ -132,6 +132,46 @@
         }
       },
       "required": ["role"]
+    },
+    "CustomerCard": {
+      "title": "StroWallet Naira Card",
+      "description": "Server-managed virtual or physical Naira debit card record stored at /users/{userId}/cards/{cardId}.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["virtual", "physical"],
+          "description": "Whether the card is virtual or physical."
+        },
+        "brand": {
+          "type": "string",
+          "enum": ["Verve", "AfriGo"],
+          "description": "Card network brand."
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["black", "white"],
+          "description": "StroWallet Naira card scheme."
+        },
+        "cardId": {
+          "type": "string",
+          "description": "StroWallet card identifier."
+        },
+        "maskedPan": {
+          "type": "string",
+          "description": "Masked PAN for display."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "inactive", "frozen", "requested"],
+          "description": "Current card status."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Card currency (NGN)."
+        }
+      },
+      "required": ["type", "brand", "status", "currency"]
     }
   },
   "firestore": {
@@ -142,6 +182,10 @@
     "/users/{userId}/preferences/{preferenceId}": {
       "schema": { "$ref": "#/entities/UserPreferences" },
       "description": "Customer app preferences document restricted to preferenceId == 'app'."
+    },
+    "/users/{userId}/cards/{cardId}": {
+      "schema": { "$ref": "#/entities/CustomerCard" },
+      "description": "Customer StroWallet Naira card records readable by owner UID and admins; written exclusively by the server."
     },
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminRecord" },

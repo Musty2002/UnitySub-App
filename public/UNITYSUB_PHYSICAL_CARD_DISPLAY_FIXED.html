@@ -1209,15 +1209,14 @@ body.dark-mode .app.send-active .bottomnav .qr-navitem .navicon{border-color:#0d
 }
 </style>
 
-<style id="unitysub-physical-coming-soon-only">
-#unityVirtualCard{display:block!important}
-#unityVirtualCard[hidden]{display:none!important}
-#unityPhysicalCard{display:none!important}
-.coming-soon-tab{opacity:.72!important;cursor:not-allowed!important}
-.unity-physical-coming-soon{display:none;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:150px;margin:18px 0;padding:24px;border:1px dashed #c9b34e;border-radius:22px;background:linear-gradient(145deg,#fff,#f7f8f6);color:#174943;text-align:center}
-.unity-physical-coming-soon .coming-soon-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#edf3ef;color:#174943;font-size:24px}
-.unity-physical-coming-soon strong{font-size:17px;font-weight:850}
-.unity-physical-coming-soon small{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#9a842b}
+<style id="unitysub-cards-visibility-fix">
+#cardsPage [hidden]{display:none!important}
+#unityStroCardModalOverlay{z-index:10050}
+#unityStroCardModalOverlay .field-label{display:block;font-size:12px;font-weight:750;color:#27443d}
+body.dark-mode #unityStroCardModalOverlay .field-label{color:#cde0d8}
+body.dark-mode #unityStroCardModalOverlay input,
+body.dark-mode #unityStroCardModalOverlay select,
+body.dark-mode #unityStroCardModalOverlay textarea{background:#17352d!important;color:#edf5f1!important;border-color:#2e5449!important}
 </style>
 
 <style id="unitysub-professional-payment-pin">
@@ -2127,16 +2126,117 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 </div>
 </div>
 </section>
-<section class="page" id="referralPage">
+<section class="page" id="cardsPage">
+<div class="greeting"><div><div class="hello">Cards</div><div class="sub">Virtual &amp; physical StroWallet Naira cards</div></div><button aria-label="Home" class="iconbtn" onclick="go('home')">⌂</button></div>
 
-<div class="greeting"><div><div class="hello">Refer &amp; Earn</div><div class="sub">Invite friends to join UNITYSUB</div></div><button aria-label="Home" class="iconbtn" onclick="go('home')">⌂</button></div>
-<div style="border-radius:24px;padding:24px 20px;background:linear-gradient(135deg,#174943,#287568);color:white;position:relative;overflow:hidden;margin:8px 0 18px;box-shadow:0 12px 28px #17494325">
-<div style="font-size:11px;font-weight:800;letter-spacing:1.5px;opacity:.82">UNITYSUB REFERRALS</div><div style="font-size:28px;font-weight:850;line-height:1.2;margin:12px 0 8px">Grow together.<br/>Earn rewards.</div><div style="font-size:13px;line-height:1.6;opacity:.9;max-width:260px">Share your invite code with friends. Rewards can be enabled when the referral programme is connected.</div><div style="position:absolute;right:-15px;bottom:-30px;font-size:130px;opacity:.12">♧</div>
+<div class="unity-card-switch" role="tablist" aria-label="Choose card type">
+  <button class="unity-card-tab active" id="virtualCardTab" type="button" role="tab" aria-selected="true" onclick="selectUnityCard('virtual')">
+    <span class="unity-tab-icon" aria-hidden="true">💳</span>
+    <span><b>Virtual Card</b><small>Instant NGN card</small></span>
+  </button>
+  <button class="unity-card-tab" id="physicalCardTab" type="button" role="tab" aria-selected="false" onclick="selectUnityCard('physical')">
+    <span class="unity-tab-icon" aria-hidden="true">▣</span>
+    <span><b>Physical Card</b><small>Verve / AfriGo ATM</small></span>
+  </button>
 </div>
-<div class="feature-card" style="padding:19px;border-radius:20px"><div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:9px">YOUR REFERRAL CODE</div><div style="display:flex;align-items:center;gap:10px"><div id="referralCodeText" style="flex:1;font-size:25px;letter-spacing:2px;font-weight:850;color:var(--green)">UNITY2026</div><button class="secondary" onclick="copyReferralCode()" style="width:auto;margin:0;padding:10px 14px">Copy</button></div><button class="primary" onclick="shareReferral()" style="margin-top:15px">↗   Share invite link</button><div class="note" style="margin-top:10px">Demo referral code. A unique account-linked code and working invite link require the backend.</div></div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px"><div class="feature-card" style="margin:0;padding:17px"><div style="font-size:12px;color:var(--muted)">Friends invited</div><div style="font-size:27px;font-weight:850;color:var(--green);margin-top:8px">0</div><div style="font-size:11px;color:var(--muted);margin-top:4px">Demo count</div></div><div class="feature-card" style="margin:0;padding:17px"><div style="font-size:12px;color:var(--muted)">Rewards earned</div><div style="font-size:27px;font-weight:850;color:var(--green);margin-top:8px">₦0</div><div style="font-size:11px;color:var(--muted);margin-top:4px">Not activated</div></div></div>
-<div class="feature-card" style="padding:19px;border-radius:20px"><h3 style="font-size:16px;margin-bottom:16px">How it works</h3><div style="display:flex;gap:12px;margin:12px 0"><div style="width:32px;height:32px;border-radius:11px;background:#e6f3ed;color:#174943;display:grid;place-items:center;font-weight:850;flex-shrink:0">1</div><div><b style="font-size:13px">Share your code</b><p>Send your invite code or link to friends.</p></div></div><div style="display:flex;gap:12px;margin:12px 0"><div style="width:32px;height:32px;border-radius:11px;background:#e6f3ed;color:#174943;display:grid;place-items:center;font-weight:850;flex-shrink:0">2</div><div><b style="font-size:13px">Friend joins UNITYSUB</b><p>Your friend signs up and completes any required verification.</p></div></div><div style="display:flex;gap:12px;margin:12px 0"><div style="width:32px;height:32px;border-radius:11px;background:#e6f3ed;color:#174943;display:grid;place-items:center;font-weight:850;flex-shrink:0">3</div><div><b style="font-size:13px">Rewards when eligible</b><p>Any referral reward and eligibility rules will be shown once the programme is configured.</p></div></div></div>
-<p class="settings-note">Referral preview · Invitations, tracking and rewards are not live yet.</p>
+
+<div id="unityCardMultiSelect" class="wallet-tabs wallet-tabs-modern" hidden style="margin-bottom:10px"></div>
+
+<div class="unity-card-stage">
+  <div class="unity-payment-card unity-virtual-card" id="unityVirtualCard" role="button" tabindex="0" aria-label="UNITYSUB virtual card front side" onclick="flipUnityCard(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipUnityCard(this);}">
+    <div class="unity-card-front-face">
+      <div class="unity-card-top">
+        <div class="unity-card-brand"><span class="unity-brand-symbol">U</span><span>UNITYSUB</span></div>
+        <span class="unity-card-kind" id="unityVirtualCardKind">VIRTUAL</span>
+      </div>
+      <div class="unity-card-mid">
+        <span class="unity-card-chip" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="unity-contactless" aria-hidden="true">)))</span>
+      </div>
+      <div class="unity-card-number" id="unityVirtualCardNumber">••••  ••••  ••••  ••••</div>
+      <div class="unity-card-bottom">
+        <div><small>CARDHOLDER</small><strong id="unityVirtualCardName">UNITYSUB USER</strong></div>
+        <div><small>EXPIRES</small><strong id="unityVirtualCardExpiry">••/••</strong></div>
+        <div class="unity-card-network" id="unityVirtualCardBrand">Verve</div>
+      </div>
+    </div>
+    <div class="unity-card-back-face">
+      <div class="unity-card-back-brand"><img src="/favicon.png" alt=""/><span>UNITYSUB</span></div>
+      <div class="unity-card-terms"><b>STROWALLET NGN CARD</b> · Tap Card Details to view your secure card number &amp; CVV.</div>
+      <div class="unity-card-magstripe"></div>
+      <div class="unity-card-signature-label">AUTHORISED SIGNATURE &amp; SECURITY CODE</div>
+      <div class="unity-card-signature-row"><div class="unity-card-signature">UNITYSUB SECURE VIRTUAL CARD</div><div class="unity-card-demo-cvv">•••</div></div>
+      <div class="unity-card-legal">Issued in NGN via StroWallet. Manage PIN, freeze status and history directly from this screen.</div>
+      <div class="unity-card-lost">Lost or compromised? Freeze your card immediately using the Freeze Card control below.</div>
+      <div class="unity-card-back-note">UNITYSUB · STROWALLET</div>
+    </div>
+  </div>
+
+  <div class="unity-payment-card unity-physical-card" id="unityPhysicalCard" hidden role="button" tabindex="0" aria-label="UNITYSUB physical card front side" onclick="flipUnityCard(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipUnityCard(this);}">
+    <div class="unity-card-front-face">
+      <div class="unity-physical-shine" aria-hidden="true"></div>
+      <div class="unity-card-top">
+        <div class="unity-card-brand"><span class="unity-brand-symbol">U</span><span>UNITYSUB</span></div>
+        <span class="unity-card-kind" id="unityPhysicalCardKind">PHYSICAL</span>
+      </div>
+      <div class="unity-card-mid">
+        <span class="unity-card-chip" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="unity-contactless" aria-hidden="true">)))</span>
+      </div>
+      <div class="unity-card-number" id="unityPhysicalCardNumber">••••  ••••  ••••  ••••</div>
+      <div class="unity-card-bottom">
+        <div><small>CARDHOLDER</small><strong id="unityPhysicalCardName">UNITYSUB USER</strong></div>
+        <div><small>EXPIRES</small><strong id="unityPhysicalCardExpiry">••/••</strong></div>
+        <div class="unity-card-network" id="unityPhysicalCardBrand">Verve</div>
+      </div>
+    </div>
+    <div class="unity-card-back-face">
+      <div class="unity-card-back-brand"><img src="/favicon.png" alt=""/><span>UNITYSUB</span></div>
+      <div class="unity-card-terms"><b>STROWALLET ATM &amp; POS DEBIT</b> · Works on ATMs, POS terminals &amp; Nigerian web merchants.</div>
+      <div class="unity-card-magstripe"></div>
+      <div class="unity-card-signature-label">AUTHORISED SIGNATURE &amp; CVV</div>
+      <div class="unity-card-signature-row"><div class="unity-card-signature">UNITYSUB PHYSICAL ATM CARD</div><div class="unity-card-demo-cvv">•••</div></div>
+      <div class="unity-card-legal">Issued via StroWallet Naira Card programme (Verve &amp; AfriGo). Keep your 4-digit card PIN private.</div>
+      <div class="unity-card-lost">Card missing? Freeze it immediately below or reset your PIN anytime.</div>
+      <div class="unity-card-back-note">UNITYSUB · STROWALLET</div>
+    </div>
+  </div>
+  <div class="unity-card-caption"><span class="unity-card-caption-dot" aria-hidden="true"></span><span id="unityCardCaption">Instant StroWallet virtual NGN card for online payments.</span></div>
+</div>
+
+<div class="unity-card-status-row">
+  <span class="unity-status-dot" id="unityCardStatusDot" aria-hidden="true"></span>
+  <div>
+    <strong id="unityCardStatusTitle">NO VIRTUAL CARD YET</strong>
+    <small id="unityCardStatusSub">Verify your KYC details once to issue StroWallet virtual &amp; physical cards.</small>
+  </div>
+  <span class="unity-preview-tag" id="unityCardStatusPill">STROWALLET</span>
+</div>
+
+<div class="feature-card unity-card-actions">
+  <h3 id="unityCardActionTitle">Get a Virtual Card</h3>
+  <p id="unityCardActionText">Create an instant Verve or AfriGo virtual Naira card backed by StroWallet.</p>
+  <div class="unity-card-action-grid" id="unityCardManageGrid" hidden>
+    <button class="secondary" type="button" onclick="viewUnityCardDetails()">Card Details</button>
+    <button class="secondary" type="button" id="unityCardFreezeBtn" onclick="toggleUnityCardFreeze()">Freeze Card</button>
+    <button class="secondary" type="button" onclick="openUnityCardPinModal()">Card PIN</button>
+    <button class="secondary" type="button" onclick="loadUnityCardHistory()">Transactions</button>
+  </div>
+  <button class="unity-request-card" id="unityRequestCardBtn" type="button" onclick="requestUnityCard()">
+    <span id="unityRequestCardLabel">Create Virtual Card</span>
+    <span aria-hidden="true">›</span>
+  </button>
+</div>
+
+<div class="feature-card unity-card-actions" id="unityCardHistoryWrap" hidden style="margin-top:12px">
+  <h3 style="margin-bottom:10px">Card Transactions</h3>
+  <div class="transaction-list" id="unityCardHistoryList"><div class="empty">No card transactions yet.</div></div>
+</div>
+
+<div class="feature-card unity-card-security" style="margin-top:12px">
+  <h3 style="font-size:15px;margin-bottom:6px">Powered by StroWallet Cards</h3>
+  <p style="font-size:11px;line-height:1.55;color:var(--muted);margin:0">Issue both Virtual and Physical Naira cards (Verve &amp; AfriGo), freeze or unfreeze instantly, manage your card PIN, and track card spend securely.</p>
+</div>
 </section>
 <section class="page" id="historyPage">
 
@@ -2210,9 +2310,9 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 <em class="up-status-text" id="kycSettingsBadge">Pending</em>
 <b class="up-chevron">›</b>
 </button>
-<button class="settings-row up-row" onclick="openReferralPage()" type="button">
-<span class="settings-icon up-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path></svg></span>
-<span class="up-row-text"><strong>Refer &amp; Earn</strong><small>Invite friends and track rewards</small></span>
+<button class="settings-row up-row" onclick="openCardsPage()" type="button">
+<span class="settings-icon up-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"></rect><path d="M2 10h20M6 15h4"></path></svg></span>
+<span class="up-row-text"><strong>Cards</strong><small>Virtual and physical Naira debit cards</small></span>
 <b class="up-chevron">›</b>
 </button>
 </div>
@@ -2353,7 +2453,7 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
 <nav aria-label="Main navigation" class="bottomnav">
 <button class="navitem active" data-page="home" onclick="go('home')"><span class="navicon"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg></span><span>Home</span></button>
 <button class="navitem" data-page="wallets" onclick="go('wallets')"><span class="navicon"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="M3 9h18m-5 5h2"></path></svg></span><span>Wallets</span></button>
-<button class="navitem" data-page="referral" onclick="go('referral')"><span class="navicon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path></svg></span><span>Refer &amp; Earn</span></button>
+<button class="navitem" data-page="cards" onclick="go('cards')"><span class="navicon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"></rect><path d="M2 10h20M6 15h4"></path></svg></span><span>Cards</span></button>
 <button class="navitem" data-page="profile" onclick="go('profile')"><span class="navicon"><svg aria-hidden="true" viewbox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"></circle><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2z"></path></svg></span><span>Profile</span></button>
 </nav>
 </div>
@@ -2396,18 +2496,17 @@ applyTheme(savedDarkMode);
 try{renderWalletCentre()}catch(e){}
 try{const startPage=localStorage.getItem('unitysub-setting-homepage-settings');if(['home','wallets','history'].includes(startPage))setTimeout(()=>go(startPage),0)}catch(e){}
 const symbols={NGN:'₦',USD:'$'};
-function openReferralPage(){
+function openCardsPage(){
   const subpage=document.getElementById('settingsSubpage');
   if(subpage) subpage.classList.remove('active');
-  go('referral');
-  const referral=document.getElementById('referralPage');
-  if(referral){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));referral.classList.add('active');window.scrollTo({top:0,behavior:'auto'});}
+  go('cards');
 }
 window.unitySubPageHistory = window.unitySubPageHistory || [];
 window.unitySubBackAction = false;
 function go(page){
+  if(page==='referral')page='cards';
   if(page!=='qrscan')stopQrScanner();
-  if(page==='referral')setTimeout(()=>{},0);
+  if(page==='cards')setTimeout(()=>window.refreshUnitySubCards?.(),0);
   if(page==='receive')setTimeout(renderMyReceiveQr,80);
   if(page==='history'||page==='home')setTimeout(renderZumaTransactionHistory,0);
   const target=document.getElementById(page+'Page');
@@ -2815,64 +2914,17 @@ function toggleBalance(){
   button.innerHTML=balanceVisible?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Hide</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.1 0 2.1-.2 3-.5"/></svg><span>Show</span>';
   button.setAttribute('aria-label',balanceVisible?'Hide balance':'Show balance');
 }
-function copyReferralCode(){
- const code=document.getElementById('referralCodeText')?.textContent||'UNITY2026';
- if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(code).then(()=>showToast('Referral code copied')).catch(()=>showModal('Referral code',code));}
- else {showModal('Your referral code',code+'\nCopy this code to share it with friends.');}
-}
-function shareReferral(){
- const code=document.getElementById('referralCodeText')?.textContent||'UNITY2026';
- const message='Join me on UNITYSUB! Use my referral code: '+code;
- if(navigator.share){navigator.share({title:'Join UNITYSUB',text:message}).catch(()=>{});}
- else if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(message).then(()=>showToast('Invite text copied')).catch(()=>showModal('Share UNITYSUB',message));}
- else {showModal('Share UNITYSUB',message);}
-}
 function showToast(message){
   const t=document.getElementById('toast');t.textContent=message;t.classList.add('show');
   clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
 }
 
-document.addEventListener('DOMContentLoaded',()=>{selectUnityCard('physical');if(localStorage.getItem('unitysub-demo-card-frozen')==='yes'){const b=document.getElementById('demoFreezeBtn');const st=document.getElementById('demoCardStatus');if(b)b.textContent='Unfreeze card';if(st)st.textContent='DEMO CARD · FROZEN IN PREVIEW';}});
-
-function selectUnityCard(type){
- const virtual=type==='virtual';resetUnityCardFlip();
- const v=document.getElementById('unityVirtualCard'),soon=document.getElementById('unityPhysicalComingSoon'),vt=document.getElementById('virtualCardTab'),pt=document.getElementById('physicalCardTab');
- if(!v||!soon||!vt||!pt)return;
- v.hidden=!virtual;soon.style.display=virtual?'none':'flex';
- vt.classList.toggle('active',virtual);pt.classList.toggle('active',!virtual);
- vt.setAttribute('aria-selected',virtual?'true':'false');pt.setAttribute('aria-selected',virtual?'false':'true');
- const cap=document.getElementById('unityCardCaption');if(cap)cap.textContent=virtual?'A secure digital card for online payments.':'Physical card issuance is coming soon.';
- const title=document.getElementById('unityCardActionTitle');if(title)title.textContent=virtual?'Virtual card':'Physical card';
- const desc=document.getElementById('unityCardActionText');if(desc)desc.textContent=virtual?'A digital card for online purchases and subscriptions.':'Physical cards will be available soon. Stay tuned for updates.';
- const label=document.getElementById('unityRequestCardLabel');if(label)label.textContent=virtual?'Request virtual card':'Coming soon';
- const n=document.getElementById('demoCardNumber');if(n)n.dataset.cardtype=virtual?'virtual':'physical';
-}
 function flipUnityCard(card){
  if(!card)return;
  const flipped=card.classList.toggle('is-flipped');
- card.setAttribute('aria-label',(card.id==='unityPhysicalCard'?'UNITYSUB physical card':'UNITYSUB virtual card')+(flipped?' back side':' front side')+' design');
+ card.setAttribute('aria-label',(card.id==='unityPhysicalCard'?'UNITYSUB physical card':'UNITYSUB virtual card')+(flipped?' back side':' front side'));
 }
 function resetUnityCardFlip(){document.querySelectorAll('.unity-payment-card.is-flipped').forEach(c=>c.classList.remove('is-flipped'));}
-
-function requestUnityCard(){
- const physical=document.getElementById('unityPhysicalCard')&&!document.getElementById('unityPhysicalCard').hidden;
- showModal(physical?'Physical card request':'Virtual card request',physical?'Physical card requests will be enabled when UNITYSUB activates its licensed card issuer and secure card-ordering service.':'Virtual card requests will be enabled when UNITYSUB activates its licensed card issuer and secure backend.');
-}
-
-function toggleDemoCardDetails(){
-  const el=document.getElementById('demoCardNumber');
-  const showing=el.dataset.showing==='yes';
-  el.textContent=showing?'••••  ••••  ••••  ••••':'DEMO  ••••  ••••  2048';
-  el.dataset.showing=showing?'no':'yes';
-  document.getElementById('demoCardNotice').textContent=showing?'Card details hidden.':'Card details are issued securely by the approved card issuer.';
-}
-function toggleDemoCardFreeze(){
-  const frozen=localStorage.getItem('unitysub-demo-card-frozen')==='yes';
-  localStorage.setItem('unitysub-demo-card-frozen',frozen?'no':'yes');
-  document.getElementById('demoFreezeBtn').textContent=frozen?'Freeze card':'Unfreeze card';
-  document.getElementById('demoCardStatus').textContent=frozen?'DEMO CARD · NOT A REAL PAYMENT CARD':'DEMO CARD · FROZEN IN PREVIEW';
-  document.getElementById('demoCardNotice').textContent=frozen?'Demo card preview unfrozen.':'Demo card preview frozen. No real card was affected.';
-}
 function showModal(title,message){
   document.getElementById('modalTitle').textContent=title;
   document.getElementById('modalText').textContent=message;
@@ -4692,7 +4744,13 @@ body.dark-mode .idservice-card,body.dark-mode .idservice-form-wrap{background:#1
     const el = elements();
     if(!el.balance) return;
     visible = true;
-    el.balance.textContent = window.unitySubFormatWalletBalance?.() || 'Balance unavailable';
+    const formatted = window.unitySubFormatWalletBalance?.();
+    if (!formatted || formatted === 'Balance unavailable') {
+      el.balance.textContent = 'Loading…';
+      window.refreshUnitySubWallet?.();
+    } else {
+      el.balance.textContent = formatted;
+    }
     el.balance.dataset.visible = 'true';
     if(el.button){
       el.button.innerHTML = EYE_OFF_SVG + '<span>Hide</span>';
@@ -6092,85 +6150,7 @@ body.dark-mode .unity-new-service-card{background:#102b25!important;border-color
 @media(max-width:390px){#unityPhysicalCard .unity-card-front-face{padding:15px!important}#unityPhysicalCard .unity-card-number{font-size:15px!important;letter-spacing:1px}#unityPhysicalCard .unity-card-back-face{padding:13px!important}#unityCardRequestPanel .ucr-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#unityPhysicalCard .unity-card-front-face,#unityPhysicalCard .unity-card-back-face{transition:none}}
 </style>
-<script id="unitysub-frontend-physical-card-completion-js-v1">
-(function(){
-  'use strict';
-  const $=id=>document.getElementById(id);
-  function ensureRequestOverlay(){
-    if($('unityCardRequestOverlay'))return;
-    const overlay=document.createElement('div');
-    overlay.id='unityCardRequestOverlay';
-    overlay.innerHTML=`<div id="unityCardRequestPanel" role="dialog" aria-modal="true" aria-labelledby="ucrTitle">
-      <h3 id="ucrTitle">Request a UNITYSUB Physical Card</h3>
-      <p>Complete the delivery details to preview your card request.</p>
-      <form id="unityCardRequestForm">
-        <label for="ucrName">Cardholder full name</label><input id="ucrName" name="name" autocomplete="name" required minlength="4" placeholder="Enter your full name">
-        <div class="ucr-grid"><div><label for="ucrPhone">Phone number</label><input id="ucrPhone" name="phone" inputmode="tel" autocomplete="tel" required pattern="[0-9+ ]{10,15}" placeholder="08012345678"></div>
-        <div><label for="ucrState">State</label><input id="ucrState" name="state" required placeholder="e.g. Kano"></div></div>
-        <label for="ucrCity">City / LGA</label><input id="ucrCity" name="city" required placeholder="City or local government">
-        <label for="ucrAddress">Delivery address</label><textarea id="ucrAddress" name="address" rows="3" required minlength="8" autocomplete="street-address" placeholder="House number, street and area"></textarea>
-        <div class="ucr-grid"><div><label for="ucrLandmark">Landmark (optional)</label><input id="ucrLandmark" name="landmark" placeholder="Nearby landmark"></div>
-        <div><label for="ucrPostcode">Postal code (optional)</label><input id="ucrPostcode" name="postcode" inputmode="numeric" placeholder="Postal code"></div></div>
-        <div class="ucr-notice"><b>Frontend preview only:</b> This form does not submit an order, collect payment, or send your address to UNITYSUB. Real card ordering requires an approved issuer, backend and delivery partner.</div>
-        <div class="ucr-actions"><button class="ucr-secondary" type="button" id="ucrCancel">Cancel</button><button class="ucr-primary" type="submit">Review request</button></div>
-      </form>
-    </div>`;
-    document.body.appendChild(overlay);
-    overlay.addEventListener('click',e=>{if(e.target===overlay)closeCardRequest();});
-    $('ucrCancel').addEventListener('click',closeCardRequest);
-    $('unityCardRequestForm').addEventListener('submit',e=>{
-      e.preventDefault();
-      const f=e.currentTarget;
-      if(!f.reportValidity())return;
-      const d=Object.fromEntries(new FormData(f).entries());
-      const summary=[
-        'Name: '+d.name,'Phone: '+d.phone,'Delivery area: '+d.city+', '+d.state,
-        'Address: '+d.address,d.landmark?'Landmark: '+d.landmark:'',d.postcode?'Postal code: '+d.postcode:''
-      ].filter(Boolean).join('\n');
-      const panel=$('unityCardRequestPanel');
-      panel.innerHTML=`<h3>Review physical card details</h3><p>Please check the information below. This is a local interface preview; no order will be sent or stored.</p><pre style="white-space:pre-wrap;font:13px/1.7 inherit;background:#f5f8f6;border:1px solid #e0e9e4;border-radius:13px;padding:14px;color:#244c42">${escapeText(summary)}</pre><div class="ucr-notice"><b>Not submitted:</b> UNITYSUB card ordering is not connected to a licensed issuer or delivery service yet. Your details remain on this screen only.</div><div class="ucr-actions"><button class="ucr-secondary" type="button" id="ucrBack">Edit details</button><button class="ucr-primary" type="button" id="ucrDone">Close preview</button></div>`;
-      $('ucrDone').addEventListener('click',closeCardRequest);
-      $('ucrBack').addEventListener('click',()=>{panel.innerHTML='';overlay.remove();ensureRequestOverlay();openCardRequest();});
-    });
-  }
-  function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function openCardRequest(){
-    ensureRequestOverlay();
-    $('unityCardRequestOverlay').classList.add('show');
-    const n=$('ucrName');if(n)n.focus();
-  }
-  function closeCardRequest(){const o=$('unityCardRequestOverlay');if(o)o.classList.remove('show');}
-  window.closeCardRequest=closeCardRequest;
-  window.selectUnityCard=function(type){
-    const virtual=type==='virtual';
-    const v=$('unityVirtualCard'),p=$('unityPhysicalCard'),vt=$('virtualCardTab'),pt=$('physicalCardTab');
-    if(!v||!p||!vt||!pt)return;
-    v.hidden=!virtual;p.hidden=virtual;
-    v.classList.remove('is-flipped');p.classList.remove('is-flipped');
-    vt.classList.toggle('active',virtual);pt.classList.toggle('active',!virtual);
-    vt.setAttribute('aria-selected',virtual?'true':'false');pt.setAttribute('aria-selected',virtual?'false':'true');
-    const cap=$('unityCardCaption');if(cap)cap.textContent=virtual?'A secure digital card for online payments.':'A premium physical card design for in-person payments.';
-    const title=$('unityCardActionTitle');if(title)title.textContent=virtual?'Virtual card':'Physical card';
-    const desc=$('unityCardActionText');if(desc)desc.textContent=virtual?'A digital card for online purchases and subscriptions.':'Preview the physical card design and enter delivery details to review a sample request.';
-    const label=$('unityRequestCardLabel');if(label)label.textContent=virtual?'Request virtual card':'Request physical card';
-    const name=$('unityPhysicalCardName');
-    if(name){try{const u=JSON.parse(localStorage.getItem('unitysub-user')||'{}');const n=u.fullName||u.name||u.fullname;if(n)name.textContent=String(n).toUpperCase().slice(0,24);}catch(e){}}
-    const status=$('demoCardStatus');if(status)status.textContent=virtual?'VIRTUAL CARD · PREVIEW':'PHYSICAL CARD · DESIGN PREVIEW';
-    const note=$('demoCardNotice');if(note)note.textContent=virtual?'Card issuance requires an approved issuer and secure account verification.':'Physical card ordering is a frontend preview; issuer approval and delivery integration are not connected.';
-  };
-  window.requestUnityCard=function(){
-    const physical=$('unityPhysicalCard')&&!$('unityPhysicalCard').hidden;
-    if(physical){openCardRequest();return;}
-    if(typeof showModal==='function')showModal('Virtual card request','Virtual card ordering requires an approved card issuer and secure backend. This preview does not issue a payment card.');
-  };
-  document.addEventListener('DOMContentLoaded',()=>{
-    ensureRequestOverlay();
-    const tab=$('physicalCardTab');if(tab){tab.querySelector('small').textContent='Premium card design';tab.classList.remove('coming-soon-tab');}
-    window.selectUnityCard('physical');
-  });
-  if(document.readyState!=='loading'){ensureRequestOverlay();window.selectUnityCard('physical');}
-})();
-</script>
+<!-- Legacy inline card preview handlers removed; powered by /unitysub-cards.js -->
 
 
 <script id="unitysub-page-back-arrow-logic">
@@ -6591,43 +6571,7 @@ body.dark-mode .bottomnav .navitem.active:not(.qr-navitem){background:#183b33!im
     #unityPhysicalCard .unity-card-front-face,#unityPhysicalCard .unity-card-back-face{transition:none!important}
   }
 </style>
-<script id="unitysub-physical-card-display-logic-v2">
-(function(){
-  'use strict';
-  function chooseCard(type){
-    const virtual=type==='virtual';
-    const v=document.getElementById('unityVirtualCard');
-    const p=document.getElementById('unityPhysicalCard');
-    const vt=document.getElementById('virtualCardTab');
-    const pt=document.getElementById('physicalCardTab');
-    if(!v||!p||!vt||!pt)return;
-    v.classList.remove('is-flipped');p.classList.remove('is-flipped');
-    v.hidden=!virtual;p.hidden=virtual;
-    vt.classList.toggle('active',virtual);pt.classList.toggle('active',!virtual);
-    vt.setAttribute('aria-selected',virtual?'true':'false');
-    pt.setAttribute('aria-selected',virtual?'false':'true');
-    const caption=document.getElementById('unityCardCaption');
-    if(caption)caption.textContent=virtual?'A secure digital card for online payments.':'A premium physical card design for in-person payments.';
-    const title=document.getElementById('unityCardActionTitle');
-    if(title)title.textContent=virtual?'Virtual card':'Physical card';
-    const desc=document.getElementById('unityCardActionText');
-    if(desc)desc.textContent=virtual?'A digital card for online purchases and subscriptions.':'Preview the physical card design and enter delivery details to review a sample request.';
-    const label=document.getElementById('unityRequestCardLabel');
-    if(label)label.textContent=virtual?'Request virtual card':'Request physical card';
-    const status=document.getElementById('demoCardStatus');
-    if(status)status.textContent=virtual?'VIRTUAL CARD · PREVIEW':'PHYSICAL CARD · DESIGN PREVIEW';
-    const note=document.getElementById('demoCardNotice');
-    if(note)note.textContent=virtual?'Card issuance requires an approved issuer and secure account verification.':'Physical card ordering is a frontend preview; issuer approval and delivery integration are not connected.';
-    if(!virtual){
-      const name=document.getElementById('unityPhysicalCardName');
-      if(name){try{const u=JSON.parse(localStorage.getItem('unitysub-user')||'{}');const n=u.fullName||u.name||u.fullname;if(n)name.textContent=String(n).toUpperCase().slice(0,24);}catch(e){}}
-    }
-  }
-  window.selectUnityCard=chooseCard;
-  document.addEventListener('DOMContentLoaded',function(){chooseCard('physical');});
-  if(document.readyState!=='loading')chooseCard('physical');
-})();
-</script>
+<!-- Legacy physical card display logic removed; powered by /unitysub-cards.js -->
 
 <script id="unitysub-firebase-fallback">
 (function(){
@@ -7603,4 +7547,5 @@ body.dark-mode .idservice-progress-card{background:#142b25;color:#edf5f1}body.da
 })();
 </script>
 <script type="module" src="/unitysub-verification.js?v=verify-5"></script>
+<script type="module" src="/unitysub-cards.js?v=strowallet-1"></script>
 <script type="module" src="/unitysub-firebase.js?v=wallet-flow-4" onerror="window.__unitySubFirebaseLoadError='Firebase script failed to load from this server. Refresh the page and try again.'"></script>

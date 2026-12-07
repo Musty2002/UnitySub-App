@@ -23,6 +23,7 @@ import { Route as ApiSmeplugOrderRouteImport } from './routes/api.smeplug-order'
 import { Route as ApiSmeplugPlansRouteImport } from './routes/api.smeplug-plans'
 import { Route as ApiSmeplugPurchaseRouteImport } from './routes/api.smeplug-purchase'
 import { Route as ApiStrowalletAccountRouteImport } from './routes/api.strowallet-account'
+import { Route as ApiStrowalletCardsRouteImport } from './routes/api.strowallet-cards'
 import { Route as ApiUnitysubPaymentPinRouteImport } from './routes/api.unitysub-payment-pin'
 import { Route as ApiUnitysubWalletRouteImport } from './routes/api.unitysub-wallet'
 import { Route as ApiVerificationServicesRouteImport } from './routes/api.verification-services'
@@ -99,6 +100,11 @@ const ApiStrowalletAccountRoute = ApiStrowalletAccountRouteImport.update({
   path: '/api/strowallet-account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiStrowalletCardsRoute = ApiStrowalletCardsRouteImport.update({
+  id: '/api/strowallet-cards',
+  path: '/api/strowallet-cards',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiUnitysubPaymentPinRoute = ApiUnitysubPaymentPinRouteImport.update({
   id: '/api/unitysub-payment-pin',
   path: '/api/unitysub-payment-pin',
@@ -140,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/api/smeplug-plans': typeof ApiSmeplugPlansRoute
   '/api/smeplug-purchase': typeof ApiSmeplugPurchaseRoute
   '/api/strowallet-account': typeof ApiStrowalletAccountRoute
+  '/api/strowallet-cards': typeof ApiStrowalletCardsRoute
   '/api/unitysub-payment-pin': typeof ApiUnitysubPaymentPinRoute
   '/api/unitysub-wallet': typeof ApiUnitysubWalletRoute
   '/api/verification-services': typeof ApiVerificationServicesRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/api/smeplug-plans': typeof ApiSmeplugPlansRoute
   '/api/smeplug-purchase': typeof ApiSmeplugPurchaseRoute
   '/api/strowallet-account': typeof ApiStrowalletAccountRoute
+  '/api/strowallet-cards': typeof ApiStrowalletCardsRoute
   '/api/unitysub-payment-pin': typeof ApiUnitysubPaymentPinRoute
   '/api/unitysub-wallet': typeof ApiUnitysubWalletRoute
   '/api/verification-services': typeof ApiVerificationServicesRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/api/smeplug-plans': typeof ApiSmeplugPlansRoute
   '/api/smeplug-purchase': typeof ApiSmeplugPurchaseRoute
   '/api/strowallet-account': typeof ApiStrowalletAccountRoute
+  '/api/strowallet-cards': typeof ApiStrowalletCardsRoute
   '/api/unitysub-payment-pin': typeof ApiUnitysubPaymentPinRoute
   '/api/unitysub-wallet': typeof ApiUnitysubWalletRoute
   '/api/verification-services': typeof ApiVerificationServicesRoute
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
     | '/api/smeplug-plans'
     | '/api/smeplug-purchase'
     | '/api/strowallet-account'
+    | '/api/strowallet-cards'
     | '/api/unitysub-payment-pin'
     | '/api/unitysub-wallet'
     | '/api/verification-services'
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
     | '/api/smeplug-plans'
     | '/api/smeplug-purchase'
     | '/api/strowallet-account'
+    | '/api/strowallet-cards'
     | '/api/unitysub-payment-pin'
     | '/api/unitysub-wallet'
     | '/api/verification-services'
@@ -246,6 +257,7 @@ export interface FileRouteTypes {
     | '/api/smeplug-plans'
     | '/api/smeplug-purchase'
     | '/api/strowallet-account'
+    | '/api/strowallet-cards'
     | '/api/unitysub-payment-pin'
     | '/api/unitysub-wallet'
     | '/api/verification-services'
@@ -267,6 +279,7 @@ export interface RootRouteChildren {
   ApiSmeplugPlansRoute: typeof ApiSmeplugPlansRoute
   ApiSmeplugPurchaseRoute: typeof ApiSmeplugPurchaseRoute
   ApiStrowalletAccountRoute: typeof ApiStrowalletAccountRoute
+  ApiStrowalletCardsRoute: typeof ApiStrowalletCardsRoute
   ApiUnitysubPaymentPinRoute: typeof ApiUnitysubPaymentPinRoute
   ApiUnitysubWalletRoute: typeof ApiUnitysubWalletRoute
   ApiVerificationServicesRoute: typeof ApiVerificationServicesRoute
@@ -374,6 +387,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStrowalletAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/strowallet-cards': {
+      id: '/api/strowallet-cards'
+      path: '/api/strowallet-cards'
+      fullPath: '/api/strowallet-cards'
+      preLoaderRoute: typeof ApiStrowalletCardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/unitysub-payment-pin': {
       id: '/api/unitysub-payment-pin'
       path: '/api/unitysub-payment-pin'
@@ -437,6 +457,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSmeplugPlansRoute: ApiSmeplugPlansRoute,
   ApiSmeplugPurchaseRoute: ApiSmeplugPurchaseRoute,
   ApiStrowalletAccountRoute: ApiStrowalletAccountRoute,
+  ApiStrowalletCardsRoute: ApiStrowalletCardsRoute,
   ApiUnitysubPaymentPinRoute: ApiUnitysubPaymentPinRoute,
   ApiUnitysubWalletRoute: ApiUnitysubWalletRoute,
   ApiVerificationServicesRoute: ApiVerificationServicesRoute,

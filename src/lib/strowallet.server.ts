@@ -186,3 +186,214 @@ export async function findIssuedAccount(bank: StrowalletBank, email: string, pho
     return { found: null, checked: false };
   }
 }
+
+// ---------- StroWallet Naira Cards (Virtual & Physical) ----------
+
+export type StroWalletCardMode = "sandbox" | "live";
+export type StroWalletCardType = "virtual" | "physical";
+export type StroWalletCardBrand = "Verve" | "AfriGo";
+export type StroWalletCardProvider = "black" | "white";
+
+export function getStroWalletCardMode(): StroWalletCardMode {
+  return process.env["STROWALLET_CARD_MODE"] === "sandbox" ? "sandbox" : "live";
+}
+
+export const createCardCustomerSchema = z.object({
+  firstname: z.string().trim().min(2, "First name is required").max(80),
+  lastname: z.string().trim().min(2, "Last name is required").max(80),
+  email: z.string().trim().email("Valid email is required"),
+  phone: z.string().trim().regex(/^234[789][01]\d{8}$/, "Phone must be in 234XXXXXXXXXX format"),
+  nin: z.string().trim().regex(/^\d{11}$/, "Enter a valid 11-digit NIN"),
+  dob: z.string().trim().regex(/^\d{4}\/\d{2}\/\d{2}$/, "Date of birth must be YYYY/MM/DD"),
+  name: z.string().trim().min(3, "Username is required").max(60),
+  line1: z.string().trim().min(4, "Street address is required").max(200),
+  city: z.string().trim().min(2, "City is required").max(80),
+  state: z.string().trim().min(2, "State code is required").max(40),
+  provider: z.enum(["black", "white"]).default("black"),
+});
+
+export type CreateCardCustomerInput = z.infer<typeof createCardCustomerSchema>;
+
+export const createNairaCardSchema = z.object({
+  customerId: z.string().trim().min(3, "Card customer ID is required").max(128),
+  type: z.enum(["virtual", "physical"]),
+  brand: z.enum(["Verve", "AfriGo"]).default("Verve"),
+  provider: z.enum(["black", "white"]).default("black"),
+  number: z.string().trim().regex(/^\d{12,19}$/, "Enter a valid physical card PAN").optional(),
+});
+
+export type CreateNairaCardInput = z.infer<typeof createNairaCardSchema>;
+
+export interface StroWalletIssuedCard {
+  cardId: string;
+  customerId: string;
+  type: StroWalletCardType;
+  brand: StroWalletCardBrand;
+  currency: string;
+  maskedPan: string;
+  expiryMonth: string;
+  expiryYear: string;
+  status: string;
+  provider: StroWalletCardProvider;
+}
+
+export interface StroWalletCardDetail {
+  cardNumberUrl: string;
+  cvvUrl: string;
+  expiryMonth: string;
+  expiryYear: string;
+  cardType: string;
+  cardBrand: string;
+  status: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+}
+
+async function stroWalletCardFetch(
+  endpoint: string,
+  method: "GET" | "POST" | "PUT",
+  params: Record<string, string | undefined>,
+  upstreamFetch: typeof fetch = fetch,
+): Promise<Record<string, unknown>> {
+  const url = new URL(`https://strowallet.com/api/${endpoint}`);
+  url.searchParams.set("public_key", getStrowalletPublicKey());
+  url.searchParams.set("mode", getStroWalletCardMode());
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") url.searchParams.set(key, value);
+  }
+  const response = await upstreamFetch(url.toString(), {
+    method,
+    headers: { accept: "application/json" },
+    redirect: "manual",
+    signal: AbortSignal.timeout(30_000),
+  });
+  const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!response.ok || !body || body["success"] === false || body["status"] === false) {
+    const message = strowalletMessage(body) || `StroWallet card request failed (${response.status}).`;
+    throw new Error(message);
+  }
+  return body;
+}
+
+export async function createStroWalletCardCustomer(
+  input: CreateCardCustomerInput,
+  upstreamFetch: typeof fetch = fetch,
+): Promise<{ customerId: string; status: string }> {
+  const parsed = createCardCustomerSchema.parse(input);
+  const body = await stroWalletCardFetch("naira_carduser", "POST", {
+    firstname: parsed.firstname,
+    lastname: parsed.lastname,
+    email: parsed.email,
+    phone: parsed.phone,
+    nin: parsed.nin,
+    dob: parsed.dob,
+    name: parsed.name,
+    line1: parsed.line1,
+    city: parsed.city,
+    state: parsed.state,
+    provider: parsed.provider,
+  }, upstreamFetch);
+  const data = (body["data"] && typeof body["data"] === "object" ? body["data"] : body) as Record<string, unknown>;
+  const customerId = String(data["customer_id"] ?? data["customerId"] ?? "").trim();
+  if (!customerId) throw new Error(strowalletMessage(body) || "StroWallet did not return a card customer ID.");
+  return { customerId, status: String(data["status"] ?? "active") };
+}
+
+export async function createStroWalletNairaCard(
+  input: CreateNairaCardInput,
+  upstreamFetch: typeof fetch = fetch,
+): Promise<StroWalletIssuedCard> {
+  const parsed = createNairaCardSchema.parse(input);
+  const body = await stroWalletCardFetch("naira_createcard", "POST", {
+    customerId: parsed.customerId,
+    type: parsed.type,
+    brand: parsed.brand,
+    provider: parsed.provider,
+    number: parsed.type === "physical" ? parsed.number : undefined,
+  }, upstreamFetch);
+  const data = (body["data"] && typeof body["data"] === "object" ? body["data"] : body) as Record<string, unknown>;
+  const cardId = String(data["card_id"] ?? data["cardId"] ?? "").trim();
+  if (!cardId) throw new Error(strowalletMessage(body) || "StroWallet did not return a card ID.");
+  return {
+    cardId,
+    customerId: String(data["customer_id"] ?? parsed.customerId),
+    type: parsed.type,
+    brand: (String(data["brand"] ?? parsed.brand) === "AfriGo" ? "AfriGo" : "Verve"),
+    currency: String(data["currency"] ?? "NGN"),
+    maskedPan: String(data["maskedPan"] ?? data["masked_pan"] ?? "•••• •••• •••• ••••"),
+    expiryMonth: String(data["expiryMonth"] ?? data["expiry_month"] ?? ""),
+    expiryYear: String(data["expiryYear"] ?? data["expiry_year"] ?? ""),
+    status: String(data["status"] ?? "active").toLowerCase(),
+    provider: parsed.provider,
+  };
+}
+
+export async function viewStroWalletNairaCard(
+  cardId: string,
+  upstreamFetch: typeof fetch = fetch,
+): Promise<StroWalletCardDetail> {
+  const body = await stroWalletCardFetch("naira_viewcard", "GET", { card_id: cardId }, upstreamFetch);
+  const data = (body["data"] && typeof body["data"] === "object" ? body["data"] : {}) as Record<string, unknown>;
+  return {
+    cardNumberUrl: String(data["card_number_url"] ?? ""),
+    cvvUrl: String(data["cvv_url"] ?? ""),
+    expiryMonth: String(data["expiry_month"] ?? ""),
+    expiryYear: String(data["expiry_year"] ?? ""),
+    cardType: String(data["card_type"] ?? ""),
+    cardBrand: String(data["card_brand"] ?? ""),
+    status: String(data["status"] ?? "active").toLowerCase(),
+    customerName: String(data["customer_name"] ?? ""),
+    customerEmail: String(data["customer_email"] ?? ""),
+    customerPhone: String(data["customer_phone"] ?? ""),
+  };
+}
+
+export async function updateStroWalletCardStatus(
+  cardId: string,
+  status: "active" | "inactive",
+  upstreamFetch: typeof fetch = fetch,
+): Promise<{ status: "active" | "inactive"; message: string }> {
+  const body = await stroWalletCardFetch("naira_ChangeStatus", "PUT", { card_id: cardId, status }, upstreamFetch);
+  return { status, message: String(body["message"] ?? `Card ${status === "active" ? "unfrozen" : "frozen"}.`) };
+}
+
+export async function getStroWalletCardHistory(
+  cardId: string,
+  upstreamFetch: typeof fetch = fetch,
+): Promise<unknown[]> {
+  const body = await stroWalletCardFetch("naira_cardhistory", "GET", { card_id: cardId }, upstreamFetch);
+  const data = body["data"] ?? body["transactions"];
+  return Array.isArray(data) ? data : [];
+}
+
+export async function changeStroWalletCardPin(
+  cardId: string,
+  oldPin: string,
+  newPin: string,
+  upstreamFetch: typeof fetch = fetch,
+): Promise<{ message: string }> {
+  const body = await stroWalletCardFetch("naira_changepin", "POST", {
+    card_id: cardId,
+    old_pin: oldPin,
+    new_pin: newPin,
+  }, upstreamFetch);
+  return { message: String(body["message"] ?? "Card PIN updated.") };
+}
+
+export async function resetStroWalletCardPin(
+  cardId: string,
+  newPin: string,
+  provider: StroWalletCardProvider,
+  cvv?: string,
+  upstreamFetch: typeof fetch = fetch,
+): Promise<{ message: string }> {
+  const body = await stroWalletCardFetch("naira_resetPin", "PUT", {
+    card_id: cardId,
+    new_pin: newPin,
+    provider,
+    cvv: provider === "white" ? cvv : undefined,
+  }, upstreamFetch);
+  return { message: String(body["message"] ?? "Card PIN reset successfully.") };
+}
+

@@ -74,7 +74,13 @@ async function refreshWallet() {
     const data = await loadWallet();
     if (!data) return;
     balanceMinor = Number.isSafeInteger(data.balanceMinor) && data.balanceMinor >= 0 ? data.balanceMinor : null;
-  } catch { balanceMinor = null; }
+  } catch (error) {
+    balanceMinor = null;
+    walletPromise = null;
+    if (el('walletBalance')?.dataset.visible === 'true') {
+      toast(error instanceof Error ? error.message : 'Balance unavailable right now.');
+    }
+  }
   renderBalance();
 }
 function renderPlans() {

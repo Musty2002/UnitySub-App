@@ -102,15 +102,18 @@ describe("Firebase profile records", () => {
     expect(html).not.toContain('id="unitysubSignupModePhone"');
   });
 
-  it("removes the Cards page and Cards navigation from the customer dashboard", () => {
+  it("replaces Refer & Earn with StroWallet Virtual and Physical Cards navigation", () => {
     const html = readFileSync(
       resolve(process.cwd(), "public/UNITYSUB_PHYSICAL_CARD_DISPLAY_FIXED.html"),
       "utf8",
     );
 
-    expect(html).not.toContain('id="cardsPage"');
-    expect(html).not.toContain("go('cards')");
-    expect(html).not.toContain('go("cards")');
+    expect(html).toContain('id="cardsPage"');
+    expect(html).toContain("go('cards')");
+    expect(html).toContain('id="unityVirtualCard"');
+    expect(html).toContain('id="unityPhysicalCard"');
+    expect(html).not.toContain('id="referralPage"');
+    expect(html).not.toContain("Refer & Earn");
   });
 
   it("limits profile reads to the owner or verified admin", () => {
