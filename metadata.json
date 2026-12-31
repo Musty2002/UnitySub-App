@@ -1,0 +1,6 @@
+{
+  "name": "UNITYSUB",
+  "description": "Access your UNITYSUB account, wallet, and digital services.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

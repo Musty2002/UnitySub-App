@@ -397,7 +397,7 @@ function setLocalProfile(profile) {
   const preferredName = profile.nickname || displayName;
   const firstName = preferredName.trim().split(/\s+/)[0] || "";
   const greeting = element("dashboardGreeting");
-  if (greeting) greeting.textContent = `Hi, ${preferredName}`;
+  if (greeting) greeting.textContent = preferredName;
   const lockTitle = element("lockScreenTitle");
   if (lockTitle) {
     lockTitle.textContent = firstName ? `Welcome back, ${firstName}` : "Welcome back";
@@ -639,7 +639,7 @@ function showApp(user, profile) {
   if (app) app.style.display = "";
   const name = profile.nickname || profile.displayName || user.displayName || "UNITYSUB User";
   const greeting = element("dashboardGreeting");
-  if (greeting) greeting.textContent = `Hi, ${name}`;
+  if (greeting) greeting.textContent = name;
   if (typeof window.go === "function") window.go("home");
 }
 

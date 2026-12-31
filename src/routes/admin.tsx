@@ -106,8 +106,12 @@ function AdminSignInGate() {
   return (
     <div className="mx-auto my-8 max-w-md rounded-lg border border-border bg-card p-6 sm:p-8">
       <div className="mb-6 flex items-center gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-          <ShieldCheck className="size-5" />
+        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-border">
+          <img
+            src="/assets/aistudio/unitylogo_fed8b654.jpeg"
+            alt="UNITYSUB"
+            className="size-full scale-125 object-cover"
+          />
         </div>
         <div>
           <h1 className="text-lg font-bold">Admin Sign-In</h1>
@@ -237,8 +241,12 @@ function AdminLayoutInner() {
         )}
       >
         <div className="flex h-20 shrink-0 items-center gap-3 border-b border-sidebar-border px-5">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-            <ShieldCheck className="size-6" />
+          <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-white/40">
+            <img
+              src="/assets/aistudio/unitylogo_fed8b654.jpeg"
+              alt="UNITYSUB"
+              className="size-full scale-125 object-cover"
+            />
           </div>
           {!collapsed && (
             <div className="min-w-0">
