@@ -5,6 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta content="#1E49B8" name="theme-color"/>
+<link rel="preload" as="image" href="/assets/aistudio/unitylogo_fed8b654.jpeg" fetchpriority="high"/>
 <title>UNITYSUB | Premium Digital Services</title>
 <meta content="UNITYSUB digital services application." name="description"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -802,21 +803,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGenderPicker()}
 body.dark-mode .meter-type-trigger{background:#111C31;border-color:#263C63}body.dark-mode .meter-type-trigger-copy strong{color:#E8EEF8}body.dark-mode .meter-picker-dialog{background:#111C31;border-color:#263C63}body.dark-mode .meter-picker-head h3{color:#E8EEF8}body.dark-mode .meter-picker-option{background:#172e27;border-color:#263C63}body.dark-mode .meter-picker-option-copy strong{color:#E8EEF8}body.dark-mode .meter-picker-option.selected{background:#1c3c32;border-color:#8b9d45}
 </style>
 <style id="unitysub-branding-v1">
-#zumaSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;background:radial-gradient(circle at 50% 34%,#115845 0%,#073327 54%,#031d16 100%);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),visibility .48s ease}
+#zumaSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;background-color:#1E45AF;background:radial-gradient(circle at 50% 28%,rgba(147,197,253,0.34) 0%,transparent 52%),linear-gradient(160deg,#2555CF 0%,#1E45AF 52%,#122A72 100%);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),visibility .48s ease}
 #zumaSplash.hide{opacity:0;transform:scale(1.03);visibility:hidden;pointer-events:none}
 #zumaSplash .us-splash-bg-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #zumaSplash .us-splash-center{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;margin-top:-28px}
-#zumaSplash .us-splash-medallion{position:relative;width:112px;height:112px;border-radius:30px;padding:10px;background:#eff8f2;box-shadow:0 24px 56px rgba(2,20,14,0.48),0 0 0 1.5px rgba(232,199,102,0.52),0 0 38px rgba(226,192,101,0.18),inset 0 1px 0 rgba(255,255,255,0.92);display:grid;place-items:center;animation:usSplashEmblem .72s cubic-bezier(.16,1,.3,1) both}
-#zumaSplash .us-splash-medallion::after{content:"";position:absolute;inset:-8px;border-radius:36px;border:1px solid rgba(232,199,102,0.28);pointer-events:none;animation:usSplashRing 2.2s ease-in-out infinite}
-#zumaSplash .splash-logo{display:block;width:100%;height:100%;border-radius:20px;object-fit:contain;background:#eff8f2}
-#zumaSplash .us-splash-wordmark{margin-top:24px;font-size:30px;font-weight:800;letter-spacing:-0.03em;color:#ffffff;line-height:1.1;animation:usSplashFadeUp .65s cubic-bezier(.16,1,.3,1) .14s both}
-#zumaSplash .us-splash-wordmark span{color:#f2d67c}
-#zumaSplash .us-splash-rule{width:38px;height:2.5px;border-radius:999px;margin:12px auto 11px;background:linear-gradient(90deg,rgba(232,199,102,0.15),#f2d67c,rgba(232,199,102,0.15));animation:usSplashFadeUp .65s cubic-bezier(.16,1,.3,1) .22s both}
-#zumaSplash .us-splash-tagline{font-size:13px;font-weight:500;color:rgba(214,235,227,0.82);letter-spacing:0.01em;animation:usSplashFadeUp .65s cubic-bezier(.16,1,.3,1) .28s both}
+#zumaSplash .us-splash-medallion{position:relative;width:112px;height:112px;border-radius:50%;padding:0;overflow:hidden;background:#FFFFFF;box-shadow:0 24px 56px rgba(9,22,64,0.38),0 0 0 4px rgba(255,255,255,0.88),0 0 46px rgba(147,197,253,0.36);display:grid;place-items:center;animation:usSplashEmblem .72s cubic-bezier(.16,1,.3,1) both}
+#zumaSplash .us-splash-medallion::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(255,255,255,0.36);pointer-events:none;animation:usSplashRing 2.2s ease-in-out infinite}
+#zumaSplash .splash-logo{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#FFFFFF;transform:scale(1.26)}
+#zumaSplash .us-splash-wordmark{margin-top:24px;font-size:30px;font-weight:800;letter-spacing:-0.03em;color:#FFFFFF;line-height:1.1;animation:usSplashFadeUp .65s cubic-bezier(.16,1,.3,1) .14s both}
+#zumaSplash .us-splash-wordmark span{color:#DBEAFE}
+#zumaSplash .us-splash-rule{width:38px;height:2.5px;border-radius:999px;margin:12px auto 11px;background:linear-gradient(90deg,rgba(255,255,255,0.18),#FFFFFF,rgba(255,255,255,0.18));animation:usSplashFadeUp .65s cubic-bezier(.16,1,.3,1) .22s both}
+#zumaSplash .us-splash-tagline{font-size:13px;font-weight:500;color:rgba(255,255,255,0.92);letter-spacing:0.01em;animation:usSplashFadeUp .65s cubic-bezier(.16,1,.3,1) .28s both}
 #zumaSplash .us-splash-footer{position:absolute;left:0;right:0;bottom:max(34px,env(safe-area-inset-bottom,34px));z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;animation:usSplashFadeUp .65s cubic-bezier(.16,1,.3,1) .34s both}
-#zumaSplash .us-splash-progress{width:132px;height:3px;border-radius:999px;background:rgba(255,255,255,0.13);overflow:hidden;position:relative}
-#zumaSplash .us-splash-progress span{display:block;height:100%;width:52%;border-radius:999px;background:linear-gradient(90deg,#c99f32,#f8e498,#d7b148);animation:usSplashBar 1.35s cubic-bezier(.4,0,.2,1) infinite}
-#zumaSplash .splash-caption{margin:0;color:rgba(232,199,102,0.78);font:700 10px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:0.22em;text-transform:uppercase}
+#zumaSplash .us-splash-progress{width:132px;height:3px;border-radius:999px;background:rgba(255,255,255,0.24);overflow:hidden;position:relative}
+#zumaSplash .us-splash-progress span{display:block;height:100%;width:52%;border-radius:999px;background:linear-gradient(90deg,#DBEAFE,#FFFFFF,#DBEAFE);animation:usSplashBar 1.35s cubic-bezier(.4,0,.2,1) infinite}
+#zumaSplash .splash-caption{margin:0;color:rgba(255,255,255,0.88);font:700 10px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:0.22em;text-transform:uppercase}
 @keyframes zumaSpin{to{transform:rotate(360deg)}}
 @keyframes usSplashEmblem{0%{opacity:0;transform:scale(.84) translateY(12px)}100%{opacity:1;transform:scale(1) translateY(0)}}
 @keyframes usSplashFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
@@ -1313,7 +1314,7 @@ body.dark-mode #unityStroCardModalOverlay textarea{background:#17352d!important;
 </svg>
 <div class="us-splash-center">
 <div class="us-splash-medallion">
-<img alt="UnitySub" class="splash-logo" src="/assets/aistudio/unitylogo_fed8b654.jpeg" referrerpolicy="no-referrer"/>
+<img alt="UnitySub" class="splash-logo" src="/assets/aistudio/unitylogo_fed8b654.jpeg" fetchpriority="high" decoding="sync" referrerpolicy="no-referrer"/>
 </div>
 <div class="us-splash-wordmark">Unity<span>Sub</span></div>
 <div class="us-splash-rule" aria-hidden="true"></div>

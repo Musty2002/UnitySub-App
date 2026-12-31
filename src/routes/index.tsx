@@ -22,10 +22,10 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <main className="fixed inset-0 h-dvh w-full overflow-hidden bg-background">
+    <main className="fixed inset-0 h-dvh w-full overflow-hidden bg-[#1E45AF]">
       <iframe
         title="UNITYSUB premium digital services app"
-        src="/UNITYSUB_PHYSICAL_CARD_DISPLAY_FIXED.html?v=royal-6"
+        src="/UNITYSUB_PHYSICAL_CARD_DISPLAY_FIXED.html?v=royal-7"
         className="h-full w-full border-0"
       />
     </main>
