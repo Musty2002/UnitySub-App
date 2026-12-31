@@ -1542,123 +1542,286 @@ body.dark-mode #unityStroCardModalOverlay textarea{background:#17352d!important;
 </header>
 
 <div class="rb-home-body">
-  <div class="balance-card rb-balance-card">
-    <div class="rb-glow-tr" aria-hidden="true"></div>
-    <div class="rb-glow-bl" aria-hidden="true"></div>
-    <div class="card-head rb-balance-head">
+  <div class="balance-card rb-balance-card ud-balance-card">
+    <svg class="ud-balance-waves" viewBox="0 0 380 190" fill="none" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="udWaveGradA" x1="120" y1="0" x2="380" y2="190" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#60A5FA" stop-opacity="0"/>
+          <stop offset="45%" stop-color="#93C5FD" stop-opacity="0.48"/>
+          <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.08"/>
+        </linearGradient>
+        <linearGradient id="udWaveGradB" x1="150" y1="190" x2="380" y2="10" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#2563EB" stop-opacity="0"/>
+          <stop offset="52%" stop-color="#60A5FA" stop-opacity="0.58"/>
+          <stop offset="100%" stop-color="#DBEAFE" stop-opacity="0.14"/>
+        </linearGradient>
+      </defs>
+      <g opacity="0.9">
+        <path d="M196 -14 C166 56, 250 112, 392 98" stroke="url(#udWaveGradA)" stroke-width="1"/>
+        <path d="M204 -14 C172 62, 254 120, 392 108" stroke="url(#udWaveGradA)" stroke-width="1"/>
+        <path d="M213 -14 C178 68, 258 128, 392 118" stroke="url(#udWaveGradA)" stroke-width="1"/>
+        <path d="M222 -14 C185 74, 262 136, 392 128" stroke="url(#udWaveGradA)" stroke-width="1"/>
+        <path d="M232 -14 C192 80, 267 144, 392 138" stroke="url(#udWaveGradA)" stroke-width="1"/>
+        <path d="M242 -14 C200 86, 272 152, 392 148" stroke="url(#udWaveGradA)" stroke-width="1"/>
+        <path d="M253 -14 C208 92, 277 160, 392 158" stroke="url(#udWaveGradA)" stroke-width="1"/>
+        <path d="M264 -14 C216 98, 282 168, 392 168" stroke="url(#udWaveGradA)" stroke-width="1"/>
+        <path d="M162 204 C228 134, 284 74, 392 112" stroke="url(#udWaveGradB)" stroke-width="1.15"/>
+        <path d="M174 204 C236 138, 290 80, 392 122" stroke="url(#udWaveGradB)" stroke-width="1.1"/>
+        <path d="M186 204 C244 142, 296 86, 392 132" stroke="url(#udWaveGradB)" stroke-width="1.05"/>
+        <path d="M198 204 C252 146, 302 92, 392 142" stroke="url(#udWaveGradB)" stroke-width="1"/>
+        <path d="M210 204 C260 150, 308 98, 392 152" stroke="url(#udWaveGradB)" stroke-width="0.95"/>
+        <path d="M222 204 C268 154, 314 104, 392 162" stroke="url(#udWaveGradB)" stroke-width="0.9"/>
+        <path d="M234 204 C276 158, 320 110, 392 172" stroke="url(#udWaveGradB)" stroke-width="0.85"/>
+        <path d="M150 204 C220 130, 278 68, 392 102" stroke="url(#udWaveGradB)" stroke-width="0.85" opacity="0.65"/>
+        <path d="M138 204 C212 126, 272 62, 392 92" stroke="url(#udWaveGradB)" stroke-width="0.75" opacity="0.45"/>
+        <path d="M276 196 C296 124, 332 62, 392 26" stroke="url(#udWaveGradA)" stroke-width="0.95" opacity="0.75"/>
+        <path d="M288 196 C306 128, 340 68, 392 36" stroke="url(#udWaveGradA)" stroke-width="0.9" opacity="0.6"/>
+        <path d="M300 196 C316 132, 348 74, 392 46" stroke="url(#udWaveGradA)" stroke-width="0.85" opacity="0.48"/>
+      </g>
+    </svg>
+    <div class="card-head rb-balance-head ud-balance-head">
       <span>Total Balance</span>
-      <button aria-label="Show balance" class="wallet-eye rb-eye-btn" id="balanceToggle" onclick="toggleBalance()" title="Show balance" type="button">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      <button aria-label="Show balance" class="wallet-eye rb-eye-btn ud-eye-btn" id="balanceToggle" onclick="toggleBalance()" title="Show balance" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
         <span>Show</span>
       </button>
     </div>
-    <div class="balance rb-balance-amount" data-visible="false" id="walletBalance">₦ ••••••</div>
-    <div class="balance-actions rb-balance-actions">
-      <button class="actionbtn rb-action-btn" onclick="go('addmoney')" type="button">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <div class="balance rb-balance-amount ud-balance-amount" data-visible="false" id="walletBalance">₦ ••••••</div>
+    <div class="balance-actions rb-balance-actions ud-balance-actions">
+      <button class="actionbtn rb-action-btn ud-btn-fund" onclick="go('addmoney')" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         <span>Fund Wallet</span>
       </button>
-      <button class="actionbtn rb-action-btn" onclick="go('send')" type="button">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      <button class="actionbtn rb-action-btn ud-btn-transfer" onclick="go('send')" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 3 4 4-4 4"/><path d="M3 7h18"/><path d="m7 21-4-4 4-4"/><path d="M21 17H3"/></svg>
         <span>Transfer</span>
       </button>
     </div>
   </div>
 
-  <div class="rb-section-block">
-    <div class="section-title rb-sec-head">
+  <div class="rb-section-block ud-section-block">
+    <div class="section-title rb-sec-head ud-sec-head">
       <span>Quick Services</span>
-      <button class="textlink rb-view-all" onclick="go('allservices')" type="button">
-        <span>View All</span>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      <button class="textlink rb-view-all ud-view-all" onclick="go('allservices')" type="button">
+        <span>View all</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
     </div>
-    <div class="rb-quick-card">
-      <div class="quickgrid rb-quick-grid">
-        <button class="rb-quick-item" onclick="go('data')" type="button">
-          <span class="rb-quick-circle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+    <div class="rb-quick-card ud-quick-card">
+      <div class="quickgrid rb-quick-grid ud-quick-grid">
+        <button class="rb-quick-item ud-quick-item" onclick="go('data')" type="button">
+          <span class="rb-quick-circle ud-tile ud-tile-data" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M6 12.6a10 10 0 0 1 12 0"/><path d="M9.5 16.2a5 5 0 0 1 5 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor" stroke="none"/></svg>
           </span>
-          <span class="rb-quick-label">Data</span>
+          <span class="rb-quick-label ud-quick-label">Data</span>
         </button>
-        <button class="rb-quick-item" onclick="go('airtime')" type="button">
-          <span class="rb-quick-circle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        <button class="rb-quick-item ud-quick-item" onclick="go('airtime')" type="button">
+          <span class="rb-quick-circle ud-tile ud-tile-airtime" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="rgba(22,197,68,0.12)"/><line x1="10.2" y1="18.2" x2="13.8" y2="18.2"/></svg>
           </span>
-          <span class="rb-quick-label">Airtime</span>
+          <span class="rb-quick-label ud-quick-label">Airtime</span>
         </button>
-        <button class="rb-quick-item" onclick="go('electricity')" type="button">
-          <span class="rb-quick-circle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+        <button class="rb-quick-item ud-quick-item" onclick="go('electricity')" type="button">
+          <span class="rb-quick-circle ud-tile ud-tile-elec" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+              <defs>
+                <radialGradient id="udBulbGlow" cx="46%" cy="38%" r="58%">
+                  <stop offset="0%" stop-color="#FFFBEB"/>
+                  <stop offset="45%" stop-color="#FDE047"/>
+                  <stop offset="100%" stop-color="#F59E0B"/>
+                </radialGradient>
+              </defs>
+              <path d="M12 2.4c-3.85 0-6.8 2.9-6.8 6.55 0 2.35 1.15 4.2 2.55 5.45.72.65 1.15 1.48 1.25 2.4h6c.1-.92.53-1.75 1.25-2.4 1.4-1.25 2.55-3.1 2.55-5.45 0-3.65-2.95-6.55-6.8-6.55Z" fill="url(#udBulbGlow)" stroke="#D97706" stroke-width="1.2"/>
+              <path d="M9.4 17.6h5.2M9.8 19.6h4.4M10.7 21.3h2.6" stroke="#92400E" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M10.5 11.5c0-1.1.7-1.9 1.5-1.9s1.5.8 1.5 1.9" fill="none" stroke="#FFFBEB" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
           </span>
-          <span class="rb-quick-label">Electricity</span>
+          <span class="rb-quick-label ud-quick-label">Electricity</span>
         </button>
-        <button class="rb-quick-item" onclick="go('cable')" type="button">
-          <span class="rb-quick-circle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="19" x2="12" y2="21"/><text x="12" y="14.5" text-anchor="middle" fill="white" stroke="none" font-size="7" font-weight="700">TV</text></svg>
+        <button class="rb-quick-item ud-quick-item" onclick="go('cable')" type="button">
+          <span class="rb-quick-circle ud-tile ud-tile-cable" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m8.2 3.2 3.8 3.6 3.8-3.6"/><rect x="3" y="6.8" width="18" height="12.4" rx="2.8" fill="rgba(109,40,217,0.08)"/><polygon points="10.2,10.3 15.2,13 10.2,15.7" fill="currentColor" stroke="none"/></svg>
           </span>
-          <span class="rb-quick-label">Cables</span>
+          <span class="rb-quick-label ud-quick-label">Cable TV</span>
         </button>
       </div>
     </div>
   </div>
 
-  <button class="rb-feature-banner" onclick="go('cards')" type="button">
-    <span class="rb-feature-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
-    </span>
-    <span class="rb-feature-copy">
-      <strong>Virtual &amp; Physical Cards</strong>
-      <small>Instant Verve &amp; AfriGo Naira cards</small>
-    </span>
-    <svg class="rb-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-  </button>
+  <div class="ud-promo-carousel" id="homePromoCarousel" role="region" aria-roledescription="carousel" aria-label="Featured cards and TV promotions">
+    <div class="ud-promo-viewport">
+      <div class="ud-promo-track" id="homePromoTrack">
+        <div class="ud-promo-slide">
+          <button class="ud-cards-banner" onclick="go('cards')" type="button">
+            <span class="ud-card-stack" aria-hidden="true">
+              <span class="ud-mini-card ud-mini-back">
+                <img src="/assets/aistudio/unitylogo_fed8b654.jpeg" alt="" referrerpolicy="no-referrer"/>
+              </span>
+              <span class="ud-mini-card ud-mini-front">
+                <span class="ud-mini-top">
+                  <svg viewBox="0 0 24 18" width="18" height="13" aria-hidden="true">
+                    <rect x="0.5" y="0.5" width="23" height="17" rx="3" fill="#F5C451" stroke="#C59124" stroke-width="1"/>
+                    <path d="M0.5 6.5h7.5v5H0.5M16 6.5h7.5v5H16M8 0.5v17M16 0.5v17M8 9h8" stroke="#9A6E14" stroke-width="0.9" fill="none"/>
+                  </svg>
+                  <svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="rgba(255,255,255,0.86)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6.5 14a6 6 0 0 0 0-8"/>
+                    <path d="M10 15.8a8.8 8.8 0 0 0 0-11.6"/>
+                    <path d="M13.5 17.5a11.5 11.5 0 0 0 0-15"/>
+                  </svg>
+                </span>
+                <span class="ud-mini-bottom">
+                  <span class="ud-mini-verve"><i></i>Verve</span>
+                  <span class="ud-mini-afrigo">UnityCard</span>
+                </span>
+              </span>
+            </span>
+            <span class="ud-cards-divider" aria-hidden="true"></span>
+            <span class="ud-cards-copy">
+              <strong>Virtual &amp; Physical Cards</strong>
+              <small>Verve &amp; UnityCard Naira cards</small>
+            </span>
+            <svg class="ud-cards-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
 
-  <article class="rb-promo-banner" onclick="go('cable')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('cable')}" role="button" tabindex="0">
-    <div class="rb-promo-copy">
-      <p class="rb-promo-kicker">Get Instant</p>
-      <h3>TV Cable<br/>Subscriptions</h3>
-      <span class="rb-promo-tag">
-        <svg viewBox="0 0 24 24" width="12" height="12" fill="#facc15" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        Fast &amp; Reliable
-      </span>
-      <div class="rb-promo-trust">
-        <span>Instant<br/>Activation</span>
-        <i aria-hidden="true"></i>
-        <span>Secure<br/>Payments</span>
-        <i aria-hidden="true"></i>
-        <span>Trusted<br/>Service</span>
-      </div>
-    </div>
-    <div class="rb-promo-art" aria-hidden="true">
-      <div class="rb-tv-frame">
-        <div class="rb-tv-grid">
-          <div class="rb-tv-brand">
-            <strong>TV</strong>
-            <small>Entertainment<br/>at your<br/>fingertips</small>
-          </div>
-          <div class="rb-tv-tiles">
-            <span class="rb-tv-tile rb-dstv">DStv</span>
-            <span class="rb-tv-tile rb-gotv">GOtv</span>
-            <span class="rb-tv-tile rb-star">StarTimes</span>
-            <span class="rb-tv-tile rb-canal">CANAL+</span>
-            <span class="rb-tv-tile rb-amc">AMC</span>
-            <span class="rb-tv-tile rb-tnt">TNT</span>
-          </div>
+        <div class="ud-promo-slide">
+          <article class="ud-tv-banner" onclick="go('cable')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('cable')}" role="button" tabindex="0">
+            <div class="ud-tv-copy">
+              <h3>TV Cable<br/>Subscriptions</h3>
+              <span class="ud-tv-cta">Subscribe now</span>
+            </div>
+            <div class="ud-tv-art" aria-hidden="true">
+              <svg viewBox="0 0 184 114" class="ud-tv-svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="udStadiumSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#05133A"/>
+                    <stop offset="52%" stop-color="#0B3B8C"/>
+                    <stop offset="100%" stop-color="#1E6FD9"/>
+                  </linearGradient>
+                  <linearGradient id="udPitch" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#166534"/>
+                    <stop offset="48%" stop-color="#22A046"/>
+                    <stop offset="100%" stop-color="#15803D"/>
+                  </linearGradient>
+                  <radialGradient id="udFloodL" cx="0.2" cy="0.16" r="0.52">
+                    <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.95"/>
+                    <stop offset="35%" stop-color="#7DD3FC" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="udFloodR" cx="0.82" cy="0.16" r="0.52">
+                    <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.95"/>
+                    <stop offset="35%" stop-color="#7DD3FC" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                  </radialGradient>
+                  <clipPath id="udTvScreenClip">
+                    <rect x="10" y="9" width="164" height="84" rx="2.5"/>
+                  </clipPath>
+                </defs>
+                <ellipse cx="92" cy="107" rx="68" ry="4.5" fill="rgba(2,18,66,0.48)"/>
+                <path d="M32 97 22 108M152 97 162 108" stroke="#0B1224" stroke-width="4.2" stroke-linecap="round"/>
+                <rect x="6" y="5" width="172" height="92" rx="6" fill="#0B1224" stroke="#334155" stroke-width="1.2"/>
+                <g clip-path="url(#udTvScreenClip)">
+                  <rect x="10" y="9" width="164" height="84" fill="url(#udStadiumSky)"/>
+                  <ellipse cx="92" cy="54" rx="95" ry="26" fill="#0C2A69" opacity="0.72"/>
+                  <ellipse cx="92" cy="58" rx="90" ry="18" fill="#173D7D"/>
+                  <g fill="rgba(224,242,254,0.34)">
+                    <circle cx="28" cy="49" r="1"/><circle cx="38" cy="47" r="1"/><circle cx="48" cy="48" r="1"/>
+                    <circle cx="60" cy="46" r="1"/><circle cx="74" cy="46" r="1"/><circle cx="92" cy="45" r="1"/>
+                    <circle cx="110" cy="46" r="1"/><circle cx="124" cy="46" r="1"/><circle cx="136" cy="48" r="1"/>
+                    <circle cx="146" cy="47" r="1"/><circle cx="156" cy="49" r="1"/>
+                  </g>
+                  <rect x="10" y="56" width="164" height="37" fill="url(#udPitch)"/>
+                  <path d="M40 56 12 93M66 56 54 93M92 56 92 93M118 56 130 93M144 56 172 93" stroke="rgba(187,247,208,0.22)" stroke-width="9"/>
+                  <path d="M10 56h164" stroke="#DCFCE7" stroke-width="1.1" opacity="0.85"/>
+                  <path d="M62 56 50 71h84l-12-15" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.1"/>
+                  <rect x="74" y="45" width="36" height="13" fill="rgba(226,232,240,0.22)" stroke="#FFFFFF" stroke-width="1.3"/>
+                  <path d="M80 45v13M86 45v13M92 45v13M98 45v13M104 45v13M74 49.5h36M74 54h36" stroke="rgba(255,255,255,0.45)" stroke-width="0.6"/>
+                  <rect x="10" y="9" width="164" height="84" fill="url(#udFloodL)"/>
+                  <rect x="10" y="9" width="164" height="84" fill="url(#udFloodR)"/>
+                  <g fill="#FFFFFF" opacity="0.92">
+                    <rect x="24" y="18" width="18" height="4" rx="1"/>
+                    <rect x="142" y="18" width="18" height="4" rx="1"/>
+                  </g>
+                  <ellipse cx="92" cy="87.5" rx="15" ry="3.2" fill="rgba(5,46,22,0.52)"/>
+                  <g transform="translate(92,75)">
+                    <circle cx="0" cy="0" r="12.5" fill="#F8FAFC" stroke="#1E293B" stroke-width="0.9"/>
+                    <polygon points="0,-4.6 4.4,-1.4 2.7,3.7 -2.7,3.7 -4.4,-1.4" fill="#0F172A"/>
+                    <path d="M0,-4.6 0,-9.5M4.4,-1.4 9.2,-3.1M2.7,3.7 6,7.6M-2.7,3.7 -6,7.6M-4.4,-1.4 -9.2,-3.1" stroke="#0F172A" stroke-width="1.1"/>
+                    <polygon points="-2.8,-12 2.8,-12 0,-9.2" fill="#0F172A"/>
+                    <polygon points="9.2,-3.1 12.1,-0.5 11.4,4.2 8.2,1.6" fill="#0F172A"/>
+                    <polygon points="-9.2,-3.1 -12.1,-0.5 -11.4,4.2 -8.2,1.6" fill="#0F172A"/>
+                    <polygon points="6,7.6 8.5,8.8 3.6,12 2.4,9.8" fill="#0F172A"/>
+                    <polygon points="-6,7.6 -8.5,8.8 -3.6,12 -2.4,9.8" fill="#0F172A"/>
+                    <ellipse cx="-4.2" cy="-5.2" rx="4.2" ry="2.2" fill="#FFFFFF" opacity="0.55" transform="rotate(-28 -4.2 -5.2)"/>
+                  </g>
+                  <path d="M10 9h72L42 93H10Z" fill="rgba(255,255,255,0.06)"/>
+                </g>
+              </svg>
+            </div>
+          </article>
+        </div>
+
+        <div class="ud-promo-slide" aria-hidden="true">
+          <button class="ud-cards-banner" onclick="go('cards')" tabindex="-1" type="button">
+            <span class="ud-card-stack" aria-hidden="true">
+              <span class="ud-mini-card ud-mini-back">
+                <img src="/assets/aistudio/unitylogo_fed8b654.jpeg" alt="" referrerpolicy="no-referrer"/>
+              </span>
+              <span class="ud-mini-card ud-mini-front">
+                <span class="ud-mini-top">
+                  <svg viewBox="0 0 24 18" width="18" height="13" aria-hidden="true">
+                    <rect x="0.5" y="0.5" width="23" height="17" rx="3" fill="#F5C451" stroke="#C59124" stroke-width="1"/>
+                    <path d="M0.5 6.5h7.5v5H0.5M16 6.5h7.5v5H16M8 0.5v17M16 0.5v17M8 9h8" stroke="#9A6E14" stroke-width="0.9" fill="none"/>
+                  </svg>
+                  <svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="rgba(255,255,255,0.86)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6.5 14a6 6 0 0 0 0-8"/>
+                    <path d="M10 15.8a8.8 8.8 0 0 0 0-11.6"/>
+                    <path d="M13.5 17.5a11.5 11.5 0 0 0 0-15"/>
+                  </svg>
+                </span>
+                <span class="ud-mini-bottom">
+                  <span class="ud-mini-verve"><i></i>Verve</span>
+                  <span class="ud-mini-afrigo">UnityCard</span>
+                </span>
+              </span>
+            </span>
+            <span class="ud-cards-divider" aria-hidden="true"></span>
+            <span class="ud-cards-copy">
+              <strong>Virtual &amp; Physical Cards</strong>
+              <small>Verve &amp; UnityCard Naira cards</small>
+            </span>
+            <svg class="ud-cards-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
         </div>
       </div>
     </div>
-  </article>
+    <div class="ud-promo-dots" aria-label="Choose promotion">
+      <button type="button" class="ud-promo-dot is-active" data-slide-to="0" aria-label="Show Virtual and Physical Cards"></button>
+      <button type="button" class="ud-promo-dot" data-slide-to="1" aria-label="Show TV Cable Subscriptions"></button>
+    </div>
+  </div>
 
-  <div class="rb-section-block">
-    <div class="section-title rb-sec-head">
+  <div class="rb-section-block ud-section-block">
+    <div class="section-title rb-sec-head ud-sec-head">
       <span>Recent Activity</span>
-      <button class="textlink rb-view-all" onclick="go('history')" type="button">
-        <span>View All</span>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      <button class="textlink rb-view-all ud-view-all" onclick="go('history')" type="button">
+        <span>View all</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
     </div>
-    <div class="transaction-list rb-activity-card" id="homeTransactionList"><div class="empty">No transactions yet. Your verified transaction activity will appear here.</div></div>
+    <div class="transaction-list rb-activity-card ud-activity-card" id="homeTransactionList">
+      <div class="ud-empty-state">
+        <span class="ud-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3h12a1 1 0 0 1 1 1v17l-2.33-1.4-2.34 1.4-2.33-1.4-2.33 1.4L7.33 19.6 5 21V4a1 1 0 0 1 1-1Z"/>
+            <line x1="9" y1="8" x2="15" y2="8"/>
+            <line x1="9" y1="11.5" x2="15" y2="11.5"/>
+            <line x1="9" y1="15" x2="12.5" y2="15"/>
+          </svg>
+        </span>
+        <p>No transactions yet.</p>
+      </div>
+    </div>
   </div>
 </div>
 </section>
@@ -1795,7 +1958,7 @@ body.dark-mode #unityStroCardModalOverlay textarea{background:#17352d!important;
         <span class="rb-quick-circle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V6.5L12 3l8 3.5V21"/><path d="M3 21h18"/><path d="M9 21v-4h6v4"/></svg></span>
         <span>CAC Services</span>
       </button>
-      <button class="rb-svc-tile" data-name="virtual physical cards verve afrigo debit" onclick="go('cards')" type="button">
+      <button class="rb-svc-tile" data-name="virtual physical cards verve unitycard debit" onclick="go('cards')" type="button">
         <span class="rb-quick-circle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
         <span>Debit Cards</span>
       </button>
@@ -2135,7 +2298,7 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
   </button>
   <button class="unity-card-tab" id="physicalCardTab" type="button" role="tab" aria-selected="false" onclick="selectUnityCard('physical')">
     <span class="unity-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><rect x="6" y="9.5" width="4" height="3" rx=".7"/><path d="M14 15h4"/></svg></span>
-    <span><b>Physical Card</b><small>Verve &amp; AfriGo ATM</small></span>
+    <span><b>Physical Card</b><small>Verve &amp; UnityCard ATM</small></span>
   </button>
 </div>
 
@@ -2205,7 +2368,7 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
       <div class="unity-card-magstripe"></div>
       <div class="unity-card-signature-label">AUTHORISED SIGNATURE &amp; CVV</div>
       <div class="unity-card-signature-row"><div class="unity-card-signature">UNITYSUB PHYSICAL ATM CARD</div><div class="unity-card-demo-cvv">•••</div></div>
-      <div class="unity-card-legal">Issued via StroWallet Naira Card programme (Verve &amp; AfriGo). Keep your 4-digit card PIN private.</div>
+      <div class="unity-card-legal">Issued via StroWallet Naira Card programme (Verve &amp; UnityCard). Keep your 4-digit card PIN private.</div>
       <div class="unity-card-lost">Card missing? Freeze it immediately below or reset your PIN anytime.</div>
       <div class="unity-card-back-note">UNITYSUB · STROWALLET</div>
     </div>
@@ -2229,7 +2392,7 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
   <div class="unity-actions-head">
     <div>
       <h3 id="unityCardActionTitle">Get a Virtual Card</h3>
-      <p id="unityCardActionText">Create an instant Verve or AfriGo virtual Naira card backed by StroWallet.</p>
+      <p id="unityCardActionText">Create an instant Verve or UnityCard virtual Naira card backed by StroWallet.</p>
     </div>
   </div>
   <div class="unity-card-action-grid" id="unityCardManageGrid" hidden>
@@ -2271,7 +2434,7 @@ body.dark-mode .us-personal-account{box-shadow:0 10px 24px #0003}
   </div>
   <div class="unity-sec-row">
     <span class="unity-sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg></span>
-    <div><strong>Verve &amp; AfriGo Naira Support</strong><small>Switch effortlessly between instant virtual cards and ATM/POS physical cards.</small></div>
+    <div><strong>Verve &amp; UnityCard Naira Support</strong><small>Switch effortlessly between instant virtual cards and ATM/POS physical cards.</small></div>
   </div>
   <div class="unity-sec-row">
     <span class="unity-sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
@@ -3915,7 +4078,7 @@ function getZumaDemoTransactions(){
 function renderZumaTransactionHistory(){
  const items=getZumaDemoTransactions();
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const empty='<div class="empty">No transactions yet. Your completed transactions will appear here.</div>';
+ const empty='<div class="ud-empty-state"><span class="ud-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-2.33-1.4-2.34 1.4-2.33-1.4-2.33 1.4L7.33 19.6 5 21V4a1 1 0 0 1 1-1Z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="11.5" x2="15" y2="11.5"/><line x1="9" y1="15" x2="12.5" y2="15"/></svg></span><p>No transactions yet.</p></div>';
  const row=t=>'<button type="button" class="tx unitysub-history-row" onclick="showZumaHistoryReceipt(\''+esc(t.reference||'')+'\')" aria-label="View receipt for '+esc(t.title||'transaction')+'"><span class="tx-icon">↗</span><span class="tx-info"><strong>'+esc(t.title)+'</strong><small>'+esc(t.date)+' · '+esc(t.reference)+'</small><small style="color:#a17b31">'+esc(t.status||'PENDING VERIFICATION')+'</small></span><span class="tx-amount">'+esc(t.amount||'—')+'<small>View receipt ›</small></span></button>';
  const homeHtml=items.length?items.slice(0,4).map(row).join(''):empty;
  const fullHtml=items.length?items.map(row).join(''):empty;
@@ -10782,6 +10945,563 @@ button.primary:not(.rb-action-btn){
   opacity:0!important;visibility:hidden!important;pointer-events:none!important;
 }
 
+/* ===== MIDNIGHT BLUE DASHBOARD V5 + LEFT-SLIDING PROMO CAROUSEL ===== */
+#homePage{
+  background:#F6F8FC!important;
+  padding-bottom:96px!important;
+}
+body.dark-mode #homePage{background:#091120!important;}
+#homePage .rb-home-header{
+  background:#F6F8FC!important;
+  border-bottom:0!important;
+  padding:11px 16px 6px!important;
+  position:sticky!important;
+  top:0!important;
+  z-index:12!important;
+}
+body.dark-mode #homePage .rb-home-header{
+  background:rgba(9,17,32,0.94)!important;
+}
+#homePage .rb-logo-btn{
+  width:44px!important;
+  height:44px!important;
+  flex:0 0 44px!important;
+  border:0!important;
+  background:#FFFFFF!important;
+  box-shadow:0 4px 12px rgba(10,56,184,0.14)!important;
+}
+#homePage .rb-welcome-label{
+  font-size:12.5px!important;
+  font-weight:500!important;
+  color:#5B677B!important;
+  line-height:1.2!important;
+}
+body.dark-mode #homePage .rb-welcome-label{color:#94A3B8!important;}
+#homePage .hello.rb-user-name{
+  font-size:18px!important;
+  font-weight:800!important;
+  color:#0F172A!important;
+  letter-spacing:-0.015em!important;
+  line-height:1.2!important;
+}
+body.dark-mode #homePage .hello.rb-user-name{color:#F1F5F9!important;}
+#homePage .rb-bell-btn{
+  width:42px!important;
+  height:42px!important;
+  flex:0 0 42px!important;
+  border-radius:13px!important;
+  background:#FFFFFF!important;
+  border:1px solid #E5ECF5!important;
+  color:#0F172A!important;
+  box-shadow:0 4px 12px rgba(15,23,42,0.05)!important;
+}
+body.dark-mode #homePage .rb-bell-btn{
+  background:#111D33!important;
+  border-color:#223452!important;
+  color:#E2E8F0!important;
+}
+#homePage .rb-home-body{
+  padding:6px 16px 10px!important;
+  gap:13px!important;
+}
+
+/* Midnight Cobalt Balance Hero Card with Silky Wireframe Waves */
+#homePage .balance-card.rb-balance-card.ud-balance-card{
+  position:relative!important;
+  overflow:hidden!important;
+  background:linear-gradient(128deg,#041B69 0%,#0A36B6 48%,#0351E6 100%)!important;
+  border-radius:22px!important;
+  padding:17px 18px 16px!important;
+  box-shadow:0 16px 34px -14px rgba(4,27,105,0.52)!important;
+}
+#homePage .ud-balance-waves{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  pointer-events:none!important;
+  z-index:0!important;
+}
+#homePage .ud-balance-head,
+#homePage .ud-balance-amount,
+#homePage .ud-balance-actions{
+  position:relative!important;
+  z-index:2!important;
+}
+#homePage .ud-balance-head{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  font-size:14.5px!important;
+  font-weight:700!important;
+  color:#FFFFFF!important;
+}
+#homePage #balanceToggle.ud-eye-btn{
+  min-width:84px!important;
+  min-height:34px!important;
+  padding:5px 12px!important;
+  background:rgba(255,255,255,0.14)!important;
+  border:1px solid rgba(255,255,255,0.48)!important;
+  border-radius:999px!important;
+  color:#FFFFFF!important;
+  font-size:12.5px!important;
+  font-weight:600!important;
+  gap:6px!important;
+  box-shadow:none!important;
+}
+#homePage .balance.ud-balance-amount{
+  margin:10px 0 16px!important;
+  font-size:31px!important;
+  font-weight:800!important;
+  letter-spacing:0.04em!important;
+  font-variant-numeric:tabular-nums!important;
+  color:#FFFFFF!important;
+  line-height:1.1!important;
+}
+#homePage .ud-balance-actions{
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  gap:11px!important;
+}
+#homePage .actionbtn.ud-btn-fund,
+#homePage .actionbtn.ud-btn-transfer{
+  height:45px!important;
+  border-radius:13px!important;
+  font-size:14.5px!important;
+  font-weight:700!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  white-space:nowrap!important;
+  transition:transform .15s cubic-bezier(0.16,1,0.3,1),background .15s ease!important;
+}
+#homePage .actionbtn.ud-btn-fund{
+  background:#FFFFFF!important;
+  border:1px solid #FFFFFF!important;
+  color:#0A38B8!important;
+  box-shadow:0 8px 18px rgba(4,20,76,0.2)!important;
+}
+#homePage .actionbtn.ud-btn-transfer{
+  background:rgba(255,255,255,0.12)!important;
+  border:1px solid rgba(255,255,255,0.52)!important;
+  color:#FFFFFF!important;
+  box-shadow:none!important;
+  backdrop-filter:blur(6px)!important;
+}
+#homePage .actionbtn.ud-btn-fund:active,
+#homePage .actionbtn.ud-btn-transfer:active{transform:scale(0.98)!important;}
+
+/* Section Headers */
+#homePage .section-title.ud-sec-head{
+  font-size:18px!important;
+  font-weight:800!important;
+  color:#0F172A!important;
+  letter-spacing:-0.02em!important;
+  margin-bottom:8px!important;
+}
+body.dark-mode #homePage .section-title.ud-sec-head{color:#F1F5F9!important;}
+#homePage .ud-view-all{
+  font-size:14px!important;
+  font-weight:700!important;
+  color:#0A40CE!important;
+  gap:2px!important;
+  min-height:32px!important;
+}
+body.dark-mode #homePage .ud-view-all{color:#7EB0FF!important;}
+
+/* Quick Services Card with Color-Coded Pastel Icon Tiles */
+#homePage .ud-quick-card{
+  background:#FFFFFF!important;
+  border:1px solid #ECF1F8!important;
+  border-radius:18px!important;
+  padding:13px 8px 12px!important;
+  box-shadow:0 8px 24px -14px rgba(15,23,42,0.1)!important;
+}
+body.dark-mode #homePage .ud-quick-card{
+  background:#111C31!important;
+  border-color:#20314E!important;
+}
+#homePage .ud-quick-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:4px!important;
+}
+#homePage .ud-quick-item{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:44px!important;
+  padding:2px!important;
+}
+#homePage .ud-quick-circle,
+#homePage .rb-quick-circle.ud-tile{
+  width:56px!important;
+  height:56px!important;
+  border-radius:16px!important;
+  display:grid!important;
+  place-items:center!important;
+  box-shadow:none!important;
+  transition:transform .16s cubic-bezier(0.16,1,0.3,1)!important;
+}
+#homePage .ud-quick-item:active .ud-tile{transform:scale(0.95)!important;}
+#homePage .rb-quick-grid .rb-quick-item:nth-child(1) .ud-tile-data{
+  background:linear-gradient(145deg,#E7F1FF,#D9E8FF)!important;
+  color:#0B63F6!important;
+}
+#homePage .rb-quick-grid .rb-quick-item:nth-child(2) .ud-tile-airtime{
+  background:linear-gradient(145deg,#E5F9EA,#D5F4DC)!important;
+  color:#06AD1E!important;
+}
+#homePage .rb-quick-grid .rb-quick-item:nth-child(3) .ud-tile-elec{
+  background:linear-gradient(145deg,#FFF6E0,#FFEBBE)!important;
+  color:#F59E0B!important;
+}
+#homePage .rb-quick-grid .rb-quick-item:nth-child(4) .ud-tile-cable{
+  background:linear-gradient(145deg,#F3EBFF,#E9DCFF)!important;
+  color:#6D28D9!important;
+}
+body.dark-mode #homePage .rb-quick-grid .rb-quick-item:nth-child(1) .ud-tile-data{background:#122B4A!important;color:#60A5FA!important;}
+body.dark-mode #homePage .rb-quick-grid .rb-quick-item:nth-child(2) .ud-tile-airtime{background:#0F2E1E!important;color:#4ADE80!important;}
+body.dark-mode #homePage .rb-quick-grid .rb-quick-item:nth-child(3) .ud-tile-elec{background:#34260F!important;color:#FACC15!important;}
+body.dark-mode #homePage .rb-quick-grid .rb-quick-item:nth-child(4) .ud-tile-cable{background:#251944!important;color:#C4B5FD!important;}
+#homePage .ud-quick-label{
+  font-size:13px!important;
+  font-weight:700!important;
+  color:#0F172A!important;
+  white-space:nowrap!important;
+}
+body.dark-mode #homePage .ud-quick-label{color:#E2E8F0!important;}
+
+/* ===== LEFT-SLIDING PROMOTIONAL ADS CAROUSEL ===== */
+.ud-promo-carousel{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:8px!important;
+  width:100%!important;
+}
+.ud-promo-viewport{
+  width:100%!important;
+  overflow:hidden!important;
+  border-radius:18px!important;
+  touch-action:pan-y!important;
+  box-shadow:0 12px 26px -14px rgba(10,38,120,0.3)!important;
+}
+.ud-promo-track{
+  display:flex!important;
+  width:100%!important;
+  transform:translate3d(0,0,0);
+  transition:transform 0.68s cubic-bezier(0.22,1,0.36,1);
+  will-change:transform;
+}
+.ud-promo-track.is-instant{
+  transition:none!important;
+}
+.ud-promo-slide{
+  flex:0 0 100%!important;
+  width:100%!important;
+  min-width:100%!important;
+}
+
+/* Slide 1: Virtual & Physical Cards Banner */
+.ud-cards-banner{
+  width:100%!important;
+  height:122px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  padding:12px 14px 12px 12px!important;
+  border:1px solid #D4E2FC!important;
+  border-radius:18px!important;
+  background:linear-gradient(135deg,#F0F6FF 0%,#DFECFF 100%)!important;
+  text-align:left!important;
+  cursor:pointer!important;
+}
+body.dark-mode .ud-cards-banner{
+  background:linear-gradient(135deg,#132240 0%,#1A2F58 100%)!important;
+  border-color:#2A426E!important;
+}
+.ud-card-stack{
+  position:relative!important;
+  width:116px!important;
+  height:76px!important;
+  flex:0 0 116px!important;
+}
+.ud-mini-card{
+  position:absolute!important;
+  width:88px!important;
+  height:55px!important;
+  border-radius:8px!important;
+  overflow:hidden!important;
+  box-shadow:0 8px 16px rgba(9,22,64,0.28)!important;
+}
+.ud-mini-back{
+  top:2px!important;
+  left:0!important;
+  transform:rotate(-8deg)!important;
+  background:linear-gradient(135deg,#2563EB 0%,#0835AD 100%)!important;
+  border:1px solid rgba(255,255,255,0.26)!important;
+  display:flex!important;
+  align-items:flex-start!important;
+  padding:5px!important;
+}
+.ud-mini-back img{
+  width:18px!important;
+  height:18px!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+  background:#FFFFFF!important;
+  padding:1px!important;
+}
+.ud-mini-front{
+  right:0!important;
+  bottom:2px!important;
+  transform:rotate(-5deg)!important;
+  background:linear-gradient(142deg,#1D3158 0%,#0A152C 100%)!important;
+  border:1px solid rgba(148,163,184,0.28)!important;
+  padding:6px 6.5px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+}
+.ud-mini-top{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+}
+.ud-mini-bottom{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:4px!important;
+  color:#FFFFFF!important;
+  font-size:6.8px!important;
+  font-weight:700!important;
+  letter-spacing:0!important;
+  white-space:nowrap!important;
+}
+.ud-mini-verve{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:2.5px!important;
+}
+.ud-mini-verve i{
+  width:5px!important;
+  height:5px!important;
+  border-radius:50%!important;
+  background:#EF4444!important;
+  display:inline-block!important;
+}
+.ud-mini-afrigo{
+  opacity:0.94!important;
+  font-size:6.7px!important;
+}
+.ud-cards-divider{
+  width:1px!important;
+  height:54px!important;
+  background:rgba(30,69,175,0.16)!important;
+  flex:0 0 1px!important;
+}
+body.dark-mode .ud-cards-divider{background:rgba(147,197,253,0.22)!important;}
+.ud-cards-copy{
+  flex:1!important;
+  min-width:0!important;
+  display:grid!important;
+  gap:3px!important;
+}
+.ud-cards-copy strong{
+  font-size:15px!important;
+  font-weight:800!important;
+  color:#0F172A!important;
+  letter-spacing:-0.02em!important;
+  line-height:1.18!important;
+}
+.ud-cards-copy small{
+  font-size:11.8px!important;
+  font-weight:500!important;
+  color:#475569!important;
+  line-height:1.25!important;
+}
+body.dark-mode .ud-cards-copy strong{color:#F1F5F9!important;}
+body.dark-mode .ud-cards-copy small{color:#A7B8D4!important;}
+.ud-cards-chevron{
+  color:#334155!important;
+  flex:0 0 auto!important;
+}
+body.dark-mode .ud-cards-chevron{color:#93C5FD!important;}
+
+/* Slide 2: TV Cable Subscriptions Banner */
+.ud-tv-banner{
+  width:100%!important;
+  height:122px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  padding:12px 10px 12px 18px!important;
+  border-radius:18px!important;
+  background:
+    radial-gradient(circle at 76% 42%,rgba(56,189,248,0.38) 0%,transparent 52%),
+    linear-gradient(128deg,#052182 0%,#0B40CA 56%,#0356E8 100%)!important;
+  cursor:pointer!important;
+  overflow:hidden!important;
+}
+.ud-tv-copy{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:10px!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+}
+.ud-tv-copy h3{
+  margin:0!important;
+  color:#FFFFFF!important;
+  font-size:18px!important;
+  font-weight:800!important;
+  line-height:1.14!important;
+  letter-spacing:-0.02em!important;
+}
+.ud-tv-cta{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:7px 14px!important;
+  border-radius:999px!important;
+  background:#FFFFFF!important;
+  color:#0A38B8!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+  box-shadow:0 6px 14px rgba(4,20,76,0.24)!important;
+}
+.ud-tv-art{
+  flex:0 0 158px!important;
+  width:158px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+}
+.ud-tv-svg{
+  width:158px!important;
+  height:98px!important;
+  display:block!important;
+  filter:drop-shadow(0 10px 14px rgba(2,18,66,0.35))!important;
+}
+
+/* Carousel Indicator Dots */
+.ud-promo-dots{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+}
+.ud-promo-dot{
+  width:7px!important;
+  height:7px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:#CBD5E1!important;
+  cursor:pointer!important;
+  transition:width .24s cubic-bezier(0.22,1,0.36,1),background .24s ease!important;
+}
+.ud-promo-dot.is-active{
+  width:22px!important;
+  background:#0A40CE!important;
+}
+body.dark-mode .ud-promo-dot{background:#2A3E63!important;}
+body.dark-mode .ud-promo-dot.is-active{background:#60A5FA!important;}
+
+/* Recent Activity Empty State Card */
+#homePage .ud-activity-card{
+  background:#FFFFFF!important;
+  border:1px solid #ECF1F8!important;
+  border-radius:18px!important;
+  padding:12px!important;
+  box-shadow:0 8px 24px -14px rgba(15,23,42,0.1)!important;
+}
+body.dark-mode #homePage .ud-activity-card{
+  background:#111C31!important;
+  border-color:#20314E!important;
+}
+.ud-empty-state{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  padding:8px!important;
+  text-align:center!important;
+}
+.ud-empty-icon{
+  width:46px!important;
+  height:46px!important;
+  border-radius:14px!important;
+  background:#EEF4FF!important;
+  color:#0B57F2!important;
+  display:grid!important;
+  place-items:center!important;
+}
+body.dark-mode .ud-empty-icon{
+  background:#16294C!important;
+  color:#7EB0FF!important;
+}
+.ud-empty-state p{
+  margin:0!important;
+  font-size:14px!important;
+  font-weight:500!important;
+  color:#475569!important;
+}
+body.dark-mode .ud-empty-state p{color:#A3B4CF!important;}
+
+/* Bottom Navigation Active Pill Halo */
+.bottomnav{
+  background:#FFFFFF!important;
+  border-top:1px solid #E8EEF6!important;
+  box-shadow:0 -8px 22px -12px rgba(15,23,42,0.08)!important;
+}
+.bottomnav .navitem.active,
+.bottomnav .navitem.active:not(.qr-navitem){
+  color:#0A45C8!important;
+  font-weight:700!important;
+}
+.bottomnav .navitem.active .navicon,
+.bottomnav .navitem.active:not(.qr-navitem) .navicon{
+  width:52px!important;
+  height:30px!important;
+  background:#E5EFFF!important;
+  color:#0A45C8!important;
+  border-radius:999px!important;
+}
+.bottomnav .navitem.active .navicon svg{
+  stroke:#0A45C8!important;
+  stroke-width:2.2!important;
+}
+body.dark-mode .bottomnav{
+  background:#0D172B!important;
+  border-top-color:#1F304D!important;
+}
+body.dark-mode .bottomnav .navitem.active .navicon,
+body.dark-mode .bottomnav .navitem.active:not(.qr-navitem) .navicon{
+  background:#192E54!important;
+  color:#93C5FD!important;
+}
+body.dark-mode .bottomnav .navitem.active .navicon svg{
+  stroke:#93C5FD!important;
+}
+
+@media (max-width:360px){
+  .ud-tv-art{flex:0 0 138px!important;width:138px!important;}
+  .ud-tv-svg{width:138px!important;height:86px!important;}
+  .ud-tv-copy h3{font-size:16.5px!important;}
+  .ud-cards-copy strong{font-size:14.5px!important;}
+}
+@media (prefers-reduced-motion:reduce){
+  .ud-promo-track{transition:none!important;}
+}
+
 </style>
 <script id="unitysub-royal-blue-helpers">
 (function(){
@@ -10805,6 +11525,120 @@ button.primary:not(.rb-action-btn){
   };
 })();
 </script>
+<script id="unitysub-promo-carousel-script">
+(function(){
+  var carousel = document.getElementById('homePromoCarousel');
+  var track = document.getElementById('homePromoTrack');
+  if (!carousel || !track) return;
+  var dots = Array.prototype.slice.call(carousel.querySelectorAll('.ud-promo-dot'));
+  var REAL_COUNT = 2;
+  var index = 0;
+  var timer = null;
+  var paused = false;
+  var isAnimating = false;
+  var startX = null;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setDots(activeIdx){
+    var real = ((activeIdx % REAL_COUNT) + REAL_COUNT) % REAL_COUNT;
+    dots.forEach(function(dot, i){
+      dot.classList.toggle('is-active', i === real);
+      dot.setAttribute('aria-current', i === real ? 'true' : 'false');
+    });
+  }
+
+  function applyTransform(idx, instant){
+    if (instant) track.classList.add('is-instant');
+    else track.classList.remove('is-instant');
+    track.style.transform = 'translate3d(-' + (idx * 100) + '%, 0, 0)';
+    if (instant) {
+      void track.offsetWidth;
+      track.classList.remove('is-instant');
+    }
+    setDots(idx);
+  }
+
+  function slideNextLeft(){
+    if (isAnimating) return;
+    isAnimating = true;
+    index += 1;
+    applyTransform(index, false);
+    if (index === REAL_COUNT) {
+      setDots(0);
+    }
+    window.setTimeout(function(){
+      if (index >= REAL_COUNT) {
+        index = 0;
+        applyTransform(0, true);
+      }
+      isAnimating = false;
+    }, 720);
+  }
+
+  track.addEventListener('transitionend', function(){
+    if (index >= REAL_COUNT) {
+      index = 0;
+      applyTransform(0, true);
+    }
+    isAnimating = false;
+  });
+
+  function startAuto(){
+    stopAuto();
+    if (reduceMotion) return;
+    timer = window.setInterval(function(){
+      if (!paused && !document.hidden) slideNextLeft();
+    }, 3400);
+  }
+
+  function stopAuto(){
+    if (timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  dots.forEach(function(dot){
+    dot.addEventListener('click', function(){
+      var target = Number(dot.getAttribute('data-slide-to') || '0');
+      index = target;
+      isAnimating = false;
+      applyTransform(index, false);
+      startAuto();
+    });
+  });
+
+  carousel.addEventListener('mouseenter', function(){ paused = true; });
+  carousel.addEventListener('mouseleave', function(){ paused = false; });
+  carousel.addEventListener('touchstart', function(e){
+    paused = true;
+    if (e.touches && e.touches.length) startX = e.touches[0].clientX;
+  }, { passive: true });
+  carousel.addEventListener('touchend', function(e){
+    if (startX !== null && e.changedTouches && e.changedTouches.length) {
+      var dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) {
+        if (dx < 0) slideNextLeft();
+        else {
+          index = (index === 0) ? (REAL_COUNT - 1) : (index - 1);
+          isAnimating = false;
+          applyTransform(index, false);
+        }
+        startAuto();
+      }
+    }
+    startX = null;
+    paused = false;
+  }, { passive: true });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) stopAuto();
+    else startAuto();
+  });
+
+  applyTransform(0, true);
+  startAuto();
+})();
+</script>
 <script type="module" src="/unitysub-verification.js?v=verify-5"></script>
-<script type="module" src="/unitysub-cards.js?v=strowallet-2"></script>
+<script type="module" src="/unitysub-cards.js?v=strowallet-3"></script>
 <script type="module" src="/unitysub-firebase.js?v=royal-1" onerror="window.__unitySubFirebaseLoadError='Firebase script failed to load from this server. Refresh the page and try again.'"></script>

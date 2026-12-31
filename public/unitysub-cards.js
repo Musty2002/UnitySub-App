@@ -41,6 +41,10 @@
     return String(p.displayName || u.displayName || 'UNITYSUB USER').trim();
   }
 
+  function brandLabel(brand) {
+    return String(brand || '').toLowerCase() === 'afrigo' ? 'UnityCard' : (brand || 'Verve');
+  }
+
   function updateCardFace(type, card) {
     const isVirtual = type === 'virtual';
     const numEl = $(isVirtual ? 'unityVirtualCardNumber' : 'unityPhysicalCardNumber');
@@ -56,7 +60,7 @@
         ? `${card.expiryMonth}/${String(card.expiryYear).slice(-2)}`
         : '••/••';
     }
-    if (brandEl) brandEl.textContent = card?.brand || 'Verve';
+    if (brandEl) brandEl.textContent = brandLabel(card?.brand);
     if (kindEl) kindEl.textContent = isVirtual ? 'VIRTUAL · NGN' : 'PHYSICAL · NGN';
   }
 
@@ -71,7 +75,7 @@
     }
     if (pTab) {
       const small = pTab.querySelector('small');
-      if (small) small.textContent = pCount ? `${pCount} card${pCount === 1 ? '' : 's'} · ATM & POS` : 'Verve & AfriGo ATM';
+      if (small) small.textContent = pCount ? `${pCount} card${pCount === 1 ? '' : 's'} · ATM & POS` : 'Verve & UnityCard ATM';
     }
   }
 
@@ -90,7 +94,7 @@
       btn.type = 'button';
       btn.className = 'chip' + (activeCard(type)?.id === card.id ? ' active' : '');
       const last4 = card.maskedPan.replace(/[^0-9*]/g, '').slice(-4) || String(idx + 1);
-      btn.textContent = `${card.brand} · ${last4 === '****' ? `#${idx + 1}` : last4}`;
+      btn.textContent = `${brandLabel(card.brand)} · ${last4 === '****' ? `#${idx + 1}` : last4}`;
       btn.addEventListener('click', () => {
         state.selectedId[type] = card.id;
         render();
@@ -118,10 +122,10 @@
     const isVirtual = type === 'virtual';
     if (caption) {
       caption.textContent = card
-        ? `Tap card to flip · Issued via StroWallet (${card.brand} NGN)`
+        ? `Tap card to flip · Issued via StroWallet (${brandLabel(card.brand)} NGN)`
         : isVirtual
           ? 'Instant StroWallet virtual NGN card for online payments.'
-          : 'StroWallet Verve or AfriGo physical ATM card for POS, ATM & web.';
+          : 'StroWallet Verve or UnityCard physical ATM card for POS, ATM & web.';
     }
 
     if (!card) {
@@ -138,8 +142,8 @@
       if (actionTitle) actionTitle.textContent = isVirtual ? 'Get a Virtual Card' : 'Get a Physical ATM Card';
       if (actionDesc) {
         actionDesc.textContent = isVirtual
-          ? 'Create an instant Verve or AfriGo virtual Naira card backed by StroWallet.'
-          : 'Order a physical Verve/AfriGo debit card or link an issued card PAN.';
+          ? 'Create an instant Verve or UnityCard virtual Naira card backed by StroWallet.'
+          : 'Order a physical Verve/UnityCard debit card or link an issued card PAN.';
       }
       if (manageGrid) manageGrid.hidden = true;
       if (historyBox) historyBox.hidden = true;
@@ -157,10 +161,10 @@
     }
     if (statusTitle) {
       statusTitle.textContent = isRequested
-        ? `${card.brand.toUpperCase()} PHYSICAL · PENDING DISPATCH`
+        ? `${brandLabel(card.brand).toUpperCase()} PHYSICAL · PENDING DISPATCH`
         : isFrozen
-          ? `${card.brand.toUpperCase()} ${type.toUpperCase()} · FROZEN`
-          : `${card.brand.toUpperCase()} ${type.toUpperCase()} · ACTIVE`;
+          ? `${brandLabel(card.brand).toUpperCase()} ${type.toUpperCase()} · FROZEN`
+          : `${brandLabel(card.brand).toUpperCase()} ${type.toUpperCase()} · ACTIVE`;
     }
     if (statusSub) {
       statusSub.textContent = isRequested
@@ -170,7 +174,7 @@
     if (statusPill) {
       statusPill.textContent = isRequested ? 'PENDING' : isFrozen ? 'FROZEN' : 'ACTIVE';
     }
-    if (actionTitle) actionTitle.textContent = `${card.brand} ${isVirtual ? 'Virtual' : 'Physical'} Card Controls`;
+    if (actionTitle) actionTitle.textContent = `${brandLabel(card.brand)} ${isVirtual ? 'Virtual' : 'Physical'} Card Controls`;
     if (actionDesc) {
       actionDesc.textContent = isRequested
         ? 'Your physical card request is logged. Once you receive the card, link its PAN to activate controls.'
@@ -429,7 +433,7 @@
     openCardModal(
       isPhysical ? 'Physical Naira Card' : 'Create Virtual Naira Card',
       isPhysical
-        ? 'Order a physical Verve/AfriGo ATM card for delivery, or enter a physical card PAN to link it right away.'
+        ? 'Order a physical Verve/UnityCard ATM card for delivery, or enter a physical card PAN to link it right away.'
         : 'Issue an instant StroWallet Naira virtual card for online shopping and subscriptions.',
       (body) => {
         const form = document.createElement('form');
@@ -437,7 +441,7 @@
         const brandSelect = document.createElement('select');
         brandSelect.className = 'field';
         brandSelect.style.marginBottom = '0';
-        brandSelect.innerHTML = '<option value="Verve">Verve (NGN)</option><option value="AfriGo">AfriGo (NGN)</option>';
+        brandSelect.innerHTML = '<option value="Verve">Verve (NGN)</option><option value="AfriGo">UnityCard (NGN)</option>';
 
         const provSelect = document.createElement('select');
         provSelect.className = 'field';
